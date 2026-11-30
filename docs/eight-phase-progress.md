@@ -6,9 +6,9 @@ The original plan is retained here so later chats do not substitute a different 
 
 - `master`: `08157f7858af8f121e15fab80be00bb70824660c`.
 - PR [#18](https://github.com/sticky268/Top-Coffee-POS/pull/18) is open and draft: `codex/reports-time-cashier` at `86515bac7697bbe7c53d62bded772081bfa35a6a`, based on current `master`.
-- PR [#19](https://github.com/sticky268/Top-Coffee-POS/pull/19) is open and draft: `codex/manage-menu` at `9162d6b5decd831f1c9007614812f8176ae42c27`, based on PR #18. The three commits after application candidate `21a8a36` update only these two release-status documents. Preserve both branches and complete PR #18 acceptance before reviewing PR #19 as the next layer.
+- PR [#19](https://github.com/sticky268/Top-Coffee-POS/pull/19) is open and draft on `codex/manage-menu`, based on PR #18. Later commits on this branch update only release-status documentation; use the PR page for its exact current head and latest checks. Preserve both branches and complete PR #18 acceptance before reviewing PR #19 as the next layer.
 - PRs #11, #12 and #13 are merged. PR #14 is still open; its base commit is 33 commits behind current `master`, so refresh/review it before considering merge.
-- All 8 reported checks for the exact PR #18 head passed on 20 October 2026. All 9 reported checks for PR #19 application candidate `21a8a36` passed on 28 October 2026. The 9 checks for current documentation-updated PR #19 head `9162d6b` were in progress when this record was refreshed. These results do not certify device, hardware, hosting or production acceptance.
+- All 8 reported checks for the exact PR #18 head passed on 20 October 2026. All 9 reported checks for PR #19 application candidate `21a8a36` passed on 28 October 2026. Subsequent documentation-only commits trigger fresh PR #19 checks; verify the latest head on GitHub before accepting them. These results do not certify device, hardware, hosting or production acceptance.
 
 The historical phase evidence below remains tied to its named test runs and candidate; do not promote it to current release acceptance without repeating the required checks.
 
