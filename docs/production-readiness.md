@@ -4,22 +4,20 @@
 
 The [deployment/recovery kit](../deploy/README.md) provides Nginx/FPM/systemd
 references, encrypted backup/recovery, per-table runtime grants and local health
-signals. The [launch register](launch-work-register.md) tracks all ten ranked
+signals. The [launch register](launch-work-register.md) tracks the ranked
 actions and the remaining host/operator/privacy/physical-device gates. These
-files do not deploy or certify a host. Exact final CI remains in draft PR #11.
+files do not deploy or certify a host.
 
-## Current candidate status — 15 October 2026
+## Current candidate status — 29 November 2026
 
-PR #11 remains draft and unmerged. The reviewed baseline `99f4563` passed
-backend/MySQL checks, Flutter analysis/tests, native transport checks, Android
-builds and emulator workflows. The native printer capture received 312,126
-bytes as 180 valid raster bands with one final cut. It used emulator loopback;
-it does not certify physical paper output, Khmer readability or drawer motion.
+PRs #11, #12 and #13 are merged. Current `master` is
+`08157f7858af8f121e15fab80be00bb70824660c`.
 
-The release-readiness follow-up tightens the read-only HTTPS URL and MySQL
-storage-engine checks. Final validation is recorded in PR #11's checks. See
-[release-readiness review and handoff](release-readiness-review.md) for verified
-fixes, evidence boundaries and the remaining environment/device work.
+- PR [#18](https://github.com/sticky268/Top-Coffee-POS/pull/18) remains open and draft. Its exact head is `86515bac7697bbe7c53d62bded772081bfa35a6a`, based on current `master`. All 8 reported checks for that exact head passed on 20 October 2026.
+- PR [#19](https://github.com/sticky268/Top-Coffee-POS/pull/19) remains open and draft, stacked on PR #18. Its exact head is `21a8a36a61c0197460e9ce8ed9f35d3a475217e8`. All 9 reported checks for that exact head passed on 28 October 2026.
+- PR [#14](https://github.com/sticky268/Top-Coffee-POS/pull/14) remains open as a documentation-only follow-up. Its base is `e2af37c36d4ec03d015b09ab4cecc26e8c46495b`, which is 33 commits behind current `master`; refresh and review it against current `master` before considering merge.
+
+These dated checks are evidence for the named commits only. They do not establish new CI after those commits, physical-device acceptance, actual printer/paper/drawer behavior, a signed production installation, production hosting, a verified target-environment restore, monitoring delivery or a completed one-counter pilot. Keep PR #18 and #19 unmerged until their joint acceptance record is completed. See [PR #19 release acceptance](pr19-release-acceptance.md).
 
 Production is not ready for cutover: the target host/API URL, permanent signing
 identity, target-environment migration/restore evidence, monitoring delivery and
