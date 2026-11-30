@@ -2,6 +2,16 @@
 
 The original plan is retained here so later chats do not substitute a different roadmap. A passing automated suite is evidence of the covered behavior, not proof of an untested production environment or physical device.
 
+## Current GitHub candidate status — 29 November 2026
+
+- `master`: `08157f7858af8f121e15fab80be00bb70824660c`.
+- PR [#18](https://github.com/sticky268/Top-Coffee-POS/pull/18) is open and draft: `codex/reports-time-cashier` at `86515bac7697bbe7c53d62bded772081bfa35a6a`, based on current `master`.
+- PR [#19](https://github.com/sticky268/Top-Coffee-POS/pull/19) is open and draft: `codex/manage-menu` at `21a8a36a61c0197460e9ce8ed9f35d3a475217e8`, based on PR #18. Preserve both branches and complete PR #18 acceptance before reviewing PR #19 as the next layer.
+- PRs #11, #12 and #13 are merged. PR #14 is still open; its base commit is 33 commits behind current `master`, so refresh/review it before considering merge.
+- All 8 reported checks for the exact PR #18 head passed on 20 October 2026. All 9 reported checks for the exact PR #19 head passed on 28 October 2026. These are dated CI results, not a claim that new checks ran after those commits or that device, hardware, hosting or production acceptance is complete.
+
+The historical phase evidence below remains tied to its named test runs and candidate; do not promote it to current release acceptance without repeating the required checks.
+
 | Phase | Delivered behavior | Automated evidence | Remaining acceptance |
 | --- | --- | --- | --- |
 | 1. Core POS and Orders | Checkout; dine-in/takeaway; tables; cash/card/QR/split payment records; bill/receipt actions; held-order editing/cancellation; same-paid-total completed-order adjustments | OrderTest, CancelHeldOrderTest, OrderListingTest, TableBranchIsolationTest, OrderNumberBranchIsolationTest; checkout/open-order Flutter tests | Card/QR are recorded methods, not an integrated payment gateway. Confirm any chosen payment terminal/provider separately. |
