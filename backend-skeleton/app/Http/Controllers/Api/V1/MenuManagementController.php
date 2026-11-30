@@ -25,6 +25,38 @@ class MenuManagementController extends Controller
         return $id;
     }
 
+    /**
+     * A branch-limited manager may only change catalog objects that are not
+     * shared with another branch. Product properties and modifier-group
+     * membership are shared data, so permitting a scoped manager to write
+     * them would let that manager alter another branch's menu.
+     */
+    private function authorizeScopedProductChange(Request $request, Product $product, int $branch): void
+    {
+        if ($request->user()->can('branches.view-all')) {
+            return;
+        }
+
+        $allowed = $request->user()->branches()->pluck('branches.id')->all();
+        abort_unless($product->branches()->where('branches.id', $branch)->exists(), 403,
+            'Product branch access denied.');
+        abort_if($product->branches()->whereNotIn('branches.id', $allowed)->exists(), 403,
+            'An administrator must change shared catalog details.');
+    }
+
+    private function authorizeScopedModifierChange(Request $request, ModifierGroup $group): void
+    {
+        if ($request->user()->can('branches.view-all')) {
+            return;
+        }
+
+        $allowed = $request->user()->branches()->pluck('branches.id')->all();
+        abort_if($group->products()->whereHas('branches', fn ($q) => $q->whereNotIn('branches.id', $allowed))->exists(), 403,
+            'An administrator must change modifiers shared with another branch.');
+        abort_if($group->modifiers()->whereHas('recipeItems', fn ($q) => $q->whereNotIn('branch_id', $allowed))->exists(), 403,
+            'An administrator must change modifiers used by another branch.');
+    }
+
     public function index(Request $request)
     {
         $this->authorizeMenu($request);
@@ -69,6 +101,9 @@ class MenuManagementController extends Controller
         $combo = DB::transaction(function () use ($request, $id, $data, $branch) {
             $product = $id ? Product::lockForUpdate()->findOrFail($id) : new Product;
             abort_if($id && ! $product->combo_slots, 422, 'This item is not a combo.');
+            if ($id) {
+                $this->authorizeScopedProductChange($request, $product, $branch);
+            }
             $before = $product->exists ? $product->toArray() : null;
             $product->fill($data)->save();
             if (! $id) $product->branches()->attach($branch, ['is_available' => true]);
@@ -94,7 +129,10 @@ class MenuManagementController extends Controller
         ]);
         $activeCount = collect($data['options'])->where('is_active', true)->count();
         abort_if(($data['is_active'] ?? true) && max($data['min_select'], $data['is_required'] ? 1 : 0) > $activeCount, 422, 'Not enough active options for the required choices.');
-        foreach ($data['product_ids'] as $productId) Product::findOrFail($productId);
+        foreach ($data['product_ids'] as $productId) {
+            $product = Product::findOrFail($productId);
+            $this->authorizeScopedProductChange($request, $product, $branch);
+        }
         foreach ($data['options'] as $option) {
             $ingredientIds = array_column($option['recipe'], 'ingredient_id');
             abort_if(count($ingredientIds) !== count(array_unique($ingredientIds)), 422, 'List an ingredient only once per modifier option.');
@@ -102,6 +140,9 @@ class MenuManagementController extends Controller
         }
         $group = DB::transaction(function () use ($id, $data, $branch, $request) {
             $group = $id ? ModifierGroup::lockForUpdate()->findOrFail($id) : new ModifierGroup;
+            if ($id) {
+                $this->authorizeScopedModifierChange($request, $group);
+            }
             $before = $group->exists ? $group->load('modifiers')->toArray() : null;
             $group->fill(collect($data)->only(['name', 'min_select', 'max_select', 'is_required', 'is_active'])->all())->save();
             $kept = [];
@@ -158,3 +199,4 @@ class MenuManagementController extends Controller
             ->where(fn ($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>=', $today))->orderBy('name')->get()]);
     }
 }
+
