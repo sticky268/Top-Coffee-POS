@@ -1,0 +1,49 @@
+﻿---
+import "../styles/global.css";
+import { content } from "../data/content.js";
+
+const { lang = "en", title = "Top Coffee POS" } = Astro.props;
+const t = content[lang];
+const other = lang === "en" ? "km" : "en";
+const currentPath = Astro.url.pathname.replace(/^\/(en|km)/, "");
+const navSlugs = ["features", "product-tour", "pilot", "demo", "contact"];
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content={t.subtitle} />
+  <title>{title} | Top Coffee POS</title>
+  <link rel="alternate" hreflang="en" href={`/en${currentPath}`} />
+  <link rel="alternate" hreflang="km" href={`/km${currentPath}`} />
+</head>
+<body>
+  <header class="bg-[#173f35] text-white">
+    <nav class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5 px-6 py-5">
+      <a href={`/${lang}/`} class="text-xl font-bold tracking-wide">TOP COFFEE POS</a>
+      <div class="flex flex-wrap items-center gap-4 text-sm">
+        {navSlugs.map((slug, i) => (
+          <a href={`/${lang}/${slug}/`}>{t.nav[i]}</a>
+        ))}
+        <a class="rounded-lg border border-white/40 px-3 py-2" href={`/${other}${currentPath || "/"}`}>
+          {other === "km" ? "ខ្មែរ" : "English"}
+        </a>
+      </div>
+    </nav>
+  </header>
+  <main><slot /></main>
+  <footer class="bg-[#302720] px-6 py-12 text-[#f7f4eb]">
+    <div class="mx-auto flex max-w-7xl flex-wrap justify-between gap-5">
+      <div>
+        <p class="font-bold">Top Coffee POS</p>
+        <p class="mt-2 max-w-md text-sm opacity-80">{t.status}</p>
+      </div>
+      <div class="flex flex-wrap gap-5 text-sm">
+        <a href={`/${lang}/contact/`}>{t.nav[4]}</a>
+        <a href={`/${lang}/privacy/`}>Privacy / ឯកជនភាព</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

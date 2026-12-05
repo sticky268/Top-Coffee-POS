@@ -1,0 +1,44 @@
+﻿@import "tailwindcss";
+
+:root {
+  --forest: #173f35;
+  --cream: #f7f4eb;
+  --copper: #b58b62;
+  --espresso: #302720;
+  --sage: #dce8db;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--espresso);
+  font-family: Inter, "Noto Sans Khmer", system-ui, sans-serif;
+}
+
+:lang(km) {
+  font-family: "Noto Sans Khmer", system-ui, sans-serif;
+  line-height: 1.9;
+}
+
+h1, h2, h3 { line-height: 1.18; }
+:lang(km) h1, :lang(km) h2, :lang(km) h3 {
+  line-height: 1.55;
+}
+
+a, button { transition: opacity 150ms ease; }
+a:hover, button:hover { opacity: 0.85; }
+
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--copper);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
