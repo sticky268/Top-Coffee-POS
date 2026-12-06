@@ -1210,7 +1210,6 @@ class _OrderTotals extends StatelessWidget {
     required this.discount,
     required this.discountOffer,
     required this.onDiscountChanged,
-    required this.subtotal,
     required this.branchId,
     required this.total,
     required this.currency,
@@ -1225,7 +1224,6 @@ class _OrderTotals extends StatelessWidget {
   final Map<String, dynamic>? discountOffer;
   final void Function(double amount, Map<String, dynamic>? offer)
       onDiscountChanged;
-  final double subtotal;
   final int? branchId;
   final double total;
   final NumberFormat currency;
@@ -1252,7 +1250,7 @@ class _OrderTotals extends StatelessWidget {
                     color: Theme.of(context).colorScheme.surface,
                     child: ExpansionTile(
                         tilePadding: EdgeInsets.zero,
-                        title: const Text('Order details & actions',
+                        title: const Text('Order details & discounts',
                             style: TextStyle(fontSize: 13)),
                         children: [
                           _TotalRow(
