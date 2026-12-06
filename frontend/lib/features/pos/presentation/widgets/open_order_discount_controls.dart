@@ -182,7 +182,7 @@ class _OpenOrderDiscountControlsState
                 child: Text(
                   selectedName == null || selectedName.isEmpty
                       ? 'Discount'
-                      : 'Discount · $selectedName,
+                      : 'Discount · $selectedName',
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
