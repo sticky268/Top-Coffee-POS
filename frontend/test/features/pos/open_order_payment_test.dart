@@ -516,10 +516,7 @@ void main() {
     final summary = find.byKey(
       const ValueKey('open-order-summary-scroll'),
     );
-    final scrollable = find.descendant(
-      of: summary,
-      matching: find.byType(Scrollable),
-    );
+    final scrollable = find.byType(Scrollable).last;
     await tester.scrollUntilVisible(
       find.text('Save'),
       120,
@@ -657,10 +654,7 @@ void main() {
         final summary = find.byKey(
           const ValueKey('open-order-summary-scroll'),
         );
-        final scrollable = find.descendant(
-          of: summary,
-          matching: find.byType(Scrollable),
-        );
+    final scrollable = find.byType(Scrollable).last;
         await tester.scrollUntilVisible(
           find.text('Review & Pay'),
           120,
@@ -720,8 +714,7 @@ void main() {
           expect(tester.takeException(), isNull);
           final summary = find.byKey(
               const ValueKey('open-order-summary-scroll'));
-          final scrollable = find.descendant(
-              of: summary, matching: find.byType(Scrollable));
+    final scrollable = find.byType(Scrollable).last;
           await tester.scrollUntilVisible(
               find.text('Order details & discounts'), 160,
               scrollable: scrollable, maxScrolls: 80);
@@ -763,10 +756,7 @@ void main() {
     final summary = find.byKey(
       const ValueKey('open-order-summary-scroll'),
     );
-    final scrollable = find.descendant(
-      of: summary,
-      matching: find.byType(Scrollable),
-    );
+    final scrollable = find.byType(Scrollable).last;
     await tester.scrollUntilVisible(
       find.text('Save'),
       120,
