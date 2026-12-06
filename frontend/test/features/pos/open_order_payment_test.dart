@@ -513,7 +513,21 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Increase quantity'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Save'));
+    final summary = find.byKey(
+      const ValueKey('open-order-summary-scroll'),
+    );
+    final scrollable = find.descendant(
+      of: summary,
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Save'),
+      120,
+      scrollable: scrollable,
+      maxScrolls: 40,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Save').hitTestable(), findsOneWidget);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Open Bill'), findsOneWidget);
@@ -695,10 +709,10 @@ void main() {
           final scrollable = find.descendant(
               of: summary, matching: find.byType(Scrollable));
           await tester.scrollUntilVisible(
-              find.text('Order details & actions'), 160,
+              find.text('Order details & discounts'), 160,
               scrollable: scrollable, maxScrolls: 80);
           await tester.pumpAndSettle();
-          await tester.tap(find.text('Order details & actions'));
+          await tester.tap(find.text('Order details & discounts'));
           await tester.pumpAndSettle();
           await tester.scrollUntilVisible(find.text('Save'), 100,
               scrollable: scrollable, maxScrolls: 30);
@@ -729,10 +743,24 @@ void main() {
     await pumpBill(tester, studio: true, fromList: true);
     await tester.tap(find.byTooltip('Increase quantity'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Order details & actions'));
-    await tester.tap(find.text('Order details & actions'));
+    await tester.ensureVisible(find.text('Order details & discounts'));
+    await tester.tap(find.text('Order details & discounts'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Save'));
+    final summary = find.byKey(
+      const ValueKey('open-order-summary-scroll'),
+    );
+    final scrollable = find.descendant(
+      of: summary,
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Save'),
+      120,
+      scrollable: scrollable,
+      maxScrolls: 40,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Save').hitTestable(), findsOneWidget);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Open Bill'), findsOneWidget);
