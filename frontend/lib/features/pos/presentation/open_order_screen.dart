@@ -1061,7 +1061,6 @@ class _OrderPanel extends StatelessWidget {
                                 discount: discount,
                                 discountOffer: discountOffer,
                                 onDiscountChanged: onDiscountChanged,
-                                subtotal: subtotal,
                                 branchId: order.branch?.id,
                                 total: total,
                                 currency: currency,
