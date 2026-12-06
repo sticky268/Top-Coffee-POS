@@ -654,7 +654,21 @@ void main() {
             textScale: textScale,
             dark: textScale == 2,
             preview: preview);
-        await tester.ensureVisible(find.text('Review & Pay'));
+        final summary = find.byKey(
+          const ValueKey('open-order-summary-scroll'),
+        );
+        final scrollable = find.descendant(
+          of: summary,
+          matching: find.byType(Scrollable),
+        );
+        await tester.scrollUntilVisible(
+          find.text('Review & Pay'),
+          120,
+          scrollable: scrollable,
+          maxScrolls: 40,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Review & Pay').hitTestable(), findsOneWidget);
         await tester.tap(find.text('Review & Pay'));
         await tester.pumpAndSettle();
         expect(find.byType(AlertDialog), findsNothing);
