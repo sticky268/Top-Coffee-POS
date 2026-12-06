@@ -138,7 +138,7 @@ class _OpenOrderDiscountControlsState
       if (!mounted) return;
       setState(() => _error = error.toString());
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not load saved discounts: ' + error.toString())),
+        SnackBar(content: Text('Could not load saved discounts: $error')),
       );
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -182,7 +182,7 @@ class _OpenOrderDiscountControlsState
                 child: Text(
                   selectedName == null || selectedName.isEmpty
                       ? 'Discount'
-                      : 'Discount · ' + selectedName,
+                      : 'Discount · $selectedName,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -191,7 +191,7 @@ class _OpenOrderDiscountControlsState
               ),
               if (widget.discountTotal > 0)
                 Text(
-                  '-\$' + widget.discountTotal.toStringAsFixed(2),
+                  '-\${widget.discountTotal.toStringAsFixed(2)}',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: scheme.primary,
                     fontWeight: FontWeight.w700,
