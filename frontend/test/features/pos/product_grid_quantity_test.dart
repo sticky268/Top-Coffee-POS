@@ -7,7 +7,7 @@ import 'package:top_coffee_pos/features/pos/presentation/widgets/product_grid.da
 void main() {
   testWidgets('product grid uses quantities supplied by the held order',
       (tester) async {
-    final product = PosProduct(
+    const product = PosProduct(
       id: 7,
       name: 'Cappuccino',
       sku: 'CAP-01',
@@ -17,8 +17,8 @@ void main() {
       variants: const [],
     );
 
-    await tester.view.setPhysicalSize(const Size(480, 800));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(480, 800);
+    tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
