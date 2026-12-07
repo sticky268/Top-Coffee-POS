@@ -701,18 +701,23 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
                   onRemove: _removeLine,
                 );
 
+                final quantityByProduct = <int, int>{};
+                for (final line in _lines) {
+                  quantityByProduct.update(
+                    line.productId,
+                    (quantity) => quantity + line.quantity,
+                    ifAbsent: () => line.quantity,
+                  );
+                }
+
                 final productPanel = _ProductCatalogPanel(
                   state: catalogState,
                   crossAxisCount: productColumns,
                   onProductSelected: _addProduct,
                   onVariantSelected: _addProductVariant,
                   onConfiguredSelected: _addConfigured,
-                  quantityByProduct: {
-                    for (final line in _lines)
-                      line.productId: _lines
-                          .where((item) => item.productId == line.productId)
-                          .fold<int>(0, (sum, item) => sum + item.quantity),
-                  },
+                  quantityByProduct: quantityByProduct,
+                quantityBadgeLabel: 'in order',
                 );
 
                 if (isWide) {
