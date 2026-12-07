@@ -513,7 +513,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Increase quantity'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Save'));
+    final scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(
+      find.text('Save'),
+      120,
+      scrollable: scrollable,
+      maxScrolls: 40,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Save').hitTestable(), findsOneWidget);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Open Bill'), findsOneWidget);
@@ -640,7 +648,15 @@ void main() {
             textScale: textScale,
             dark: textScale == 2,
             preview: preview);
-        await tester.ensureVisible(find.text('Review & Pay'));
+    final scrollable = find.byType(Scrollable).last;
+        await tester.scrollUntilVisible(
+          find.text('Review & Pay'),
+          120,
+          scrollable: scrollable,
+          maxScrolls: 40,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Review & Pay').hitTestable(), findsOneWidget);
         await tester.tap(find.text('Review & Pay'));
         await tester.pumpAndSettle();
         expect(find.byType(AlertDialog), findsNothing);
@@ -692,13 +708,12 @@ void main() {
           expect(tester.takeException(), isNull);
           final summary = find.byKey(
               const ValueKey('open-order-summary-scroll'));
-          final scrollable = find.descendant(
-              of: summary, matching: find.byType(Scrollable));
+    final scrollable = find.byType(Scrollable).last;
           await tester.scrollUntilVisible(
-              find.text('Order details & actions'), 160,
+              find.text('Order details & discounts'), 160,
               scrollable: scrollable, maxScrolls: 80);
           await tester.pumpAndSettle();
-          await tester.tap(find.text('Order details & actions'));
+          await tester.tap(find.text('Order details & discounts'));
           await tester.pumpAndSettle();
           await tester.scrollUntilVisible(find.text('Save'), 100,
               scrollable: scrollable, maxScrolls: 30);
@@ -729,10 +744,18 @@ void main() {
     await pumpBill(tester, studio: true, fromList: true);
     await tester.tap(find.byTooltip('Increase quantity'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Order details & actions'));
-    await tester.tap(find.text('Order details & actions'));
+    await tester.ensureVisible(find.text('Order details & discounts'));
+    await tester.tap(find.text('Order details & discounts'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Save'));
+    final scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(
+      find.text('Save'),
+      120,
+      scrollable: scrollable,
+      maxScrolls: 40,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Save').hitTestable(), findsOneWidget);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Open Bill'), findsOneWidget);

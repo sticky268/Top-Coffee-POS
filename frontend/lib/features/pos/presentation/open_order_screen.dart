@@ -27,6 +27,7 @@ import 'widgets/category_selector.dart';
 import 'widgets/product_grid.dart';
 import 'widgets/product_search_field.dart';
 import 'held_order_checkout_screen.dart';
+import 'widgets/open_order_discount_controls.dart';
 
 class _EditableOrderLine {
   const _EditableOrderLine({
@@ -146,11 +147,14 @@ class _OpenOrderContent extends ConsumerStatefulWidget {
 class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
   late List<_EditableOrderLine> _lines;
   late OrderDetail _order;
+  late double _discountTotal;
+  Map<String, dynamic>? _selectedDiscount;
   bool _isBusy = false;
   bool _isShowingPayment = false;
   bool _allowLeave = false;
 
   bool get _hasChanges {
+    if ((_discount - _order.discountTotal).abs() > 0.005) return true;
     final original = _editableLinesFromOrder(_order);
     if (original.length != _lines.length) return true;
     return original.any(
@@ -226,11 +230,29 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
     super.initState();
     _order = widget.order;
     _lines = _editableLinesFromOrder(_order);
+    _discountTotal = _order.discountTotal;
   }
 
   double get _subtotal => _lines.fold(0.0, (sum, line) => sum + line.lineTotal);
 
-  double get _discount => _order.discountTotal;
+  double get _discount {
+    final offer = _selectedDiscount;
+    if (offer == null) return _discountTotal;
+    final subtotalCents = (_subtotal * 100).round();
+    final valueCents =
+        ((num.tryParse(offer['value']?.toString() ?? '') ?? 0) * 100).round();
+    final discountCents = offer['type'] == 'percent'
+        ? (subtotalCents * valueCents + 5000) ~/ 10000
+        : valueCents;
+    return discountCents.clamp(0, subtotalCents) / 100;
+  }
+
+  void _updateDiscount(double amount, Map<String, dynamic>? offer) {
+    setState(() {
+      _discountTotal = amount.isFinite && amount > 0 ? amount : 0;
+      _selectedDiscount = offer;
+    });
+  }
 
   double get _total {
     final result = _subtotal - _discount;
@@ -378,6 +400,7 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
       setState(() {
         _order = saved;
         _lines = _editableLinesFromOrder(saved);
+        _discountTotal = saved.discountTotal;
       });
     }
     return saved;
@@ -592,6 +615,11 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
             lines: _lines,
             subtotal: _subtotal,
             discount: _discount,
+            discountOffer: _selectedDiscount,
+            onDiscountChanged: (amount, offer) {
+              _updateDiscount(amount, offer);
+              if (sheetContext.mounted) updateSheet(() {});
+            },
             total: _total,
             currency: currency,
             onSave: () {
@@ -659,6 +687,8 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
                   lines: _lines,
                   subtotal: _subtotal,
                   discount: _discount,
+                  discountOffer: _selectedDiscount,
+                  onDiscountChanged: _updateDiscount,
                   total: _total,
                   currency: currency,
                   onSave: _saveOrder,
@@ -801,6 +831,8 @@ class _OrderPanel extends StatelessWidget {
     required this.lines,
     required this.subtotal,
     required this.discount,
+    required this.discountOffer,
+    required this.onDiscountChanged,
     required this.total,
     required this.currency,
     required this.onSave,
@@ -816,6 +848,9 @@ class _OrderPanel extends StatelessWidget {
   final List<_EditableOrderLine> lines;
   final double subtotal;
   final double discount;
+  final Map<String, dynamic>? discountOffer;
+  final void Function(double amount, Map<String, dynamic>? offer)
+      onDiscountChanged;
   final double total;
   final NumberFormat currency;
   final VoidCallback onSave;
@@ -1024,6 +1059,9 @@ class _OrderPanel extends StatelessWidget {
                               child: _OrderTotals(
                                 subtotal: subtotal,
                                 discount: discount,
+                                discountOffer: discountOffer,
+                                onDiscountChanged: onDiscountChanged,
+                                branchId: order.branch?.id,
                                 total: total,
                                 currency: currency,
                                 onSave: onSave,
@@ -1169,6 +1207,9 @@ class _OrderTotals extends StatelessWidget {
   const _OrderTotals({
     required this.subtotal,
     required this.discount,
+    required this.discountOffer,
+    required this.onDiscountChanged,
+    required this.branchId,
     required this.total,
     required this.currency,
     required this.onSave,
@@ -1179,6 +1220,10 @@ class _OrderTotals extends StatelessWidget {
 
   final double subtotal;
   final double discount;
+  final Map<String, dynamic>? discountOffer;
+  final void Function(double amount, Map<String, dynamic>? offer)
+      onDiscountChanged;
+  final int? branchId;
   final double total;
   final NumberFormat currency;
   final VoidCallback onSave;
@@ -1204,12 +1249,19 @@ class _OrderTotals extends StatelessWidget {
                     color: Theme.of(context).colorScheme.surface,
                     child: ExpansionTile(
                         tilePadding: EdgeInsets.zero,
-                        title: const Text('Order details & actions',
+                        title: const Text('Order details & discounts',
                             style: TextStyle(fontSize: 13)),
                         children: [
                           _TotalRow(
                               label: 'Subtotal',
                               value: currency.format(subtotal)),
+                          OpenOrderDiscountControls(
+                            subtotal: subtotal,
+                            discountTotal: discount,
+                            selectedOffer: discountOffer,
+                            branchId: branchId,
+                            onChanged: onDiscountChanged,
+                          ),
                           if (discount > 0)
                             _TotalRow(
                                 label: 'Discount',
@@ -1247,6 +1299,13 @@ class _OrderTotals extends StatelessWidget {
       child: Column(
         children: [
           _TotalRow(label: 'Subtotal', value: currency.format(subtotal)),
+          OpenOrderDiscountControls(
+            subtotal: subtotal,
+            discountTotal: discount,
+            selectedOffer: discountOffer,
+            branchId: branchId,
+            onChanged: onDiscountChanged,
+          ),
           if (discount > 0)
             _TotalRow(
               label: 'Discount',
