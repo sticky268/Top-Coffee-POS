@@ -14,7 +14,7 @@ void main() {
       description: null,
       category: null,
       price: 3.50,
-      variants: const [],
+      variants: [],
     );
 
     tester.view.physicalSize = const Size(480, 800);
@@ -27,7 +27,7 @@ void main() {
         child: MaterialApp(
           home: Scaffold(
             body: ProductGrid(
-              products: [product],
+              products: const [product],
               crossAxisCount: 2,
               quantityByProduct: const {7: 3},
               quantityBadgeLabel: 'in order',
