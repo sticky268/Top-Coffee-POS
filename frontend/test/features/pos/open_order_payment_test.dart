@@ -513,9 +513,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Increase quantity'));
     await tester.pumpAndSettle();
-    final summary = find.byKey(
-      const ValueKey('open-order-summary-scroll'),
-    );
     final scrollable = find.byType(Scrollable).last;
     await tester.scrollUntilVisible(
       find.text('Save'),
@@ -651,9 +648,6 @@ void main() {
             textScale: textScale,
             dark: textScale == 2,
             preview: preview);
-        final summary = find.byKey(
-          const ValueKey('open-order-summary-scroll'),
-        );
     final scrollable = find.byType(Scrollable).last;
         await tester.scrollUntilVisible(
           find.text('Review & Pay'),
@@ -753,9 +747,6 @@ void main() {
     await tester.ensureVisible(find.text('Order details & discounts'));
     await tester.tap(find.text('Order details & discounts'));
     await tester.pumpAndSettle();
-    final summary = find.byKey(
-      const ValueKey('open-order-summary-scroll'),
-    );
     final scrollable = find.byType(Scrollable).last;
     await tester.scrollUntilVisible(
       find.text('Save'),
