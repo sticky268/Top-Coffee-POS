@@ -11,11 +11,13 @@ class ProductCard extends StatelessWidget {
     required this.product,
     required this.onTap,
     this.quantityInCart = 0,
+    this.quantityLabel = 'in cart',
   });
 
   final PosProduct product;
   final VoidCallback onTap;
   final int quantityInCart;
+  final String quantityLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -104,7 +106,7 @@ class ProductCard extends StatelessWidget {
                                   vertical: 5,
                                 ),
                                 child: Text(
-                                  '$quantityInCart in cart',
+                                  '$quantityInCart $quantityLabel',
                                   style: theme.textTheme.labelSmall?.copyWith(
                                     color: theme.colorScheme.onPrimary,
                                     fontWeight: FontWeight.w800,
