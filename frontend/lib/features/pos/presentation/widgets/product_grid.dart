@@ -18,8 +18,11 @@ class ProductGrid extends ConsumerWidget {
     this.onProductSelected,
     this.onVariantSelected,
     this.onConfiguredSelected,
+    this.quantityByProduct,
   });
 
+  /// Optional quantities from a screen-specific order instead of the new-order cart.
+  final Map<int, int>? quantityByProduct;
   final void Function(CartItem item)? onConfiguredSelected;
   final List<PosProduct> products;
   final int crossAxisCount;
@@ -39,15 +42,17 @@ class ProductGrid extends ConsumerWidget {
           : const _EmptyProducts();
     }
 
-    final quantities = <int, int>{};
-    for (final item in ref.watch(
-      cartControllerProvider.select((cart) => cart.items),
-    )) {
-      quantities.update(
-        item.product.id,
-        (value) => value + item.quantity,
-        ifAbsent: () => item.quantity,
-      );
+    final quantities = quantityByProduct ?? <int, int>{};
+    if (quantityByProduct == null) {
+      for (final item in ref.watch(
+        cartControllerProvider.select((cart) => cart.items),
+      )) {
+        quantities.update(
+          item.product.id,
+          (value) => value + item.quantity,
+          ifAbsent: () => item.quantity,
+        );
+      }
     }
     Widget buildGrid(double width) {
       final scale = MediaQuery.textScalerOf(context).scale(15) / 15;
