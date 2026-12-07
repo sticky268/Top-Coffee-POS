@@ -717,7 +717,7 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
                   onVariantSelected: _addProductVariant,
                   onConfiguredSelected: _addConfigured,
                   quantityByProduct: quantityByProduct,
-                quantityBadgeLabel: 'in order',
+                  quantityBadgeLabel: 'in order',
                 );
 
                 if (isWide) {
@@ -1097,9 +1097,11 @@ class _ProductCatalogPanel extends StatelessWidget {
     required this.onVariantSelected,
     required this.onConfiguredSelected,
     required this.quantityByProduct,
+    required this.quantityBadgeLabel,
   });
 
   final Map<int, int> quantityByProduct;
+  final String quantityBadgeLabel;
   final void Function(CartItem item) onConfiguredSelected;
   final PosCatalogState state;
   final int crossAxisCount;
@@ -1167,6 +1169,7 @@ class _ProductCatalogPanel extends StatelessWidget {
                 onVariantSelected: onVariantSelected,
                 onConfiguredSelected: onConfiguredSelected,
                 quantityByProduct: quantityByProduct,
+                quantityBadgeLabel: quantityBadgeLabel,
               ),
           ],
         ),
