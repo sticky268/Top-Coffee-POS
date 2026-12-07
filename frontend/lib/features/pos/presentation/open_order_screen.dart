@@ -389,6 +389,7 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
       orderId: _order.id,
       items: items,
       discountTotal: _discount,
+      menuDiscountId: (_selectedDiscount?['id'] as num?)?.toInt(),
       branchId: _order.branch?.id,
     );
 
