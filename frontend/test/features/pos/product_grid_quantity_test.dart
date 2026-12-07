@@ -30,6 +30,7 @@ void main() {
               products: [product],
               crossAxisCount: 2,
               quantityByProduct: const {7: 3},
+              quantityBadgeLabel: 'in order',
               onProductSelected: (_) {},
             ),
           ),
@@ -38,7 +39,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('3 in cart'), findsOneWidget);
+    expect(find.text('3 in order'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
