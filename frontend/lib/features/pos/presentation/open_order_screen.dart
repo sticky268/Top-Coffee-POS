@@ -706,6 +706,12 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
                   onProductSelected: _addProduct,
                   onVariantSelected: _addProductVariant,
                   onConfiguredSelected: _addConfigured,
+                  quantityByProduct: {
+                    for (final line in _lines)
+                      line.productId: _lines
+                          .where((item) => item.productId == line.productId)
+                          .fold<int>(0, (sum, item) => sum + item.quantity),
+                  },
                 );
 
                 if (isWide) {
@@ -1084,8 +1090,10 @@ class _ProductCatalogPanel extends StatelessWidget {
     required this.onProductSelected,
     required this.onVariantSelected,
     required this.onConfiguredSelected,
+    required this.quantityByProduct,
   });
 
+  final Map<int, int> quantityByProduct;
   final void Function(CartItem item) onConfiguredSelected;
   final PosCatalogState state;
   final int crossAxisCount;
@@ -1152,6 +1160,7 @@ class _ProductCatalogPanel extends StatelessWidget {
                 onProductSelected: onProductSelected,
                 onVariantSelected: onVariantSelected,
                 onConfiguredSelected: onConfiguredSelected,
+                quantityByProduct: quantityByProduct,
               ),
           ],
         ),
