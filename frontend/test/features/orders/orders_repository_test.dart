@@ -57,6 +57,47 @@ void main() {
       expect(page.hasMore, isTrue);
     });
 
+    test('parses all payment methods for split order summaries', () async {
+      final responseData = {
+        'success': true,
+        'data': [
+          {
+            'id': 43,
+            'uuid': 'split-123',
+            'order_type': 'takeaway',
+            'status': 'completed',
+            'subtotal': 10.0,
+            'discount_total': 0,
+            'total': 10.0,
+            'branch': null,
+            'cashier': null,
+            'payment': {'method': 'split', 'status': 'completed'},
+            'payments': [
+              {'method': 'cash', 'status': 'completed'},
+              {'method': 'qr', 'status': 'completed'},
+            ],
+            'created_at': '2026-08-31T09:15:00+00:00',
+          },
+        ],
+        'meta': {'current_page': 1, 'last_page': 1, 'per_page': 20, 'total': 1},
+      };
+
+      when(() => apiClient.request<Response<dynamic>>(any())).thenAnswer(
+        (_) async => Response(
+          data: responseData,
+          requestOptions: RequestOptions(path: '/orders'),
+        ),
+      );
+
+      final page = await repository.getOrders();
+
+      expect(page.orders.single.payment?.method, 'split');
+      expect(
+        page.orders.single.payments.map((payment) => payment.method).toList(),
+        ['cash', 'qr'],
+      );
+    });
+
     test('handles null branch/cashier/payment gracefully', () async {
       final responseData = {
         'success': true,
