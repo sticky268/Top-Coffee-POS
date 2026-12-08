@@ -25,8 +25,7 @@ class OrderListTile extends StatelessWidget {
     if (paymentMethods.isEmpty && order.payment != null) {
       paymentMethods.add(order.payment!.method);
     }
-    final paymentLabel =
-        paymentMethods.map(paymentMethodLabel).join(' + ');
+    final paymentLabel = paymentMethods.map(paymentMethodLabel).join(' + ');
     final dateLabel = order.createdAt != null
         ? DateFormat('MMM d, h:mm a').format(order.createdAt!)
         : 'Time unavailable';
@@ -180,7 +179,6 @@ class OrderListTile extends StatelessWidget {
     );
   }
 }
-
 
 class _PaymentMethodLabel extends StatelessWidget {
   const _PaymentMethodLabel({required this.label});
