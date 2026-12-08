@@ -157,6 +157,29 @@ class OrderListingTest extends TestCase
         $this->assertEquals(2, $response->json('meta.total'));
     }
 
+    public function test_order_list_includes_all_methods_for_split_payments(): void
+    {
+        $branch = $this->createBranch('Riverside', 'PP-01');
+        $cashier = $this->makeCashier($branch);
+        $order = $this->createOrder($branch, $cashier);
+
+        Payment::create([
+            'order_id' => $order->id,
+            'method' => 'qr',
+            'amount' => 1.50,
+            'status' => 'completed',
+            'processed_by' => $cashier->id,
+        ]);
+
+        $response = $this->actingAs($cashier)->getJson('/api/v1/orders');
+
+        $response->assertOk()
+            ->assertJsonPath('data.0.payment.method', 'split')
+            ->assertJsonPath('data.0.payments.0.method', 'cash')
+            ->assertJsonPath('data.0.payments.1.method', 'qr')
+            ->assertJsonCount(2, 'data.0.payments');
+    }
+
     public function test_branch_scoping_hides_other_branches_orders_from_the_list(): void
     {
         $branch = $this->createBranch('Riverside', 'PP-01');
