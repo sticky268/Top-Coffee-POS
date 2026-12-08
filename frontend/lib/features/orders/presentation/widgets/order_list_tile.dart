@@ -17,6 +17,16 @@ class OrderListTile extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final statusColor = orderStatusColor(order.status, scheme);
+    final paymentMethods = order.payments
+        .map((payment) => payment.method)
+        .where((method) => method.trim().isNotEmpty)
+        .toSet()
+        .toList();
+    if (paymentMethods.isEmpty && order.payment != null) {
+      paymentMethods.add(order.payment!.method);
+    }
+    final paymentLabel =
+        paymentMethods.map(paymentMethodLabel).join(' + ');
     final dateLabel = order.createdAt != null
         ? DateFormat('MMM d, h:mm a').format(order.createdAt!)
         : 'Time unavailable';
@@ -76,6 +86,11 @@ class OrderListTile extends StatelessWidget {
                       flex: 2,
                       child:
                           Align(alignment: Alignment.centerLeft, child: badge)),
+                  if (paymentLabel.isNotEmpty)
+                    Expanded(
+                      flex: 2,
+                      child: _PaymentMethodLabel(label: paymentLabel),
+                    ),
                   amount,
                   const SizedBox(width: 16),
                   const Icon(Icons.chevron_right, size: 20),
@@ -132,6 +147,10 @@ class OrderListTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       badge,
+                      if (paymentLabel.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        _PaymentMethodLabel(label: paymentLabel),
+                      ],
                       const SizedBox(height: 10),
                       SizedBox(
                           width: double.infinity,
@@ -143,6 +162,10 @@ class OrderListTile extends StatelessWidget {
               }
               return Row(children: [
                 badge,
+                if (paymentLabel.isNotEmpty) ...[
+                  const SizedBox(width: 10),
+                  Flexible(child: _PaymentMethodLabel(label: paymentLabel)),
+                ],
                 const SizedBox(width: 12),
                 Expanded(
                     child: FittedBox(
@@ -153,6 +176,34 @@ class OrderListTile extends StatelessWidget {
             }),
           ]),
         ),
+      ),
+    );
+  }
+}
+
+
+class _PaymentMethodLabel extends StatelessWidget {
+  const _PaymentMethodLabel({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: scheme.onSecondaryContainer,
+              fontWeight: FontWeight.w700,
+            ),
       ),
     );
   }
