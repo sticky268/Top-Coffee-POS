@@ -1691,7 +1691,9 @@ class OrderController extends Controller
      */
     private function summarize(Order $order): array
     {
-        $payment = $order->payments->first();
+        $payments = $order->payments;
+        $payment = $payments->first();
+        $isSplit = $payments->count() > 1;
 
         return [
             'id' => $order->id,
@@ -1712,9 +1714,13 @@ class OrderController extends Controller
                 'name' => $order->cashier->name,
             ] : null,
             'payment' => $payment ? [
-                'method' => $payment->method,
+                'method' => $isSplit ? 'split' : $payment->method,
                 'status' => $payment->status,
             ] : null,
+            'payments' => $payments->map(fn (Payment $payment) => [
+                'method' => $payment->method,
+                'status' => $payment->status,
+            ])->values()->all(),
             'created_at' => $order->created_at?->toIso8601String(),
         ];
     }
