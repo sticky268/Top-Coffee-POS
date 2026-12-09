@@ -174,10 +174,59 @@ class OrderListingTest extends TestCase
         $response = $this->actingAs($cashier)->getJson('/api/v1/orders');
 
         $response->assertOk()
-            ->assertJsonPath('data.0.payment.method', 'split')
+            ->assertJsonPath('data.0.payment.method', 'cash')
             ->assertJsonPath('data.0.payments.0.method', 'cash')
             ->assertJsonPath('data.0.payments.1.method', 'qr')
             ->assertJsonCount(2, 'data.0.payments');
+    }
+
+    public function test_only_completed_payments_are_returned_and_counted_as_split(): void
+    {
+        $branch = $this->createBranch('Riverside', 'PP-01');
+        $cashier = $this->makeCashier($branch);
+
+        $singleTenderOrder = $this->createOrder($branch, $cashier);
+        Payment::create([
+            'order_id' => $singleTenderOrder->id,
+            'method' => 'qr',
+            'amount' => 1.00,
+            'status' => 'pending',
+            'processed_by' => $cashier->id,
+        ]);
+        Payment::create([
+            'order_id' => $singleTenderOrder->id,
+            'method' => 'card',
+            'amount' => 1.00,
+            'status' => 'failed',
+            'processed_by' => $cashier->id,
+        ]);
+
+        $splitOrder = $this->createOrder($branch, $cashier);
+        Payment::create([
+            'order_id' => $splitOrder->id,
+            'method' => 'qr',
+            'amount' => 1.50,
+            'status' => 'completed',
+            'processed_by' => $cashier->id,
+        ]);
+        Payment::create([
+            'order_id' => $splitOrder->id,
+            'method' => 'card',
+            'amount' => 1.00,
+            'status' => 'pending',
+            'processed_by' => $cashier->id,
+        ]);
+
+        $list = $this->actingAs($cashier)->getJson('/api/v1/orders')->assertOk();
+        $singleSummary = collect($list->json('data'))->firstWhere('id', $singleTenderOrder->id);
+        $this->assertSame('cash', $singleSummary['payment']['method']);
+        $this->assertSame(['cash'], array_column($singleSummary['payments'], 'method'));
+
+        $splitList = $this->actingAs($cashier)->getJson('/api/v1/orders?payment_method=split');
+        $splitList->assertOk()->assertJsonCount(1, 'data');
+        $this->assertSame($splitOrder->id, $splitList->json('data.0.id'));
+        $this->assertSame('cash', $splitList->json('data.0.payment.method'));
+        $this->assertSame(['cash', 'qr'], array_column($splitList->json('data.0.payments'), 'method'));
     }
 
     public function test_branch_scoping_hides_other_branches_orders_from_the_list(): void
