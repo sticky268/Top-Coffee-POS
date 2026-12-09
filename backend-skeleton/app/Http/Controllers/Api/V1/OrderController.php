@@ -1558,7 +1558,7 @@ class OrderController extends Controller
                 if ($paymentMethod === 'split') {
                     $query->whereHas('payments', function ($paymentQuery) {
                         $paymentQuery->where('status', 'completed');
-                    })->has('payments', '>=', 2);
+                    }, '>=', 2);
                 } else {
                     $query->whereHas('payments', function ($paymentQuery) use ($paymentMethod) {
                         $paymentQuery->where('method', $paymentMethod);
@@ -1691,9 +1691,10 @@ class OrderController extends Controller
      */
     private function summarize(Order $order): array
     {
-        $payments = $order->payments;
+        $payments = $order->payments
+            ->where('status', 'completed')
+            ->values();
         $payment = $payments->first();
-        $isSplit = $payments->count() > 1;
 
         return [
             'id' => $order->id,
@@ -1714,7 +1715,7 @@ class OrderController extends Controller
                 'name' => $order->cashier->name,
             ] : null,
             'payment' => $payment ? [
-                'method' => $isSplit ? 'split' : $payment->method,
+                'method' => $payment->method,
                 'status' => $payment->status,
             ] : null,
             'payments' => $payments->map(fn (Payment $payment) => [
