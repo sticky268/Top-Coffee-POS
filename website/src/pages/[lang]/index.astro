@@ -1,0 +1,92 @@
+﻿---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { content } from "../../data/content.js";
+
+export function getStaticPaths() {
+  return [{ params: { lang: "en" } }, { params: { lang: "km" } }];
+}
+
+const { lang } = Astro.params;
+const t = content[lang];
+---
+<SiteLayout lang={lang} title={t.home}>
+  <section class="bg-[#173f35] px-6 pb-24 pt-20 text-white">
+    <div class="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
+      <div>
+        <p class="mb-5 text-sm font-semibold tracking-widest text-[#d7b58b]">{t.eyebrow}</p>
+        <h1 class="max-w-2xl text-5xl font-bold md:text-7xl">{t.title}</h1>
+        <p class="mt-7 max-w-xl text-lg leading-relaxed text-[#e7ebe4]">{t.subtitle}</p>
+        <div class="mt-9 flex flex-wrap gap-4">
+          <a class="rounded-xl bg-[#f7f4eb] px-6 py-4 font-semibold text-[#173f35]"
+             href={`/${lang}/demo/`}>{t.demo}</a>
+          <a class="rounded-xl border border-white/50 px-6 py-4 font-semibold"
+             href={`/${lang}/features/`}>{t.explore}</a>
+        </div>
+      </div>
+      <div class="rounded-3xl bg-[#f7f4eb] p-6 text-[#302720] shadow-2xl">
+        <div class="flex items-center justify-between border-b pb-4">
+          <span class="font-semibold">TOP COFFEE POS</span>
+          <span class="rounded-full bg-[#dce8db] px-3 py-1 text-xs">Concept Preview</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 py-6">
+          {["Iced Latte", "Cappuccino", "Americano", "Matcha"].map(item => (
+            <div class="rounded-xl bg-white p-6 text-center shadow-sm">
+              <div class="mb-3 text-3xl">☕</div>
+              <p class="text-sm font-semibold">{item}</p>
+            </div>
+          ))}
+        </div>
+        <div class="rounded-xl bg-[#dce8db] p-5">
+          <p class="font-semibold">Current Order — Sample Data</p>
+          <p class="mt-2 text-sm">2 × Iced Latte</p>
+          <p class="mt-2 text-sm">This is an illustrative layout, not a real POS screenshot.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-24">
+    <div class="grid gap-6 md:grid-cols-3">
+      {t.pillars.map(([name, detail], i) => (
+        <article class="rounded-2xl bg-white p-9 shadow-sm">
+          <div class="mb-8 text-3xl">{["☕", "🌿", "📊"][i]}</div>
+          <h2 class="text-2xl font-bold">{name}</h2>
+          <p class="mt-4 leading-relaxed text-[#60564b]">{detail}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="bg-[#dce8db] px-6 py-24">
+    <div class="mx-auto max-w-5xl text-center">
+      <h2 class="text-4xl font-bold md:text-5xl">{t.story}</h2>
+      <p class="mx-auto mt-7 max-w-2xl text-lg">{t.storyText}</p>
+      <a class="mt-8 inline-block rounded-xl bg-[#173f35] px-7 py-4 font-semibold text-white"
+         href={`/${lang}/product-tour/`}>{t.explore}</a>
+    </div>
+  </section>
+
+  <section class="mx-auto grid max-w-7xl gap-12 px-6 py-24 md:grid-cols-2">
+    <div>
+      <h2 class="text-4xl font-bold">{t.featuresTitle}</h2>
+      <p class="mt-6 text-lg leading-relaxed">{t.featuresText}</p>
+      <a class="mt-7 inline-block font-semibold text-[#173f35] underline"
+         href={`/${lang}/features/`}>{t.explore}</a>
+    </div>
+    <div class="rounded-3xl bg-[#302720] p-10 text-[#f7f4eb]">
+      <p class="mb-6 text-sm uppercase tracking-widest text-[#d7b58b]">Daily operations</p>
+      <div class="space-y-5">
+        {["Orders & checkout", "Recipes & stock", "Cash controls", "Sales reporting"].map(item => (
+          <div class="rounded-xl border border-white/20 p-4">{item}</div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-[#173f35] px-6 py-24 text-center text-white">
+    <h2 class="mx-auto max-w-3xl text-4xl font-bold">{t.pilotTitle}</h2>
+    <p class="mx-auto mt-6 max-w-2xl text-lg">{t.pilotText}</p>
+    <a class="mt-9 inline-block rounded-xl bg-[#f7f4eb] px-7 py-4 font-semibold text-[#173f35]"
+       href={`/${lang}/demo/`}>{t.demo}</a>
+  </section>
+</SiteLayout>
