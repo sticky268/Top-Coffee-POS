@@ -19,6 +19,7 @@ import '../domain/pos_models.dart';
 import 'widgets/cart_panel.dart';
 import 'widgets/phone_cart_bar.dart';
 import 'widgets/category_selector.dart';
+import 'widgets/category_rail.dart';
 import 'widgets/product_grid.dart';
 import 'widgets/product_search_field.dart';
 
@@ -368,8 +369,18 @@ class _TabletLayout extends ConsumerWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        SizedBox(
+          width: 156,
+          child: CategoryRail(
+            categories: categories,
+            selectedCategoryId: selectedCategoryId,
+            onSelected: (id) => ref
+                .read(posCatalogControllerProvider.notifier)
+                .selectCategory(id),
+          ),
+        ),
+        const VerticalDivider(width: 1),
         Expanded(
-          flex: 3,
           child: Column(
             children: [
               const SizedBox(height: 16),
@@ -378,14 +389,6 @@ class _TabletLayout extends ConsumerWidget {
                 onChanged: (query) => ref
                     .read(posCatalogControllerProvider.notifier)
                     .updateSearchQuery(query),
-              ),
-              const SizedBox(height: 8),
-              CategorySelector(
-                categories: categories,
-                selectedCategoryId: selectedCategoryId,
-                onSelected: (id) => ref
-                    .read(posCatalogControllerProvider.notifier)
-                    .selectCategory(id),
               ),
               const SizedBox(height: 8),
               Expanded(
@@ -399,7 +402,7 @@ class _TabletLayout extends ConsumerWidget {
         ),
         const VerticalDivider(width: 1),
         SizedBox(
-          width: MediaQuery.sizeOf(context).width >= 1200 ? 380 : 340,
+          width: MediaQuery.sizeOf(context).width >= 1200 ? 370 : 330,
           child: CartPanel(selectedTable: selectedTable),
         ),
       ],
