@@ -44,14 +44,14 @@ void main() {
       (tester) async {
     await tester.runAsync(() async {
       final server =
-          await ServerSocket.bind(InternetAddress.loopbackIPv4, 9100);
+          await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
       final received = <int>[];
       Socket? peer;
       final subscription = server.listen((socket) {
         peer = socket;
         socket.listen(received.addAll);
       });
-      final printer = IosNetworkPrinter();
+      final printer = IosNetworkPrinter(port: server.port);
       try {
         await printer.invoke('connect', {'ip': '127.0.0.1'});
         await Future.wait([
