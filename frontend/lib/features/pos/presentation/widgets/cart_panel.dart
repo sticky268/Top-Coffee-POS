@@ -24,7 +24,9 @@ class CartPanel extends ConsumerWidget {
     final currency = NumberFormat.currency(symbol: '\$');
 
     return Material(
-      color: theme.colorScheme.surface,
+      color: CoffeeStudioTheme.active(context)
+          ? theme.colorScheme.surfaceContainerLowest
+          : theme.colorScheme.surface,
       shape: CoffeeStudioTheme.active(context)
           ? RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
@@ -61,22 +63,50 @@ class CartPanel extends ConsumerWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 alignment: WrapAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        CoffeeStudioTheme.active(context)
-                            ? 'Current Order'
-                            : 'Order Summary',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: Icon(
+                            Icons.receipt_long_rounded,
+                            color: theme.colorScheme.onPrimaryContainer,
+                            size: 22,
+                          ),
                         ),
                       ),
-                      Text(
-                        '${cart.totalItemCount} ${cart.totalItemCount == 1 ? 'item' : 'items'}'
-                        '${selectedTable == null ? '' : ' · ${selectedTable!.name}'}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                      const SizedBox(width: 12),
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              CoffeeStudioTheme.active(context)
+                                  ? 'Current Order'
+                                  : 'Order Summary',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                            Text(
+                              '${cart.totalItemCount} ${cart.totalItemCount == 1 ? 'item' : 'items'}'
+                              '${selectedTable == null ? '' : ' · ${selectedTable!.name}'}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
