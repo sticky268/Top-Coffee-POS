@@ -58,3 +58,5 @@ Saved-discount loading-guard verification: user-run analyzer clean and all 782 F
 Backend audit checkpoint: copied existing vendor dependencies into isolated checkout. composer validate succeeded with missing-license warning (license decision pending). Laravel test launch blocked because PHP reports bootstrap/cache non-writable under managed execution despite directory existing. No backend tests executed; SQLite memory environment selected, no business database changes. User-run backend verification needed.
 
 Backend user-run suite completed: 516 warnings, 2 passed, 2974 assertions, 73.78 seconds; no failures shown. Not clean verification. Warning detail required. Isolated checkout has no .env (possible setup-related cause, not confirmed). Do not suppress warnings or mark backend complete.
+
+Direct PHPUnit targeted MenuManagement test passed cleanly (1 test, 4 assertions). Original 516 warning count remains unexplained; distinguish Artisan runner from direct PHPUnit before changing application code.
