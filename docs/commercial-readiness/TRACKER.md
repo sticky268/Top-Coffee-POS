@@ -62,3 +62,6 @@ Backend user-run suite completed: 516 warnings, 2 passed, 2974 assertions, 73.78
 Direct PHPUnit targeted MenuManagement test passed cleanly (1 test, 4 assertions). Original 516 warning count remains unexplained; distinguish Artisan runner from direct PHPUnit before changing application code.
 
 Warning cause confirmed from diagnostic: phpdotenv file_get_contents missing isolated .env, repeated across suite. Created ignored test-only .env (SQLite memory, array session/cache, sync queue), no credentials or original config copied. Clean full rerun required.
+
+## Clean backend checkpoint
+User-run Laravel suite: 506 passed, 12 skipped, 2974 assertions in 15.82 seconds, no warnings. SQLite coverage verified; skipped opt-in MySQL/operational checks remain release gates. Frontend latest: clean analysis and 782 passed. Phone/hardware acceptance, MySQL concurrency, CI, dependency audit and production deployment remain pending.
