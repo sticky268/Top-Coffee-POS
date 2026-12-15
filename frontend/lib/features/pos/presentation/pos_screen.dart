@@ -301,49 +301,169 @@ class _PhoneLayout extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final selectedCategory = categories
+        .where((category) => category.id == selectedCategoryId)
+        .firstOrNull;
+
     return LayoutBuilder(
-      builder: (context, viewport) => Column(
-        children: [
-          Expanded(
-            child: CustomScrollView(
-              key: const PageStorageKey('phone-pos-catalog'),
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              slivers: [
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: ProductSearchField(
-                      onSubmitted: (code) => _scanProduct(context, ref, code),
-                      onChanged: (query) => ref
-                          .read(posCatalogControllerProvider.notifier)
-                          .updateSearchQuery(query),
+      builder: (context, viewport) => DecoratedBox(
+        decoration: BoxDecoration(color: theme.scaffoldBackgroundColor),
+        child: Column(
+          children: [
+            Expanded(
+              child: CustomScrollView(
+                key: const PageStorageKey('phone-pos-catalog'),
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(0, 12, 0, 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 38,
+                                  height: 38,
+                                  decoration: BoxDecoration(
+                                    color: theme.colorScheme.primaryContainer,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Icon(
+                                    Icons.local_cafe_rounded,
+                                    color: theme.colorScheme.onPrimaryContainer,
+                                    size: 21,
+                                  ),
+                                ),
+                                const SizedBox(width: 11),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'OUR MENU',
+                                        style: theme.textTheme.labelSmall?.copyWith(
+                                          color: theme.colorScheme.primary,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: 1.15,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Choose your favourites',
+                                        style: theme.textTheme.titleSmall?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 7,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: theme.colorScheme.surface,
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                      color: theme.colorScheme.outlineVariant,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '${products.length} items',
+                                    style: theme.textTheme.labelMedium?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          ProductSearchField(
+                            onSubmitted: (code) => _scanProduct(context, ref, code),
+                            onChanged: (query) => ref
+                                .read(posCatalogControllerProvider.notifier)
+                                .updateSearchQuery(query),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                SliverToBoxAdapter(
-                  child: CategorySelector(
-                    categories: categories,
-                    selectedCategoryId: selectedCategoryId,
-                    onSelected: (id) => ref
-                        .read(posCatalogControllerProvider.notifier)
-                        .selectCategory(id),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                            child: Text(
+                              'BROWSE CATEGORIES',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          CategorySelector(
+                            categories: categories,
+                            selectedCategoryId: selectedCategoryId,
+                            onSelected: (id) => ref
+                                .read(posCatalogControllerProvider.notifier)
+                                .selectCategory(id),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-                ProductGrid(
-                  products: products,
-                  crossAxisCount: crossAxisCount,
-                  sliver: true,
-                ),
-              ],
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              selectedCategory?.name ?? 'All products',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '${products.length} available',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  ProductGrid(
+                    products: products,
+                    crossAxisCount: crossAxisCount,
+                    sliver: true,
+                  ),
+                ],
+              ),
             ),
-          ),
-          const Divider(height: 1),
-          PhoneCartBar(
-            selectedTable: selectedTable,
-            compact: viewport.maxHeight < 420 ||
-                MediaQuery.viewInsetsOf(context).bottom > 0,
-          ),
-        ],
+            const Divider(height: 1),
+            PhoneCartBar(
+              selectedTable: selectedTable,
+              compact: viewport.maxHeight < 420 ||
+                  MediaQuery.viewInsetsOf(context).bottom > 0,
+            ),
+          ],
+        ),
       ),
     );
   }
