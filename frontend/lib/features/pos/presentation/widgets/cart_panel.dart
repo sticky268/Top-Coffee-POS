@@ -35,23 +35,20 @@ class CartPanel extends ConsumerWidget {
               side: BorderSide(color: theme.colorScheme.outlineVariant),
             )
           : null,
-      clipBehavior: CoffeeStudioTheme.active(context)
-          ? Clip.antiAlias
-          : Clip.none,
+      clipBehavior:
+          CoffeeStudioTheme.active(context) ? Clip.antiAlias : Clip.none,
       child: LayoutBuilder(
         builder: (context, constraints) {
           // Keep the whole panel scrollable when the summary and saved-discount
           // controls would leave too little room to edit a cart line.
-          final compact =
-              constraints.maxHeight < 600 ||
+          final compact = constraints.maxHeight < 600 ||
               MediaQuery.textScalerOf(context).scale(14) > 20;
           final lines = cart.isEmpty
               ? const _EmptyCart()
               : ListView.separated(
                   shrinkWrap: compact,
-                  physics: compact
-                      ? const NeverScrollableScrollPhysics()
-                      : null,
+                  physics:
+                      compact ? const NeverScrollableScrollPhysics() : null,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: cart.items.length,
                   separatorBuilder: (_, __) => CoffeeStudioTheme.active(context)
@@ -256,32 +253,31 @@ class CartPanel extends ConsumerWidget {
                     ],
                     const Divider(height: 16),
                   ],
-                  if (CoffeeStudioTheme.active(context))
+                  if (cart.discountTotal > 0)
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: Row(
-                        children: [
-                          const Expanded(child: Text('Total')),
-                          Text(
-                            currency.format(cart.total),
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(children: [
+                        Icon(Icons.local_offer_outlined,
+                            size: 16, color: theme.colorScheme.primary),
+                        const SizedBox(width: 6),
+                        Expanded(
+                            child: Text(
+                          'Savings applied: -${currency.format(cart.discountTotal)}',
+                          style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.primary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  else
-                    CheckoutTotalCard(value: currency.format(cart.total)),
+                              fontWeight: FontWeight.w600),
+                        )),
+                      ]),
+                    ),
+                  CheckoutTotalCard(value: currency.format(cart.total)),
                   const SizedBox(height: 8),
                   pos_ui.PosActionButton(
                     onPressed: cart.isEmpty
                         ? null
                         : () => context.push(
-                            '/pos/checkout',
-                            extra: selectedTable,
-                          ),
+                              '/pos/checkout',
+                              extra: selectedTable,
+                            ),
                     style: const ButtonStyle(
                       minimumSize: WidgetStatePropertyAll(Size(48, 48)),
                       padding: WidgetStatePropertyAll(
@@ -303,10 +299,9 @@ class CartPanel extends ConsumerWidget {
                   builder: (context, sliver) => SliverToBoxAdapter(
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
-                        minHeight:
-                            (sliver.viewportMainAxisExtent -
-                                    sliver.precedingScrollExtent)
-                                .clamp(0.0, double.infinity),
+                        minHeight: (sliver.viewportMainAxisExtent -
+                                sliver.precedingScrollExtent)
+                            .clamp(0.0, double.infinity),
                       ),
                       child: Align(
                         alignment: Alignment.bottomCenter,
@@ -394,9 +389,8 @@ class _DiscountRow extends StatefulWidget {
 class _DiscountRowState extends State<_DiscountRow> {
   bool _editing = false;
   late final TextEditingController _controller = TextEditingController(
-    text: widget.discountTotal > 0
-        ? widget.discountTotal.toStringAsFixed(2)
-        : '',
+    text:
+        widget.discountTotal > 0 ? widget.discountTotal.toStringAsFixed(2) : '',
   );
 
   @override
