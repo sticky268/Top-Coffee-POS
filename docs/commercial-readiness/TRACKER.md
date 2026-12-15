@@ -60,3 +60,5 @@ Backend audit checkpoint: copied existing vendor dependencies into isolated chec
 Backend user-run suite completed: 516 warnings, 2 passed, 2974 assertions, 73.78 seconds; no failures shown. Not clean verification. Warning detail required. Isolated checkout has no .env (possible setup-related cause, not confirmed). Do not suppress warnings or mark backend complete.
 
 Direct PHPUnit targeted MenuManagement test passed cleanly (1 test, 4 assertions). Original 516 warning count remains unexplained; distinguish Artisan runner from direct PHPUnit before changing application code.
+
+Warning cause confirmed from diagnostic: phpdotenv file_get_contents missing isolated .env, repeated across suite. Created ignored test-only .env (SQLite memory, array session/cache, sync queue), no credentials or original config copied. Clean full rerun required.
