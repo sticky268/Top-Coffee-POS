@@ -65,3 +65,5 @@ Warning cause confirmed from diagnostic: phpdotenv file_get_contents missing iso
 
 ## Clean backend checkpoint
 User-run Laravel suite: 506 passed, 12 skipped, 2974 assertions in 15.82 seconds, no warnings. SQLite coverage verified; skipped opt-in MySQL/operational checks remain release gates. Frontend latest: clean analysis and 782 passed. Phone/hardware acceptance, MySQL concurrency, CI, dependency audit and production deployment remain pending.
+
+Added tools/test-workflow-phone.ps1: validates device, checks frontend, builds isolated debug APK, forwards USB port, installs and launches test package. Restores Gradle override and working directory. PowerShell syntax parse passed; end-to-end execution pending user phone run. Does not start or change the business backend.
