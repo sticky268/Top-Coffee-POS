@@ -37,14 +37,14 @@ void main() {
           ),
         );
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Review Order'), 160,
+    await tester.scrollUntilVisible(find.text('Review & checkout'), 160,
         scrollable: find
             .descendant(
                 of: find.byType(CartPanel), matching: find.byType(Scrollable))
             .first,
         maxScrolls: 30);
     await tester.pumpAndSettle();
-    expect(find.text('Review Order').hitTestable(), findsOneWidget);
+    expect(find.text('Review & checkout').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   for (final count in [1, 5, 10]) {
@@ -75,7 +75,7 @@ void main() {
                             width: 380, height: 300, child: CartPanel()))))));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        await tester.scrollUntilVisible(find.text('Review Order'), 160,
+        await tester.scrollUntilVisible(find.text('Review & checkout'), 160,
             scrollable: find
                 .descendant(
                     of: find.byType(CartPanel),
@@ -83,7 +83,7 @@ void main() {
                 .first,
             maxScrolls: 30);
         await tester.pumpAndSettle();
-        expect(find.text('Review Order').hitTestable(), findsOneWidget);
+        expect(find.text('Review & checkout').hitTestable(), findsOneWidget);
         expect(container.read(cartControllerProvider).totalItemCount, count);
         await tester.ensureVisible(find.text('Order details & discounts'));
         await tester.tap(find.text('Order details & discounts'));

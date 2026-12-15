@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/theme/coffee_studio_theme.dart';
 import 'menu_discount_button.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -30,22 +32,26 @@ class CartPanel extends ConsumerWidget {
       shape: CoffeeStudioTheme.active(context)
           ? RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: theme.colorScheme.outlineVariant))
+              side: BorderSide(color: theme.colorScheme.outlineVariant),
+            )
           : null,
-      clipBehavior:
-          CoffeeStudioTheme.active(context) ? Clip.antiAlias : Clip.none,
+      clipBehavior: CoffeeStudioTheme.active(context)
+          ? Clip.antiAlias
+          : Clip.none,
       child: LayoutBuilder(
         builder: (context, constraints) {
           // Keep the whole panel scrollable when the summary and saved-discount
           // controls would leave too little room to edit a cart line.
-          final compact = constraints.maxHeight < 600 ||
+          final compact =
+              constraints.maxHeight < 460 ||
               MediaQuery.textScalerOf(context).scale(14) > 20;
           final lines = cart.isEmpty
               ? const _EmptyCart()
               : ListView.separated(
                   shrinkWrap: compact,
-                  physics:
-                      compact ? const NeverScrollableScrollPhysics() : null,
+                  physics: compact
+                      ? const NeverScrollableScrollPhysics()
+                      : null,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: cart.items.length,
                   separatorBuilder: (_, __) => CoffeeStudioTheme.active(context)
@@ -124,7 +130,11 @@ class CartPanel extends ConsumerWidget {
             const Divider(height: 1),
             Padding(
               padding: EdgeInsets.fromLTRB(
-                  16, 10, 16, 10 + MediaQuery.viewPaddingOf(context).bottom),
+                16,
+                10,
+                16,
+                10 + MediaQuery.viewPaddingOf(context).bottom,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -133,8 +143,10 @@ class CartPanel extends ConsumerWidget {
                       key: const PageStorageKey('cart-summary-details'),
                       tilePadding: EdgeInsets.zero,
                       childrenPadding: EdgeInsets.zero,
-                      title: const Text('Order details & discounts',
-                          style: TextStyle(fontSize: 13)),
+                      title: const Text(
+                        'Order details & discounts',
+                        style: TextStyle(fontSize: 13),
+                      ),
                       children: [
                         _SummaryLine(
                           label: 'Subtotal',
@@ -142,38 +154,44 @@ class CartPanel extends ConsumerWidget {
                         ),
                         if (CoffeeStudioTheme.active(context)) ...[
                           _SummaryLine(
-                              label: 'Discount',
-                              value: currency.format(cart.discountTotal)),
+                            label: 'Discount',
+                            value: currency.format(cart.discountTotal),
+                          ),
                           const SizedBox(height: 4),
-                          LayoutBuilder(builder: (context, box) {
-                            final buttons = [
-                              const MenuDiscountButton(),
-                              _DiscountRow(
+                          LayoutBuilder(
+                            builder: (context, box) {
+                              final buttons = [
+                                const MenuDiscountButton(),
+                                _DiscountRow(
                                   discountTotal: cart.discountTotal,
                                   onChanged: cartNotifier.setDiscount,
                                   currency: currency,
-                                  compact: true)
-                            ];
-                            if (box.maxWidth < 340 ||
-                                MediaQuery.textScalerOf(context).scale(14) >
-                                    20) {
-                              return Column(
+                                  compact: true,
+                                ),
+                              ];
+                              if (box.maxWidth < 340 ||
+                                  MediaQuery.textScalerOf(context).scale(14) >
+                                      20) {
+                                return Column(
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
                                     buttons[0],
                                     const SizedBox(height: 10),
-                                    buttons[1]
-                                  ]);
-                            }
-                            return Row(
+                                    buttons[1],
+                                  ],
+                                );
+                              }
+                              return Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Expanded(child: buttons[0]),
                                   const SizedBox(width: 10),
-                                  Expanded(child: buttons[1])
-                                ]);
-                          }),
+                                  Expanded(child: buttons[1]),
+                                ],
+                              );
+                            },
+                          ),
                         ] else ...[
                           const MenuDiscountButton(),
                           _DiscountRow(
@@ -192,36 +210,42 @@ class CartPanel extends ConsumerWidget {
                     ),
                     if (CoffeeStudioTheme.active(context)) ...[
                       _SummaryLine(
-                          label: 'Discount',
-                          value: currency.format(cart.discountTotal)),
+                        label: 'Discount',
+                        value: currency.format(cart.discountTotal),
+                      ),
                       const SizedBox(height: 4),
-                      LayoutBuilder(builder: (context, box) {
-                        final buttons = [
-                          const MenuDiscountButton(),
-                          _DiscountRow(
+                      LayoutBuilder(
+                        builder: (context, box) {
+                          final buttons = [
+                            const MenuDiscountButton(),
+                            _DiscountRow(
                               discountTotal: cart.discountTotal,
                               onChanged: cartNotifier.setDiscount,
                               currency: currency,
-                              compact: true)
-                        ];
-                        if (box.maxWidth < 340 ||
-                            MediaQuery.textScalerOf(context).scale(14) > 20) {
-                          return Column(
+                              compact: true,
+                            ),
+                          ];
+                          if (box.maxWidth < 340 ||
+                              MediaQuery.textScalerOf(context).scale(14) > 20) {
+                            return Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 buttons[0],
                                 const SizedBox(height: 10),
-                                buttons[1]
-                              ]);
-                        }
-                        return Row(
+                                buttons[1],
+                              ],
+                            );
+                          }
+                          return Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(child: buttons[0]),
                               const SizedBox(width: 10),
-                              Expanded(child: buttons[1])
-                            ]);
-                      }),
+                              Expanded(child: buttons[1]),
+                            ],
+                          );
+                        },
+                      ),
                     ] else ...[
                       const MenuDiscountButton(),
                       _DiscountRow(
@@ -234,14 +258,20 @@ class CartPanel extends ConsumerWidget {
                   ],
                   if (CoffeeStudioTheme.active(context))
                     Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: Row(children: [
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(
+                        children: [
                           const Expanded(child: Text('Total')),
-                          Text(currency.format(cart.total),
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                  color: theme.colorScheme.primary))
-                        ]))
+                          Text(
+                            currency.format(cart.total),
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
                   else
                     CheckoutTotalCard(value: currency.format(cart.total)),
                   const SizedBox(height: 8),
@@ -249,38 +279,48 @@ class CartPanel extends ConsumerWidget {
                     onPressed: cart.isEmpty
                         ? null
                         : () => context.push(
-                              '/pos/checkout',
-                              extra: selectedTable,
-                            ),
+                            '/pos/checkout',
+                            extra: selectedTable,
+                          ),
                     style: const ButtonStyle(
-                        minimumSize: WidgetStatePropertyAll(Size(48, 48)),
-                        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 10))),
-                    child: const Text('Review Order'),
+                      minimumSize: WidgetStatePropertyAll(Size(48, 48)),
+                      padding: WidgetStatePropertyAll(
+                        EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      ),
+                    ),
+                    child: const Text('Review & checkout'),
                   ),
                 ],
               ),
             ),
           ];
           if (compact) {
-            return CustomScrollView(slivers: [
-              SliverToBoxAdapter(child: children[0]),
-              SliverToBoxAdapter(child: lines),
-              SliverLayoutBuilder(
+            return CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(child: children[0]),
+                SliverToBoxAdapter(child: lines),
+                SliverLayoutBuilder(
                   builder: (context, sliver) => SliverToBoxAdapter(
-                      child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                              minHeight: (sliver.viewportMainAxisExtent -
-                                      sliver.precedingScrollExtent)
-                                  .clamp(0.0, double.infinity)),
-                          child: Align(
-                              alignment: Alignment.bottomCenter,
-                              child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: children.skip(2).toList()))))),
-            ]);
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight:
+                            (sliver.viewportMainAxisExtent -
+                                    sliver.precedingScrollExtent)
+                                .clamp(0.0, double.infinity),
+                      ),
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: children.skip(2).toList(),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
           }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -354,8 +394,9 @@ class _DiscountRow extends StatefulWidget {
 class _DiscountRowState extends State<_DiscountRow> {
   bool _editing = false;
   late final TextEditingController _controller = TextEditingController(
-    text:
-        widget.discountTotal > 0 ? widget.discountTotal.toStringAsFixed(2) : '',
+    text: widget.discountTotal > 0
+        ? widget.discountTotal.toStringAsFixed(2)
+        : '',
   );
 
   @override
@@ -370,13 +411,15 @@ class _DiscountRowState extends State<_DiscountRow> {
 
     if (!_editing && widget.compact) {
       return SizedBox(
-          height: 56 * MediaQuery.textScalerOf(context).scale(14) / 14,
-          child: pos_ui.OutlinedButton.icon(
-              onPressed: () => setState(() => _editing = true),
-              icon: const Icon(Icons.discount_outlined, size: 18),
-              label: Text(widget.discountTotal > 0
-                  ? 'Edit discount'
-                  : 'Add discount')));
+        height: 56 * MediaQuery.textScalerOf(context).scale(14) / 14,
+        child: pos_ui.OutlinedButton.icon(
+          onPressed: () => setState(() => _editing = true),
+          icon: const Icon(Icons.discount_outlined, size: 18),
+          label: Text(
+            widget.discountTotal > 0 ? 'Edit discount' : 'Add discount',
+          ),
+        ),
+      );
     }
     if (!_editing) {
       return Padding(

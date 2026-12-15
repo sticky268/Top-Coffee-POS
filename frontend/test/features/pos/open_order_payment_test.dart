@@ -546,7 +546,7 @@ void main() {
     await pumpBill(tester, viewport: const Size(390, 700));
     await tester.tap(find.text('Review & Pay'));
     await tester.pumpAndSettle();
-    expect(find.text('Review Order'), findsOneWidget);
+    expect(find.text('Review & checkout'), findsOneWidget);
     verify(() => pos.updateHeldOrder(
           orderId: 42,
           items: any(named: 'items'),
@@ -604,7 +604,7 @@ void main() {
         )).called(1);
     await tester.binding.handlePopRoute();
     await tester.pump();
-    expect(find.text('Review Order'), findsOneWidget);
+    expect(find.text('Review & checkout'), findsOneWidget);
     pending.complete(
         const OrderConfirmation(orderId: 42, total: 8, paymentMethod: 'cash'));
     await tester.pumpAndSettle();
@@ -630,7 +630,7 @@ void main() {
     await tester.tap(find.text('Complete & Print'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Could not complete payment'), findsOneWidget);
-    expect(find.text('Review Order'), findsOneWidget);
+    expect(find.text('Review & checkout'), findsOneWidget);
     expect(find.text('Payment Successful'), findsNothing);
     verifyNever(() => receipts.printReceipt(42, asCopy: false));
     await tester.pageBack();

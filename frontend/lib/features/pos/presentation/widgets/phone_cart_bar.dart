@@ -43,7 +43,8 @@ class PhoneCartBar extends ConsumerWidget {
     final count = cart.items.fold<int>(0, (sum, item) => sum + item.quantity);
     final total = NumberFormat.currency(symbol: '\$').format(cart.total);
     final theme = Theme.of(context);
-    if (compact) {
+    if (MediaQuery.sizeOf(context).width >= 360 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 20) {
       return Material(
         color: theme.colorScheme.surface,
         elevation: 4,
@@ -54,7 +55,10 @@ class PhoneCartBar extends ConsumerWidget {
               pos_ui.IconButton(
                 tooltip: 'View cart',
                 onPressed: cart.isEmpty ? null : () => _openCart(context),
-                icon: const Icon(Icons.shopping_bag_outlined),
+                icon: Badge(
+                  label: Text('$count'),
+                  child: const Icon(Icons.shopping_bag_outlined),
+                ),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -63,7 +67,10 @@ class PhoneCartBar extends ConsumerWidget {
                       ? null
                       : () =>
                           context.push('/pos/checkout', extra: selectedTable),
-                  child: const Text('Review Order'),
+                  child: Text(
+                    'Review & checkout · $total',
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
             ],
@@ -83,27 +90,35 @@ class PhoneCartBar extends ConsumerWidget {
             Material(
               color: theme.colorScheme.surfaceContainerLow,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  side: BorderSide(color: theme.colorScheme.outlineVariant)),
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(color: theme.colorScheme.outlineVariant),
+              ),
               child: pos_ui.ActionSurface(
                 key: const ValueKey('phone-cart-summary'),
                 onTap: cart.isEmpty ? null : () => _openCart(context),
                 child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  child: Row(children: [
-                    Icon(Icons.shopping_bag_outlined,
-                        color: theme.colorScheme.primary),
-                    const SizedBox(width: 12),
-                    Expanded(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.shopping_bag_outlined,
+                        color: theme.colorScheme.primary,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
                         child: CheckoutAmountRow(
-                      label:
-                          'View cart · $count ${count == 1 ? 'item' : 'items'}',
-                      value: total,
-                    )),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.expand_less_rounded, size: 20),
-                  ]),
+                          label:
+                              'View cart · $count ${count == 1 ? 'item' : 'items'}',
+                          value: total,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(Icons.expand_less_rounded, size: 20),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -112,7 +127,10 @@ class PhoneCartBar extends ConsumerWidget {
               onPressed: cart.isEmpty
                   ? null
                   : () => context.push('/pos/checkout', extra: selectedTable),
-              child: const Text('Review Order'),
+              child: Text(
+                'Review & checkout · $total',
+                textAlign: TextAlign.center,
+              ),
             ),
           ],
         ),

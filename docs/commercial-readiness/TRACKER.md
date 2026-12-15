@@ -1,0 +1,39 @@
+# Commercial readiness tracker
+
+Status: audit in progress; production readiness NOT established. No completion percentage until a verified inventory and acceptance denominator exist.
+
+## Verified baseline
+- GitHub access confirmed; repository default branch master.
+- Local checkout: codex/manage-menu, HEAD 898c016 (merged PR 23).
+- Existing local modifications preserved. Isolated source snapshot in C:/workspace/top-coffee-work.
+- Git clone blocked by Windows MSYS named-object permission error. Snapshot has independent Git history; do not push this history to origin.
+- Remote-tracking master is stale (e0e8b70); live master API routes differ from local HEAD. Reconcile before PR creation.
+
+## Bugs and current work
+- DISC-001: Saved Discounts renders Instance of NetworkException. Confirmed shared ApiException lacks toString; implemented message rendering in isolated snapshot. Automated verification pending.
+- DISC-002: Connection failure underlying discount request remains unconfirmed. Local HEAD includes /menu/discounts and implementation; fetched master routes lack endpoint. Need verify live branch SHA, installed APK source, running backend and phone reverse forwarding.
+
+## Ordered roadmap and acceptance gates
+1. Baseline: reconcile master, branches, open PRs and Actions; inventory modules, migrations, tests and dependencies; reproduce discount request with safe diagnostics.
+2. Financial integrity: totals, USD/KHR rounding, discounts, manager approvals, cash/QR confirmation, refund/void authorization, idempotency and inventory transactions; regression tests.
+3. Security: tenant/branch isolation, role matrix, tokens, validation, audit atomicity, secrets and dependency audit; attack-path tests.
+4. Reliability: offline durable queue, restart recovery, reconnect retries, duplicate prevention, session recovery and stock reconciliation; integration tests.
+5. Business modules: audit auth, dashboard, orders/history, tables, menu/modifiers, inventory/recipes/movements, staff, shifts/cash, reports/analytics, branches and settings against business acceptance scenarios.
+6. UI: consistent typography, compact responsive phone/tablet workflows, Khmer/English, accessible loading/empty/error states; widget and device checks.
+7. Hardware: LAN/Bluetooth/USB receipts, Khmer rendering, drawer, retry recovery, original-looking reprints; real hardware acceptance required.
+8. Release: HTTPS/environment hardening, safe migrations, encrypted backups and restore drill, monitoring, signed Android release, versioning, operations/user guides and release checklist.
+
+## Test results
+No tests claimed passed for this change yet. User-reported login/dashboard/menu/basic ordering are acceptance history, not fresh verification.
+
+## Blockers and approvals
+Physical phone, printer and cash drawer acceptance pending. Production deployment, paid services, destructive operations and real-data changes require approval. No business database changes performed.
+
+## Workflow refinement
+User verified Saved Discounts loads after backend startup and USB forwarding. Draft UI changes: compact phone cart footer with quantity badge and total on review action, tighter item cards, fixed summary footer above 460px height. Dart formatting passed; dependencies unresolved, widget/device verification pending. Not installed on phone.
+
+## Baseline reconciliation update
+PR 23 connector confirms base codex/manage-menu and merge SHA 898c0165d1db7cc2eb9204c34f9e2a32168ddc24. It was not merged into master. Recovered original history via local bundle and created codex/order-workflow-v2 at that merge; prior synthetic-history warning no longer applies to this branch. Master integration requires deliberate review of accumulated branch differences.
+
+## Verification blocker
+Direct Flutter invocation failed because C:/SDK/flutter/bin/cache/lockfile is outside permitted writable paths. No widget or regression pass claimed. Updated existing cart widget assertions for the clearer action label. Large-text phone footer retains stacked layout. Device installation pending.
