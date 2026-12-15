@@ -46,3 +46,6 @@ Full user-run frontend suite: analyzer clean, 759 passed / 23 failed. Investigat
 Affected-suite rerun: 80 passed, 3 failed. Restored <600px scroll fallback after unreachable quantity control, honored explicit compact footer for short large-text screens, corrected remaining cart review assertion. Await rerun.
 
 Latest user-run affected suite: all 83 tests passed, covering open-order payment, cashier layouts and checkout polish. Full-suite rerun and analysis after final changes pending. Android Gradle supports isolated POS_APPLICATION_ID; phone acceptance pending.
+
+## Verified frontend checkpoint
+User-run flutter analyze: no issues. Full flutter test: 782 passed. Debug APK build succeeded with API http://127.0.0.1:8000/api/v1 and isolated application ID com.example.top_coffee_pos.workflowtest. Build emitted Java native-access, share_plus Kotlin and Java 8 compatibility warnings; release/toolchain follow-up pending. Phone acceptance not yet performed. Backend and commercial readiness remain unverified.
