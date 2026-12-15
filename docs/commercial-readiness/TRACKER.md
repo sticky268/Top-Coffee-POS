@@ -49,3 +49,6 @@ Latest user-run affected suite: all 83 tests passed, covering open-order payment
 
 ## Verified frontend checkpoint
 User-run flutter analyze: no issues. Full flutter test: 782 passed. Debug APK build succeeded with API http://127.0.0.1:8000/api/v1 and isolated application ID com.example.top_coffee_pos.workflowtest. Build emitted Java native-access, share_plus Kotlin and Java 8 compatibility warnings; release/toolchain follow-up pending. Phone acceptance not yet performed. Backend and commercial readiness remain unverified.
+
+## Resumed implementation
+Inventory: 20 frontend feature directories, 113 Flutter test files, 60 Laravel test files. Isolated backend vendor dependencies absent; backend tests not run. Saved-discount picker now disables repeated taps through request and selection lifecycle and restores availability in finally; loading feedback added for Studio empty selection. Dart parse/format passed; analyzer/widget verification pending for this new change. Existing APK remains last verified build. Phone acceptance pending.
