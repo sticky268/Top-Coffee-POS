@@ -24,7 +24,9 @@ import '../application/pos_catalog_state.dart';
 import '../data/pos_repository.dart';
 import '../domain/pos_models.dart';
 import 'widgets/category_selector.dart';
+import 'widgets/menu_selection_sheet.dart';
 import 'widgets/product_grid.dart';
+import 'widgets/variant_selector_sheet.dart';
 import 'widgets/product_search_field.dart';
 import 'held_order_checkout_screen.dart';
 import 'widgets/open_order_discount_controls.dart';
@@ -309,6 +311,42 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
     ref.read(posCatalogControllerProvider.notifier).selectCategory(categoryId);
   }
 
+  Future<void> _scanCatalogProduct(String code) async {
+    final catalog = ref.read(posCatalogControllerProvider);
+    if (catalog is! PosCatalogLoaded) return;
+
+    final normalizedCode = code.trim().toLowerCase();
+    final matches = catalog.products
+        .where((product) => product.sku?.trim().toLowerCase() == normalizedCode)
+        .toList();
+    if (matches.length != 1) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('SKU not found. Search by product name.')),
+      );
+      return;
+    }
+
+    final product = matches.single;
+    if (product.needsConfiguration) {
+      final item = await showMenuSelection(
+        context,
+        product,
+        catalog: catalog.products,
+      );
+      if (item == null || !mounted) return;
+      _addConfigured(item);
+    } else if (product.hasVariants) {
+      await showVariantSelector(
+        context,
+        ref,
+        product,
+        onVariantSelected: _addProductVariant,
+      );
+    } else {
+      _addProduct(product);
+    }
+  }
+
   void _addProductVariant(PosProduct product, PosProductVariant variant) {
     _addProduct(product, variant: variant);
   }
@@ -389,6 +427,7 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
       orderId: _order.id,
       items: items,
       discountTotal: _discount,
+      menuDiscountId: (_selectedDiscount?['id'] as num?)?.toInt(),
       branchId: _order.branch?.id,
     );
 
@@ -700,12 +739,23 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
                   onRemove: _removeLine,
                 );
 
+                final quantityByProduct = <int, int>{};
+                for (final line in _lines) {
+                  quantityByProduct.update(
+                    line.productId,
+                    (quantity) => quantity + line.quantity,
+                    ifAbsent: () => line.quantity,
+                  );
+                }
+
                 final productPanel = _ProductCatalogPanel(
                   state: catalogState,
                   crossAxisCount: productColumns,
                   onProductSelected: _addProduct,
                   onVariantSelected: _addProductVariant,
                   onConfiguredSelected: _addConfigured,
+                  quantityByProduct: quantityByProduct,
+                  quantityBadgeLabel: 'in order',
                 );
 
                 if (isWide) {
@@ -1084,8 +1134,12 @@ class _ProductCatalogPanel extends StatelessWidget {
     required this.onProductSelected,
     required this.onVariantSelected,
     required this.onConfiguredSelected,
+    required this.quantityByProduct,
+    required this.quantityBadgeLabel,
   });
 
+  final Map<int, int> quantityByProduct;
+  final String quantityBadgeLabel;
   final void Function(CartItem item) onConfiguredSelected;
   final PosCatalogState state;
   final int crossAxisCount;
@@ -1123,6 +1177,9 @@ class _ProductCatalogPanel extends StatelessWidget {
                 children: [
                   const SizedBox(height: 8),
                   ProductSearchField(
+                    onSubmitted: (code) => context
+                        .findAncestorStateOfType<_OpenOrderContentState>()
+                        ?._scanCatalogProduct(code),
                     onChanged: (query) => context
                         .findAncestorStateOfType<_OpenOrderContentState>()
                         ?._updateCatalogSearch(query),
@@ -1152,6 +1209,8 @@ class _ProductCatalogPanel extends StatelessWidget {
                 onProductSelected: onProductSelected,
                 onVariantSelected: onVariantSelected,
                 onConfiguredSelected: onConfiguredSelected,
+                quantityByProduct: quantityByProduct,
+                quantityBadgeLabel: quantityBadgeLabel,
               ),
           ],
         ),

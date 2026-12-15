@@ -19,6 +19,7 @@ import '../domain/pos_models.dart';
 import 'widgets/cart_panel.dart';
 import 'widgets/phone_cart_bar.dart';
 import 'widgets/category_selector.dart';
+import 'widgets/category_rail.dart';
 import 'widgets/product_grid.dart';
 import 'widgets/product_search_field.dart';
 
@@ -300,49 +301,84 @@ class _PhoneLayout extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
     return LayoutBuilder(
-      builder: (context, viewport) => Column(
-        children: [
-          Expanded(
-            child: CustomScrollView(
-              key: const PageStorageKey('phone-pos-catalog'),
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              slivers: [
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: ProductSearchField(
-                      onSubmitted: (code) => _scanProduct(context, ref, code),
-                      onChanged: (query) => ref
-                          .read(posCatalogControllerProvider.notifier)
-                          .updateSearchQuery(query),
+      builder: (context, viewport) => DecoratedBox(
+        decoration: BoxDecoration(color: theme.scaffoldBackgroundColor),
+        child: Column(
+          children: [
+            Expanded(
+              child: CustomScrollView(
+                key: const PageStorageKey('phone-pos-catalog'),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                'OUR MENU',
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: theme.colorScheme.primary,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1,
+                                ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                '${products.length} items',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          ProductSearchField(
+                            onSubmitted: (code) =>
+                                _scanProduct(context, ref, code),
+                            onChanged: (query) => ref
+                                .read(posCatalogControllerProvider.notifier)
+                                .updateSearchQuery(query),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                SliverToBoxAdapter(
-                  child: CategorySelector(
-                    categories: categories,
-                    selectedCategoryId: selectedCategoryId,
-                    onSelected: (id) => ref
-                        .read(posCatalogControllerProvider.notifier)
-                        .selectCategory(id),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: CategorySelector(
+                        categories: categories,
+                        selectedCategoryId: selectedCategoryId,
+                        onSelected: (id) => ref
+                            .read(posCatalogControllerProvider.notifier)
+                            .selectCategory(id),
+                      ),
+                    ),
                   ),
-                ),
-                ProductGrid(
-                  products: products,
-                  crossAxisCount: crossAxisCount,
-                  sliver: true,
-                ),
-              ],
+                  ProductGrid(
+                    products: products,
+                    crossAxisCount: crossAxisCount,
+                    sliver: true,
+                  ),
+                ],
+              ),
             ),
-          ),
-          const Divider(height: 1),
-          PhoneCartBar(
-            selectedTable: selectedTable,
-            compact: viewport.maxHeight < 420 ||
-                MediaQuery.viewInsetsOf(context).bottom > 0,
-          ),
-        ],
+            const Divider(height: 1),
+            PhoneCartBar(
+              selectedTable: selectedTable,
+              compact: viewport.maxHeight < 420 ||
+                  MediaQuery.viewInsetsOf(context).bottom > 0,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -368,8 +404,18 @@ class _TabletLayout extends ConsumerWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        SizedBox(
+          width: 156,
+          child: CategoryRail(
+            categories: categories,
+            selectedCategoryId: selectedCategoryId,
+            onSelected: (id) => ref
+                .read(posCatalogControllerProvider.notifier)
+                .selectCategory(id),
+          ),
+        ),
+        const VerticalDivider(width: 1),
         Expanded(
-          flex: 3,
           child: Column(
             children: [
               const SizedBox(height: 16),
@@ -378,14 +424,6 @@ class _TabletLayout extends ConsumerWidget {
                 onChanged: (query) => ref
                     .read(posCatalogControllerProvider.notifier)
                     .updateSearchQuery(query),
-              ),
-              const SizedBox(height: 8),
-              CategorySelector(
-                categories: categories,
-                selectedCategoryId: selectedCategoryId,
-                onSelected: (id) => ref
-                    .read(posCatalogControllerProvider.notifier)
-                    .selectCategory(id),
               ),
               const SizedBox(height: 8),
               Expanded(
@@ -399,7 +437,7 @@ class _TabletLayout extends ConsumerWidget {
         ),
         const VerticalDivider(width: 1),
         SizedBox(
-          width: MediaQuery.sizeOf(context).width >= 1200 ? 380 : 340,
+          width: MediaQuery.sizeOf(context).width >= 1200 ? 370 : 330,
           child: CartPanel(selectedTable: selectedTable),
         ),
       ],

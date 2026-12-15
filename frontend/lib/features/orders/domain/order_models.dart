@@ -147,6 +147,7 @@ class OrderSummary {
     required this.branch,
     required this.cashier,
     required this.payment,
+    this.payments = const [],
     required this.createdAt,
   });
 
@@ -165,6 +166,7 @@ class OrderSummary {
   final OrderBranchRef? branch;
   final OrderCashierRef? cashier;
   final OrderPaymentSummary? payment;
+  final List<OrderPaymentSummary> payments;
   final DateTime? createdAt;
 
   int get effectiveOrderNumber => orderNumber ?? id;
@@ -200,6 +202,11 @@ class OrderSummary {
               json['payment'] as Map<String, dynamic>,
             )
           : null,
+      payments: (json['payments'] as List? ?? const [])
+          .map((payment) => OrderPaymentSummary.fromJson(
+                payment as Map<String, dynamic>,
+              ))
+          .toList(),
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'] as String)
           : null,

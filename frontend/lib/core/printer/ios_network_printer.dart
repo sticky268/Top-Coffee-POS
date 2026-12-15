@@ -9,6 +9,10 @@ export 'receipt_raster.dart' show rasterReceipt, encodeReceiptRaster;
 /// ESC/POS LAN transport for iOS. Success means submission, not paper output.
 /// Never reconnect or replay bytes after a write starts.
 class IosNetworkPrinter {
+  IosNetworkPrinter({this.port = 9100});
+
+  final int port;
+
   Socket? _socket;
   StreamSubscription<Uint8List>? _incoming;
   Object? _failure;
@@ -42,7 +46,7 @@ class IosNetworkPrinter {
       _failure = null;
       final socket = await Socket.connect(
         ip,
-        9100,
+        port,
         timeout: const Duration(seconds: 5),
       );
       _socket = socket;
