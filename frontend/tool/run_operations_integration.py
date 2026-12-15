@@ -134,7 +134,7 @@ def run_test(name: str, phase: str | None = None) -> None:
                 output.flush()
 
         log_text = output_path.read_text(errors='replace')
-        print('\\n'.join(log_text.splitlines()[-80:]), flush=True)
+        print('\n'.join(log_text.splitlines()[-80:]), flush=True)
         if code == 0:
             return
 
@@ -149,16 +149,16 @@ def run_test(name: str, phase: str | None = None) -> None:
         )
         if transient_startup and attempt == 1:
             with (DIAGNOSTICS / f'{label}-adb-reconnect.txt').open('w') as diagnostic:
-                diagnostic.write('=== adb devices before reconnect ===\\n')
+                diagnostic.write('=== adb devices before reconnect ===\n')
                 subprocess.run(['adb', 'devices', '-l'], stdout=diagnostic,
                                stderr=subprocess.STDOUT, timeout=15, check=False)
-                diagnostic.write('\\n=== adb forward list ===\\n')
+                diagnostic.write('\n=== adb forward list ===\n')
                 subprocess.run(['adb', 'forward', '--list'], stdout=diagnostic,
                                stderr=subprocess.STDOUT, timeout=15, check=False)
-                diagnostic.write('\\n=== adb reconnect device ===\\n')
+                diagnostic.write('\n=== adb reconnect device ===\n')
                 subprocess.run(['adb', 'reconnect', 'device'], stdout=diagnostic,
                                stderr=subprocess.STDOUT, timeout=20, check=False)
-                diagnostic.write('\\n=== wait for emulator ===\\n')
+                diagnostic.write('\n=== wait for emulator ===\n')
                 subprocess.run(['adb', '-s', 'emulator-5554', 'wait-for-device'],
                                stdout=diagnostic, stderr=subprocess.STDOUT,
                                timeout=60, check=False)
@@ -175,10 +175,11 @@ def run_test(name: str, phase: str | None = None) -> None:
                                stdout=device_log, stderr=subprocess.STDOUT,
                                timeout=20, check=False)
             except (OSError, subprocess.TimeoutExpired) as error:
-                device_log.write(f'Diagnostic capture failed: {type(error).__name__}\\n')
+                device_log.write(f'Diagnostic capture failed: {type(error).__name__}\n')
         raise subprocess.CalledProcessError(code, command)
 
     raise RuntimeError(f'{label} exhausted its single transient-startup retry.')
+
 
 def stop_android() -> None:
     # CI emulator only; preserves app data and Android Keystore. Each next
