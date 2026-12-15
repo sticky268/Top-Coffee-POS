@@ -85,7 +85,20 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Review & checkout').hitTestable(), findsOneWidget);
         expect(container.read(cartControllerProvider).totalItemCount, count);
-        await tester.ensureVisible(find.text('Order details & discounts'));
+        await tester.scrollUntilVisible(
+          find.text('Order details & discounts'),
+          -80,
+          scrollable: find
+              .descendant(
+                of: find.byType(CartPanel),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+          maxScrolls: 30,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Order details & discounts').hitTestable(),
+            findsOneWidget);
         await tester.tap(find.text('Order details & discounts'));
         await tester.pumpAndSettle();
         expect(find.text('Subtotal'), findsOneWidget);

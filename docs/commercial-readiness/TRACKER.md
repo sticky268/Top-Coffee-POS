@@ -71,3 +71,5 @@ Added tools/test-workflow-phone.ps1: validates device, checks frontend, builds i
 Premium ordering next increment: added shared DiscountOfferCard to Main and Open Order saved-offer pickers. Consistent selected indicator, prominent percent/USD amount and manager-approval text. Existing calculation callbacks retained. Added two widget cases for display and selection. Parse/format and diff check passed; analyzer/tests pending; not in installed APK. Prior phone workflow accepted by user.
 
 Shared discount-card increment: user-run analyzer clean and 784 Flutter tests passed. Next presentation increment: Main Order uses existing responsive CheckoutTotalCard for consistent total emphasis and shows applied savings outside collapsed details. Financial calculations unchanged. Formatting passed; regression verification pending.
+
+Total-card targeted suite: 48 passed / 3 failed, all Studio 200% text tests. Existing ensureVisible left detail-heading tap outside viewport after checkout scroll. Replaced with explicit upward scroll and hit-test reachability assertion; retains subtotal expansion and no-overflow assertions. Rerun required; no pass claimed.
