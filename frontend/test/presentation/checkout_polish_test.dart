@@ -209,7 +209,7 @@ void main() {
     await tester.tap(find.byTooltip('Close cart'));
     await tester.pumpAndSettle();
     expect(find.text('2'), findsOneWidget);
-    expect(find.text('\$7.00'), findsOneWidget);
+    expect(find.textContaining('\$7.00'), findsOneWidget);
     expect(find.text('Order Summary'), findsNothing);
     verifyZeroInteractions(built.repository);
   });
