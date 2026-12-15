@@ -1,3 +1,4 @@
+import 'widgets/checkout_summary.dart';
 import '../../../core/theme/coffee_studio_theme.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import '../../../core/branch/current_branch_provider.dart';
@@ -1431,21 +1432,10 @@ class _TotalRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = emphasized
-        ? Theme.of(
-            context,
-          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)
-        : Theme.of(context).textTheme.bodyLarge;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: style)),
-          Text(value, style: style),
-        ],
-      ),
-    );
+    if (emphasized) {
+      return CheckoutTotalCard(label: label, value: value);
+    }
+    return CheckoutAmountRow(label: label, value: value);
   }
 }
 
