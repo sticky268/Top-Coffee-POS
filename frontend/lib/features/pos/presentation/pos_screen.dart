@@ -310,11 +310,12 @@ class _PhoneLayout extends ConsumerWidget {
             Expanded(
               child: CustomScrollView(
                 key: const PageStorageKey('phone-pos-catalog'),
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 slivers: [
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -340,7 +341,8 @@ class _PhoneLayout extends ConsumerWidget {
                           ),
                           const SizedBox(height: 6),
                           ProductSearchField(
-                            onSubmitted: (code) => _scanProduct(context, ref, code),
+                            onSubmitted: (code) =>
+                                _scanProduct(context, ref, code),
                             onChanged: (query) => ref
                                 .read(posCatalogControllerProvider.notifier)
                                 .updateSearchQuery(query),
