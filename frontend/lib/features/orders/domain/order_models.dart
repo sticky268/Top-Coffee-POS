@@ -94,6 +94,7 @@ class OrderPaymentDetail {
 
 class OrderLineItem {
   const OrderLineItem({
+    this.menuConfiguration = const {},
     required this.id,
     required this.productId,
     this.productVariantId,
@@ -105,6 +106,7 @@ class OrderLineItem {
   });
 
   final int id;
+  final Map<String, dynamic> menuConfiguration;
   final int productId;
   final int? productVariantId;
   final String productName;
@@ -115,6 +117,9 @@ class OrderLineItem {
 
   factory OrderLineItem.fromJson(Map<String, dynamic> json) {
     return OrderLineItem(
+      menuConfiguration: Map<String, dynamic>.from(
+        json['menu_configuration'] as Map? ?? {},
+      ),
       id: json['id'] as int,
       productId: json['product_id'] as int,
       productVariantId: json['product_variant_id'] as int?,
@@ -142,6 +147,7 @@ class OrderSummary {
     required this.branch,
     required this.cashier,
     required this.payment,
+    this.payments = const [],
     required this.createdAt,
   });
 
@@ -160,6 +166,7 @@ class OrderSummary {
   final OrderBranchRef? branch;
   final OrderCashierRef? cashier;
   final OrderPaymentSummary? payment;
+  final List<OrderPaymentSummary> payments;
   final DateTime? createdAt;
 
   int get effectiveOrderNumber => orderNumber ?? id;
@@ -195,6 +202,11 @@ class OrderSummary {
               json['payment'] as Map<String, dynamic>,
             )
           : null,
+      payments: (json['payments'] as List? ?? const [])
+          .map((payment) => OrderPaymentSummary.fromJson(
+                payment as Map<String, dynamic>,
+              ))
+          .toList(),
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'] as String)
           : null,
