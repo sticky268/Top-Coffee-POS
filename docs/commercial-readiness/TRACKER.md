@@ -40,3 +40,5 @@ Direct Flutter invocation failed because C:/SDK/flutter/bin/cache/lockfile is ou
 
 ## User-executed verification
 flutter pub get succeeded. flutter analyze reported one info (relative lib import in new API message test); corrected to package import, analyzer rerun pending. Targeted API message and compact-cart tests passed: 8 tests. Phone acceptance pending. Pub get adjusted SDK-pinned dependencies and generated platform files; review separately before including.
+
+Full user-run frontend suite: analyzer clean, 759 passed / 23 failed. Investigated stale review-action labels and missing compact cart key. Restored checkout-specific assertions, retained stable cart key, updated main-order presentation assertions. Rerun required; not declared passing.

@@ -53,6 +53,7 @@ class PhoneCartBar extends ConsumerWidget {
           child: Row(
             children: [
               pos_ui.IconButton(
+                key: const ValueKey('phone-cart-summary'),
                 tooltip: 'View cart',
                 onPressed: cart.isEmpty ? null : () => _openCart(context),
                 icon: Badge(

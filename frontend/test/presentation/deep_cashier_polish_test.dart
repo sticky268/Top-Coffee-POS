@@ -164,7 +164,7 @@ void main() {
               preview: preview, signedIn: true, studio: true);
           expect(tester.takeException(), isNull);
           expect(find.text('Takeaway'), findsOneWidget);
-          expect(find.text('Review Order'), findsOneWidget);
+          expect(find.textContaining('Review & checkout'), findsOneWidget);
           expect(find.text('2 in cart'), findsOneWidget);
           if (scale == 1 || (size.width == 360 && !dark)) {
             await savePreview(
@@ -218,7 +218,7 @@ void main() {
   ) async {
     await pump(tester, const Size(360, 480), 2, false);
     expect(tester.takeException(), isNull);
-    expect(find.text('Review Order').hitTestable(), findsOneWidget);
+    expect(find.textContaining('Review & checkout').hitTestable(), findsOneWidget);
     expect(find.byTooltip('View cart').hitTestable(), findsOneWidget);
     await tester.tap(find.byTooltip('View cart'));
     await tester.pumpAndSettle();

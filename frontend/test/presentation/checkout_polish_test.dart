@@ -208,7 +208,7 @@ void main() {
         built.container.read(cartControllerProvider).items.single.quantity, 2);
     await tester.tap(find.byTooltip('Close cart'));
     await tester.pumpAndSettle();
-    expect(find.text('View cart · 2 items'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
     expect(find.text('\$7.00'), findsOneWidget);
     expect(find.text('Order Summary'), findsNothing);
     verifyZeroInteractions(built.repository);
