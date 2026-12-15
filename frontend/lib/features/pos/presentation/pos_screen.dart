@@ -302,14 +302,6 @@ class _PhoneLayout extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    PosCategory? selectedCategory;
-    for (final category in categories) {
-      if (category.id == selectedCategoryId) {
-        selectedCategory = category;
-        break;
-      }
-    }
-
     return LayoutBuilder(
       builder: (context, viewport) => DecoratedBox(
         decoration: BoxDecoration(color: theme.scaffoldBackgroundColor),
@@ -374,7 +366,7 @@ class _PhoneLayout extends ConsumerWidget {
                     crossAxisCount: crossAxisCount,
                     sliver: true,
                   ),
-                ]
+                ],
               ),
             ),
             const Divider(height: 1),
