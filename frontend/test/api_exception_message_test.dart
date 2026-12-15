@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import '../lib/core/network/api_exceptions.dart';
+import 'package:top_coffee_pos/core/network/api_exceptions.dart';
 void main() {
   test('API failures display their message', () {
     expect(const NetworkException().toString(), 'No internet connection');

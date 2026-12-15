@@ -37,3 +37,6 @@ PR 23 connector confirms base codex/manage-menu and merge SHA 898c0165d1db7cc2eb
 
 ## Verification blocker
 Direct Flutter invocation failed because C:/SDK/flutter/bin/cache/lockfile is outside permitted writable paths. No widget or regression pass claimed. Updated existing cart widget assertions for the clearer action label. Large-text phone footer retains stacked layout. Device installation pending.
+
+## User-executed verification
+flutter pub get succeeded. flutter analyze reported one info (relative lib import in new API message test); corrected to package import, analyzer rerun pending. Targeted API message and compact-cart tests passed: 8 tests. Phone acceptance pending. Pub get adjusted SDK-pinned dependencies and generated platform files; review separately before including.
