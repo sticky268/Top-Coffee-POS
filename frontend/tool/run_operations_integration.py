@@ -88,8 +88,9 @@ def capture_vm_state(output_path: Path, label: str) -> None:
 
 def run_test(name: str, phase: str | None = None) -> None:
     # Use Flutter's integration driver to collect the app's real test results
-    # directly from the VM service. `flutter test --no-dds` subscribes to a
-    # DDS-only golden-image stream and fails even when workflow assertions pass.
+    # directly from the VM service. ADB forwarding can briefly disconnect when
+    # Android relaunches an app after a process-death rehearsal. Retry only that
+    # driver-startup failure; never retry a Dart assertion/test failure.
     command = ['flutter', 'drive', '--debug', '--no-dds',
                '--driver=test_driver/integration_test.dart',
                f'--target=integration_test/{name}.dart',
@@ -101,47 +102,83 @@ def run_test(name: str, phase: str | None = None) -> None:
     if name == 'operations_readonly_smoke_test':
         command += ['--dart-define=SMOKE_EXPECTED_API=http://10.0.2.2:8000/api/v1',
                     '--dart-define=SMOKE_CI_LOGIN=true']
-    # Capture tool startup as well as test output; an install can succeed while
-    # VM-service discovery hangs before any Dart assertion is reached.
     command += ['--verbose']
     DIAGNOSTICS.mkdir(parents=True, exist_ok=True)
     label = name + (f'-{phase}' if phase else '')
-    output_path = DIAGNOSTICS / f'{label}.log'
-    print(f'START: {label}; verbose output: {output_path}', flush=True)
-    with output_path.open('w') as output:
-        process = subprocess.Popen(command, cwd=FRONTEND, stdout=output,
-                                   stderr=subprocess.STDOUT, start_new_session=True)
-        try:
-            code = process.wait(timeout=900)
-            if code:
-                raise subprocess.CalledProcessError(code, command)
-        except subprocess.TimeoutExpired:
-            output.flush()
-            capture_vm_state(output_path, label)
-            # End this test's process group, including Flutter tool children.
-            # Never kill another job's processes or clear retained device data.
-            os.killpg(process.pid, signal.SIGTERM)
-            try:
-                process.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                os.killpg(process.pid, signal.SIGKILL)
-                process.wait(timeout=10)
-            raise
-        finally:
-            output.flush()
-            print('\n'.join(output_path.read_text(errors='replace').splitlines()[-80:]),
-                  flush=True)
-            if process.returncode != 0:
-                # This must run before emulator-runner tears down the emulator.
-                # Fixture-only logcat; no real account or target is permitted.
-                with (DIAGNOSTICS / f'{label}-logcat.txt').open('w') as device_log:
-                    try:
-                        subprocess.run(['adb', 'logcat', '-d', '-t', '1500'],
-                                       stdout=device_log, stderr=subprocess.STDOUT,
-                                       timeout=20, check=False)
-                    except (OSError, subprocess.TimeoutExpired) as error:
-                        device_log.write(f'Diagnostic capture failed: {type(error).__name__}\n')
 
+    for attempt in range(1, 3):
+        suffix = '' if attempt == 1 else f'-retry-{attempt}'
+        output_path = DIAGNOSTICS / f'{label}{suffix}.log'
+        print(f'START: {label} (attempt {attempt}); verbose output: {output_path}',
+              flush=True)
+        timed_out = False
+        with output_path.open('w') as output:
+            process = subprocess.Popen(command, cwd=FRONTEND, stdout=output,
+                                       stderr=subprocess.STDOUT, start_new_session=True)
+            try:
+                code = process.wait(timeout=900)
+            except subprocess.TimeoutExpired:
+                timed_out = True
+                output.flush()
+                capture_vm_state(output_path, label)
+                # End this test's process group, including Flutter tool children.
+                # Never kill another job's processes or clear retained device data.
+                os.killpg(process.pid, signal.SIGTERM)
+                try:
+                    process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    os.killpg(process.pid, signal.SIGKILL)
+                    process.wait(timeout=10)
+                code = process.returncode
+            finally:
+                output.flush()
+
+        log_text = output_path.read_text(errors='replace')
+        print('\\n'.join(log_text.splitlines()[-80:]), flush=True)
+        if code == 0:
+            return
+
+        # flutter drive's driver connects before the integration test starts.
+        # This exact VM-service transport error, with no test PASS marker, is a
+        # startup/ADB-forwarding failure rather than an application assertion.
+        # Reconnect the existing emulator and retry once; -r preserves app data.
+        transient_startup = (
+            not timed_out
+            and 'getIsolate: (-32000) Service connection disposed' in log_text
+            and 'PASS: disposable offline rehearsal phase' not in log_text
+        )
+        if transient_startup and attempt == 1:
+            with (DIAGNOSTICS / f'{label}-adb-reconnect.txt').open('w') as diagnostic:
+                diagnostic.write('=== adb devices before reconnect ===\\n')
+                subprocess.run(['adb', 'devices', '-l'], stdout=diagnostic,
+                               stderr=subprocess.STDOUT, timeout=15, check=False)
+                diagnostic.write('\\n=== adb forward list ===\\n')
+                subprocess.run(['adb', 'forward', '--list'], stdout=diagnostic,
+                               stderr=subprocess.STDOUT, timeout=15, check=False)
+                diagnostic.write('\\n=== adb reconnect device ===\\n')
+                subprocess.run(['adb', 'reconnect', 'device'], stdout=diagnostic,
+                               stderr=subprocess.STDOUT, timeout=20, check=False)
+                diagnostic.write('\\n=== wait for emulator ===\\n')
+                subprocess.run(['adb', '-s', 'emulator-5554', 'wait-for-device'],
+                               stdout=diagnostic, stderr=subprocess.STDOUT,
+                               timeout=60, check=False)
+            print('WARN: transient VM-service disconnect before test startup; '
+                  'emulator reconnected, retrying once.', flush=True)
+            time.sleep(3)
+            continue
+
+        # Capture fixture-only logcat before emulator-runner tears down the
+        # emulator. No real account or target is permitted in this workflow.
+        with (DIAGNOSTICS / f'{label}-logcat.txt').open('w') as device_log:
+            try:
+                subprocess.run(['adb', 'logcat', '-d', '-t', '1500'],
+                               stdout=device_log, stderr=subprocess.STDOUT,
+                               timeout=20, check=False)
+            except (OSError, subprocess.TimeoutExpired) as error:
+                device_log.write(f'Diagnostic capture failed: {type(error).__name__}\\n')
+        raise subprocess.CalledProcessError(code, command)
+
+    raise RuntimeError(f'{label} exhausted its single transient-startup retry.')
 
 def stop_android() -> None:
     # CI emulator only; preserves app data and Android Keystore. Each next
