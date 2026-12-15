@@ -44,3 +44,5 @@ flutter pub get succeeded. flutter analyze reported one info (relative lib impor
 Full user-run frontend suite: analyzer clean, 759 passed / 23 failed. Investigated stale review-action labels and missing compact cart key. Restored checkout-specific assertions, retained stable cart key, updated main-order presentation assertions. Rerun required; not declared passing.
 
 Affected-suite rerun: 80 passed, 3 failed. Restored <600px scroll fallback after unreachable quantity control, honored explicit compact footer for short large-text screens, corrected remaining cart review assertion. Await rerun.
+
+Latest user-run affected suite: all 83 tests passed, covering open-order payment, cashier layouts and checkout polish. Full-suite rerun and analysis after final changes pending. Android Gradle supports isolated POS_APPLICATION_ID; phone acceptance pending.
