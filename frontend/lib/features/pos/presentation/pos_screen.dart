@@ -302,9 +302,13 @@ class _PhoneLayout extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final selectedCategory = categories
-        .where((category) => category.id == selectedCategoryId)
-        .firstOrNull;
+    PosCategory? selectedCategory;
+    for (final category in categories) {
+      if (category.id == selectedCategoryId) {
+        selectedCategory = category;
+        break;
+      }
+    }
 
     return LayoutBuilder(
       builder: (context, viewport) => DecoratedBox(
