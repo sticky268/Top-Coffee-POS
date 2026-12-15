@@ -75,3 +75,6 @@ Shared discount-card increment: user-run analyzer clean and 784 Flutter tests pa
 Total-card targeted suite: 48 passed / 3 failed, all Studio 200% text tests. Existing ensureVisible left detail-heading tap outside viewport after checkout scroll. Replaced with explicit upward scroll and hit-test reachability assertion; retains subtotal expansion and no-overflow assertions. Rerun required; no pass claimed.
 
 Compact-cart focused rerun: 7 passed including large text. Open Order totals now reuse responsive CheckoutTotalCard/CheckoutAmountRow. Formatting passed; Open Order regression testing pending. Save-before-payment logic unchanged.
+
+## Ordering presentation checkpoint
+User-run latest flutter analyze: no issues. Full suite: 784 passed after shared discount cards, visible savings, Main Order total card and responsive Open Order totals. New phone build/visual acceptance pending. Previous phone workflow accepted, but not these latest visual changes. Backend prior checkpoint: 506 passed, 12 skipped, 2974 assertions. No production readiness claim.
