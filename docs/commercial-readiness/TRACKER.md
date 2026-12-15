@@ -52,3 +52,7 @@ User-run flutter analyze: no issues. Full flutter test: 782 passed. Debug APK bu
 
 ## Resumed implementation
 Inventory: 20 frontend feature directories, 113 Flutter test files, 60 Laravel test files. Isolated backend vendor dependencies absent; backend tests not run. Saved-discount picker now disables repeated taps through request and selection lifecycle and restores availability in finally; loading feedback added for Studio empty selection. Dart parse/format passed; analyzer/widget verification pending for this new change. Existing APK remains last verified build. Phone acceptance pending.
+
+Saved-discount loading-guard verification: user-run analyzer clean and all 782 Flutter tests passed. New APK and phone verification pending.
+
+Backend audit checkpoint: copied existing vendor dependencies into isolated checkout. composer validate succeeded with missing-license warning (license decision pending). Laravel test launch blocked because PHP reports bootstrap/cache non-writable under managed execution despite directory existing. No backend tests executed; SQLite memory environment selected, no business database changes. User-run backend verification needed.
