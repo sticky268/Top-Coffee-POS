@@ -1,3 +1,4 @@
+import 'discount_offer_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -31,9 +32,8 @@ class _OpenOrderDiscountControlsState
   bool _editing = false;
   String? _error;
   late final TextEditingController _controller = TextEditingController(
-    text: widget.discountTotal > 0
-        ? widget.discountTotal.toStringAsFixed(2)
-        : '',
+    text:
+        widget.discountTotal > 0 ? widget.discountTotal.toStringAsFixed(2) : '',
   );
 
   @override
@@ -57,7 +57,8 @@ class _OpenOrderDiscountControlsState
     final branchId = widget.branchId ?? ref.read(currentBranchProvider)?.id;
     if (branchId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a branch before applying a discount.')),
+        const SnackBar(
+            content: Text('Select a branch before applying a discount.')),
       );
       return;
     }
@@ -90,7 +91,8 @@ class _OpenOrderDiscountControlsState
               ListTile(
                 leading: const Icon(Icons.block_outlined),
                 title: const Text('Remove saved discount'),
-                onTap: () => Navigator.of(sheetContext).pop(<String, dynamic>{}),
+                onTap: () =>
+                    Navigator.of(sheetContext).pop(<String, dynamic>{}),
               ),
               if (offers.isEmpty)
                 const Padding(
@@ -98,16 +100,9 @@ class _OpenOrderDiscountControlsState
                   child: Text('No active saved discounts for this branch.'),
                 ),
               for (final offer in offers)
-                ListTile(
-                  leading: const Icon(Icons.local_offer_outlined),
-                  title: Text(offer['name']?.toString() ?? 'Discount'),
-                  subtitle: Text(
-                    (offer['value']?.toString() ?? '') +
-                    (offer['type'] == 'percent' ? '%' : ' off') +
-                    (offer['requires_manager'] == true
-                        ? ' · manager approval required'
-                        : ''),
-                  ),
+                DiscountOfferCard(
+                  offer: offer,
+                  selected: widget.selectedOffer?['id'] == offer['id'],
                   onTap: () => Navigator.of(sheetContext).pop(offer),
                 ),
             ],
@@ -149,7 +144,8 @@ class _OpenOrderDiscountControlsState
     final value = double.tryParse(_controller.text.trim());
     if (value == null || !value.isFinite || value < 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid non-negative discount amount.')),
+        const SnackBar(
+            content: Text('Enter a valid non-negative discount amount.')),
       );
       return;
     }

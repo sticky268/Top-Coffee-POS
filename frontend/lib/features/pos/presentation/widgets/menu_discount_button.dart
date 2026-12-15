@@ -1,3 +1,4 @@
+import 'discount_offer_card.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/coffee_studio_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,11 +59,9 @@ class _MenuDiscountButtonState extends ConsumerState<MenuDiscountButton> {
                             child: Text('No active offers for this branch.'),
                           ),
                         for (final entry in offers)
-                          ListTile(
-                            title: Text('${entry['name']}'),
-                            subtitle: Text(
-                              '${entry['value']}${entry['type'] == 'percent' ? '%' : ' off'}${entry['requires_manager'] == true ? ' · manager required' : ''}',
-                            ),
+                          DiscountOfferCard(
+                            offer: entry,
+                            selected: offer?['id'] == entry['id'],
                             onTap: () => Navigator.pop(sheet, entry),
                           ),
                       ],
