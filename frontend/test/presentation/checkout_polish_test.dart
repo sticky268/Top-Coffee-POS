@@ -414,12 +414,12 @@ void main() {
       expect(tester.takeException(), isNull);
       await savePreview(tester, preview, 'cart-360-large-text');
       await tester.scrollUntilVisible(
-        find.text('Review Order'),
+        find.text('Review & checkout'),
         150,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
-      expect(find.text('Review Order').hitTestable(), findsOneWidget);
+      expect(find.text('Review & checkout').hitTestable(), findsOneWidget);
       await savePreview(tester, preview, 'cart-total-360-large-text');
       verifyZeroInteractions(built.repository);
     },

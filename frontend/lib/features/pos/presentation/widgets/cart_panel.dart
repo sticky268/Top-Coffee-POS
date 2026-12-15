@@ -43,7 +43,7 @@ class CartPanel extends ConsumerWidget {
           // Keep the whole panel scrollable when the summary and saved-discount
           // controls would leave too little room to edit a cart line.
           final compact =
-              constraints.maxHeight < 460 ||
+              constraints.maxHeight < 600 ||
               MediaQuery.textScalerOf(context).scale(14) > 20;
           final lines = cart.isEmpty
               ? const _EmptyCart()

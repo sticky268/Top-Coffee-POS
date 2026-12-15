@@ -43,8 +43,9 @@ class PhoneCartBar extends ConsumerWidget {
     final count = cart.items.fold<int>(0, (sum, item) => sum + item.quantity);
     final total = NumberFormat.currency(symbol: '\$').format(cart.total);
     final theme = Theme.of(context);
-    if (MediaQuery.sizeOf(context).width >= 360 &&
-        MediaQuery.textScalerOf(context).scale(14) <= 20) {
+    if (compact ||
+        (MediaQuery.sizeOf(context).width >= 360 &&
+            MediaQuery.textScalerOf(context).scale(14) <= 20)) {
       return Material(
         color: theme.colorScheme.surface,
         elevation: 4,
