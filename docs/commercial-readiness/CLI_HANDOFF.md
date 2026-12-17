@@ -2,6 +2,8 @@
 
 ## Current checkpoint | 16 December 2026
 
+Latest follow-up passed 924 Flutter tests, Samsung three-launch socket recovery and isolated offline cashier reconciliation. See TRACKER.md for the offline timestamp limitation. The QA server is stopped. The installed coffeestudioqa package is a test runner, unsuitable for sales. Continue with physical hardware acceptance and the separate Windows 11 host.
+
 Use Coffee Studio only. Keep light, dark and system appearance, the existing login, English and Khmer, both order paths and inline discounts. The older discount instructions below are historical. Never stage the Windows check ZIP or change live data.
 
 Phase 3 through 3.10 has local Flutter evidence. Shared status badges now cover order history, order details and checkout success. Payment summaries distinguish split records before deduplicating display labels. Individual payment amounts remain in their existing rows. Status contrast, large text, high contrast and floating feedback have regression coverage. Physical hardware and rollout remain separate gates in TRACKER.md and AUDIT.md.

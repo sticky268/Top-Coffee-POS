@@ -1,5 +1,13 @@
 # Commercial readiness tracker
 
+## Payment accessibility and offline recovery | 16 December 2026
+
+The separate Samsung cashier rehearsal passed against a fresh IntegrationFixtureSeeder database. Only the app API endpoint was made unreachable. The cached catalog supported checkout, the pending sale synced on reconnection, and SQLite confirmed one completed $3.50 order, one $5.00 cash tender with $1.50 change, and a $23.50 close from $20.00 opening cash with zero difference. The order had sync_status synced and a null created_offline_at. Do not infer original offline entry time from that field. Review reporting requirements before changing this contract because ShiftService treats a supplied offline timestamp differently. Signed upgrade and conflicting-data recovery remain outstanding.
+
+Four new payment selector checks cover 320 × 800 at double text size in English and Khmer, with Coffee Studio light and dark. Flutter checked labeled controls, Android tap targets and text contrast. Analysis was clean. All 427 focused and 924 full-suite tests passed. A physical screen reader review remains open.
+
+On Samsung, a fresh isolated debug app ran the offline socket probe across three cold launches. With the endpoint unavailable both sales stayed pending. The loopback server then recorded one request and dropped its response. Both sales remained pending. After restart, retrying the same payloads produced exactly two distinct receipts and two synced sales. The probe uses an on-device simulated server and a real local journal.
+
 ## Coffee Studio follow-up | 16 December 2026
 
 Phase 3 checkpoint [a0d2a41](https://github.com/sticky268/Top-Coffee-POS/commit/a0d2a4143648905f86909b00137a8b7fd52f77fc) was verified against the remote branch. The entries below describe the subsequent implementation pass.
