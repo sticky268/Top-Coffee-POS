@@ -47,13 +47,23 @@ class MonitorChecksTests(unittest.TestCase):
         else: result = self.listing
         return json.dumps(result).encode()
 
+    def use_synthetic_remote(self):
+        # The injected reader models a bucket, independent of the host drive.
+        self.settings['backup_remote'] = 'offsite:bucket/pos'
+        self.receipt['remote'] = self.settings['backup_remote'] + '/' + self.name
+        if os.name == 'nt':
+            # POSIX mode enforcement is exercised separately on Linux.
+            self.enterContext(patch.object(monitor_checks, 'private_file'))
+
     def test_marker_age_matches_name_receipt_and_existing_ciphertext(self):
+        self.use_synthetic_remote()
         self.assertEqual(monitor_checks.completed_backup_age(self.settings, self.now, self.read), 3600)
         self.assertIn('backup_stale', monitor_checks.infrastructure_events(
             self.settings, self.now + 93601, certificate=lambda *_: 90 * 86400,
             backup=lambda s, n: monitor_checks.completed_backup_age(s, n, self.read)))
 
     def test_missing_corrupt_and_future_markers_do_not_use_an_older_success(self):
+        self.use_synthetic_remote()
         for listing in ([], [{'Name': 'top-coffee-20260103T190000000000Z.age.json'}],
                         [{'Name': '../' + self.name + '.json'}]):
             self.listing = listing

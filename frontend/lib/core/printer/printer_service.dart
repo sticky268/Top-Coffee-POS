@@ -150,6 +150,7 @@ class PrinterService {
           ? DateFormat('dd/MM/yyyy h:mm a').format(receipt.createdAt!.toLocal())
           : '',
       'logoBytes': logoBytes,
+      if (settings.bilingual) 'receiptLabels': bilingualReceiptLabels,
       'logoPosition': settings.logoPosition,
       'logoSize': settings.logoSize,
       'bodyFontSize': settings.bodyFontSize,
@@ -232,6 +233,7 @@ class PrinterService {
           ? DateFormat('dd/MM/yyyy h:mm a').format(bill.createdAt!.toLocal())
           : '',
       'logoBytes': logoBytes,
+      if (settings.bilingual) 'receiptLabels': bilingualReceiptLabels,
       'logoPosition': settings.logoPosition,
       'logoSize': settings.logoSize,
       'bodyFontSize': settings.bodyFontSize,
@@ -310,6 +312,7 @@ class PrinterService {
 
     await _invoke('printReceiptBitmapTest', <String, dynamic>{
       'logoBytes': null,
+      if (settings.bilingual) 'receiptLabels': bilingualReceiptLabels,
       'logoPosition': settings.logoPosition,
       'logoSize': settings.logoSize,
       'bodyFontSize': settings.bodyFontSize,

@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -52,18 +53,18 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Delete supplier?'),
+          title: Text(context.tr('Delete supplier?')),
           content: Text(
             'This will delete "${supplier.name}". This action cannot be undone.',
           ),
           actions: [
             pos_ui.SecondaryButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(context.tr('Cancel')),
             ),
             pos_ui.DangerButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Delete'),
+              child: Text(context.tr('Delete')),
             ),
           ],
         );
@@ -80,7 +81,7 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Supplier deleted successfully.')),
+        SnackBar(content: Text(context.tr('Supplier deleted successfully.'))),
       );
 
       await _refresh();
@@ -98,8 +99,7 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
     final state = ref.watch(supplierListControllerProvider);
 
     final authState = ref.watch(authControllerProvider);
-    final canManage =
-        authState is AuthAuthenticated &&
+    final canManage = authState is AuthAuthenticated &&
         authState.user.hasPermission('inventory.manage');
 
     final filteredSuppliers = state is SupplierListLoaded
@@ -118,18 +118,18 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
 
     return Scaffold(
       appBar: PageAppBar(
-        title: const Text('Suppliers'),
+        title: Text(context.tr('Suppliers')),
         actions: [
           pos_ui.IconButton(
             onPressed: _refresh,
             icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh',
+            tooltip: context.tr('Refresh'),
           ),
           if (canManage)
             pos_ui.IconButton(
               onPressed: () => _openSupplierForm(),
               icon: const Icon(Icons.add),
-              tooltip: 'Add supplier',
+              tooltip: context.tr('Add supplier'),
             ),
         ],
       ),
@@ -147,7 +147,7 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
                   });
                 },
                 decoration: InputDecoration(
-                  hintText: 'Search suppliers',
+                  hintText: context.tr('Search suppliers'),
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: _searchController.text.isEmpty
                       ? null
@@ -174,7 +174,7 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
           ? FloatingActionButton.extended(
               onPressed: () => _openSupplierForm(),
               icon: const Icon(Icons.add),
-              label: const Text('Add Supplier'),
+              label: Text(context.tr('Add Supplier')),
             )
           : null,
     );
@@ -199,7 +199,7 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
             Padding(
               padding: const EdgeInsets.all(24),
               child: Center(
-                child: Text(state.message, textAlign: TextAlign.center),
+                child: Text(context.tr(state.message), textAlign: TextAlign.center),
               ),
             ),
           ],
@@ -219,8 +219,8 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
             Center(
               child: Text(
                 _search.trim().isEmpty
-                    ? 'No suppliers found'
-                    : 'No suppliers match your search',
+                    ? context.tr('No suppliers found')
+                    : context.tr('No suppliers match your search'),
               ),
             ),
           ],
@@ -284,7 +284,7 @@ class _SupplierCard extends StatelessWidget {
         ),
         trailing: canManage
             ? PopupMenuButton<String>(
-                tooltip: 'Supplier actions',
+                tooltip: context.tr('Supplier actions'),
                 onSelected: (value) {
                   if (value == 'edit') {
                     onEdit();
@@ -292,9 +292,10 @@ class _SupplierCard extends StatelessWidget {
                     onDelete();
                   }
                 },
-                itemBuilder: (context) => const [
-                  PopupMenuItem(value: 'edit', child: Text('Edit')),
-                  PopupMenuItem(value: 'delete', child: Text('Delete')),
+                itemBuilder: (context) => [
+                  PopupMenuItem(value: 'edit', child: Text(context.tr('Edit'))),
+                  PopupMenuItem(
+                      value: 'delete', child: Text(context.tr('Delete'))),
                 ],
               )
             : null,
@@ -311,9 +312,9 @@ class _BranchLabel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (supplier.branchId == null) {
-      return const Chip(
-        avatar: Icon(Icons.public, size: 16),
-        label: Text('Global'),
+      return Chip(
+        avatar: const Icon(Icons.public, size: 16),
+        label: Text(context.tr('Global')),
       );
     }
 
@@ -416,8 +417,8 @@ class _SupplierFormDialogState extends ConsumerState<_SupplierFormDialog> {
 
     if (_branchId == null && !_canManageAllBranches) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Select a branch before saving the supplier.'),
+        SnackBar(
+          content: Text(context.tr('Select a branch before saving the supplier.')),
         ),
       );
       return;
@@ -471,7 +472,7 @@ class _SupplierFormDialogState extends ConsumerState<_SupplierFormDialog> {
     final canManageAllBranches = _canManageAllBranches;
 
     return AlertDialog(
-      title: Text(_isEditing ? 'Edit Supplier' : 'Add Supplier'),
+      title: Text(_isEditing ? context.tr('Edit Supplier') : context.tr('Add Supplier')),
       content: SizedBox(
         width: 460,
         child: SingleChildScrollView(
@@ -483,9 +484,9 @@ class _SupplierFormDialogState extends ConsumerState<_SupplierFormDialog> {
                 TextFormField(
                   controller: _nameController,
                   enabled: !_saving,
-                  decoration: const InputDecoration(
-                    labelText: 'Supplier name',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.tr('Supplier name'),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -499,9 +500,9 @@ class _SupplierFormDialogState extends ConsumerState<_SupplierFormDialog> {
                 TextFormField(
                   controller: _contactController,
                   enabled: !_saving,
-                  decoration: const InputDecoration(
-                    labelText: 'Contact name',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.tr('Contact name'),
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -509,9 +510,9 @@ class _SupplierFormDialogState extends ConsumerState<_SupplierFormDialog> {
                   controller: _phoneController,
                   enabled: !_saving,
                   keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(
-                    labelText: 'Phone',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.tr('Phone'),
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -519,9 +520,9 @@ class _SupplierFormDialogState extends ConsumerState<_SupplierFormDialog> {
                   controller: _emailController,
                   enabled: !_saving,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.tr('Email'),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     final email = value?.trim() ?? '';
@@ -541,14 +542,14 @@ class _SupplierFormDialogState extends ConsumerState<_SupplierFormDialog> {
                 if (canManageAllBranches)
                   DropdownButtonFormField<int?>(
                     initialValue: _branchId,
-                    decoration: const InputDecoration(
-                      labelText: 'Branch',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: context.tr('Branch'),
+                      border: const OutlineInputBorder(),
                     ),
                     items: [
-                      const DropdownMenuItem<int?>(
+                      DropdownMenuItem<int?>(
                         value: null,
-                        child: Text('Global'),
+                        child: Text(context.tr('Global')),
                       ),
                       ...branches.map(
                         (branch) => DropdownMenuItem<int?>(
@@ -567,16 +568,16 @@ class _SupplierFormDialogState extends ConsumerState<_SupplierFormDialog> {
                   )
                 else
                   InputDecorator(
-                    decoration: const InputDecoration(
-                      labelText: 'Branch',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: context.tr('Branch'),
+                      border: const OutlineInputBorder(),
                     ),
                     child: Text(
                       branches
                               .where((branch) => branch.id == _branchId)
                               .map((branch) => branch.name)
                               .firstOrNull ??
-                          'Current branch',
+                          context.tr('Current branch'),
                     ),
                   ),
               ],
@@ -587,12 +588,12 @@ class _SupplierFormDialogState extends ConsumerState<_SupplierFormDialog> {
       actions: [
         pos_ui.SecondaryButton(
           onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: Text(context.tr('Cancel')),
         ),
         pos_ui.PrimaryButton(
           onPressed: _saving ? null : _save,
           isLoading: _saving,
-          child: Text(_isEditing ? 'Save Changes' : 'Create'),
+          child: Text(_isEditing ? context.tr('Save Changes') : context.tr('Create')),
         ),
       ],
     );

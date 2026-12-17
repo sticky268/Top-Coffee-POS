@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -30,7 +31,7 @@ class ProductsScreen extends ConsumerWidget {
     final canModify = SubscriptionActionGuard.canModify(ref);
     return Scaffold(
       appBar: PageAppBar(
-        title: const Text('Products'),
+        title: Text(context.tr('Products')),
         actions: [
           if (state is ProductsLoaded)
             pos_ui.IconButton(
@@ -38,7 +39,7 @@ class ProductsScreen extends ConsumerWidget {
                 context.push('/products/categories');
               },
               icon: const Icon(Icons.category_outlined),
-              tooltip: 'Manage Categories',
+              tooltip: context.tr('Manage Categories'),
             ),
         ],
       ),
@@ -49,13 +50,13 @@ class ProductsScreen extends ConsumerWidget {
           ? FloatingActionButton.extended(
               onPressed: canModify
                   ? () => context.push(
-                      '/products/form',
-                      extra: ProductFormArgs(categories: state.categories),
-                    )
+                        '/products/form',
+                        extra: ProductFormArgs(categories: state.categories),
+                      )
                   : null,
-              tooltip: canModify ? 'Add Product' : 'Subscription is read-only',
+              tooltip: canModify ? context.tr('Add Product') : context.tr('Subscription is read-only'),
               icon: const Icon(Icons.add),
-              label: const Text('Add Product'),
+              label: Text(context.tr('Add Product')),
             )
           : null,
       body: PageContent(
@@ -63,14 +64,14 @@ class ProductsScreen extends ConsumerWidget {
         child: switch (state) {
           ProductsLoading() => const Center(child: CircularProgressIndicator()),
           ProductsError(:final message) => _ProductsErrorView(
-            message: message,
-            onRetry: () =>
-                ref.read(productsControllerProvider.notifier).refresh(),
-          ),
+              message: message,
+              onRetry: () =>
+                  ref.read(productsControllerProvider.notifier).refresh(),
+            ),
           ProductsLoaded loaded => _ProductsBody(
-            state: loaded,
-            canModify: canModify,
-          ),
+              state: loaded,
+              canModify: canModify,
+            ),
         },
       ),
     );
@@ -97,7 +98,7 @@ class _ProductsBodyState extends ConsumerState<_ProductsBody> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Disable Product?'),
+        title: Text(context.tr('Disable Product?')),
         content: Text(
           '"${product.name}" will no longer appear in the catalog. Its data and any order history are kept — '
           'it is not deleted.',
@@ -105,11 +106,11 @@ class _ProductsBodyState extends ConsumerState<_ProductsBody> {
         actions: [
           pos_ui.SecondaryButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.tr('Cancel')),
           ),
           pos_ui.PrimaryButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Disable'),
+            child: Text(context.tr('Disable')),
           ),
         ],
       ),
@@ -135,12 +136,11 @@ class _ProductsBodyState extends ConsumerState<_ProductsBody> {
       ).showSnackBar(SnackBar(content: Text('"${product.name}" disabled')));
     } catch (e) {
       if (!mounted) return;
-      final message = e is ApiException
-          ? e.message
-          : 'Could not disable this product';
+      final message =
+          e is ApiException ? e.message : 'Could not disable this product';
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ).showSnackBar(SnackBar(content: Text(context.tr(message))));
     } finally {
       if (mounted) setState(() => _disablingIds.remove(product.id));
     }
@@ -249,14 +249,14 @@ class _EmptyProducts extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            isFiltered ? 'No matching products found' : 'No products available',
+            isFiltered ? context.tr('No matching products found') : context.tr('No products available'),
             style: theme.textTheme.titleMedium,
           ),
           const SizedBox(height: 4),
           Text(
             isFiltered
-                ? 'Try a different search or category'
-                : 'Check back once products are added',
+                ? context.tr('Try a different search or category')
+                : context.tr('Check back once products are added'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
@@ -285,10 +285,11 @@ class _ProductsErrorView extends StatelessWidget {
           children: [
             Icon(Icons.error_outline, size: 40, color: theme.colorScheme.error),
             const SizedBox(height: 16),
-            Text('Could not load products', style: theme.textTheme.titleMedium),
+            Text(context.tr('Could not load products'),
+                style: theme.textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(
-              message,
+              context.tr(message),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -298,7 +299,7 @@ class _ProductsErrorView extends StatelessWidget {
             pos_ui.PrimaryButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(context.tr('Retry')),
             ),
           ],
         ),

@@ -7,6 +7,34 @@ import 'package:top_coffee_pos/features/pos/domain/pos_models.dart';
 import 'package:top_coffee_pos/features/pos/presentation/widgets/cart_panel.dart';
 
 void main() {
+  testWidgets('keyboard resize preserves the expanded discount and input focus',
+      (tester) async {
+    final height = ValueNotifier<double>(660);
+    addTearDown(height.dispose);
+    await tester.pumpWidget(ProviderScope(
+      child: MaterialApp(
+        home: Scaffold(
+          body: ValueListenableBuilder<double>(
+            valueListenable: height,
+            builder: (_, h, child) => SizedBox(width: 380, height: h, child: child),
+            child: const CartPanel(),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('No discount'));
+    await tester.pumpAndSettle();
+    expect(find.text('Review & checkout').hitTestable(), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '0.50');
+    height.value = 330;
+    await tester.pumpAndSettle();
+    expect(find.text('0.50'), findsOneWidget);
+    expect(tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus, isTrue);
+    height.value = 660;
+    await tester.pumpAndSettle();
+    expect(find.text('0.50'), findsOneWidget);
+  });
+
   testWidgets('short phone cart scrolls to checkout without overflowing', (
     tester,
   ) async {
@@ -86,7 +114,7 @@ void main() {
         expect(find.text('Review & checkout').hitTestable(), findsOneWidget);
         expect(container.read(cartControllerProvider).totalItemCount, count);
         await tester.scrollUntilVisible(
-          find.text('Order details & discounts'),
+          find.text('No discount'),
           -80,
           scrollable: find
               .descendant(
@@ -97,9 +125,9 @@ void main() {
           maxScrolls: 30,
         );
         await tester.pumpAndSettle();
-        expect(find.text('Order details & discounts').hitTestable(),
+        expect(find.text('No discount').hitTestable(),
             findsOneWidget);
-        await tester.tap(find.text('Order details & discounts'));
+        await tester.tap(find.text('No discount'));
         await tester.pumpAndSettle();
         expect(find.text('Subtotal'), findsOneWidget);
         expect(tester.takeException(), isNull);

@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -74,15 +75,15 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
     final user = authState.user;
 
     if (!user.hasPermission('branches.manage')) {
-      return const Scaffold(
-        appBar: PageAppBar(title: Text('Branches')),
+      return Scaffold(
+        appBar: PageAppBar(title: Text(context.tr('Branches'))),
         body: PageContent(
           maxWidth: 1000,
           child: Center(
             child: Padding(
-              padding: EdgeInsets.all(24),
+              padding: const EdgeInsets.all(24),
               child: Text(
-                'You do not have permission to manage branches.',
+                context.tr('You do not have permission to manage branches.'),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -95,7 +96,7 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
 
     return Scaffold(
       appBar: PageAppBar(
-        title: const Text('Branches'),
+        title: Text(context.tr('Branches')),
         actions: [
           pos_ui.IconButton(
             onPressed: () async {
@@ -106,7 +107,7 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
               }
             },
             icon: const Icon(Icons.add_business_outlined),
-            tooltip: 'Add branch',
+            tooltip: context.tr('Add branch'),
           ),
         ],
       ),
@@ -131,7 +132,7 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
         textInputAction: TextInputAction.search,
         onSubmitted: (_) => _search(),
         decoration: InputDecoration(
-          hintText: 'Search name, code, address or phone',
+          hintText: context.tr('Search name, code, address or phone'),
           prefixIcon: const Icon(Icons.search),
           suffixIcon: _searchController.text.isEmpty
               ? null
@@ -169,11 +170,14 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
           DropdownButtonHideUnderline(
             child: DropdownButton<bool?>(
               value: _selectedActive,
-              hint: const Text('Status'),
-              items: const [
-                DropdownMenuItem<bool?>(value: null, child: Text('All status')),
-                DropdownMenuItem<bool?>(value: true, child: Text('Active')),
-                DropdownMenuItem<bool?>(value: false, child: Text('Inactive')),
+              hint: Text(context.tr('Status')),
+              items: [
+                DropdownMenuItem<bool?>(
+                    value: null, child: Text(context.tr('All status'))),
+                DropdownMenuItem<bool?>(
+                    value: true, child: Text(context.tr('Active'))),
+                DropdownMenuItem<bool?>(
+                    value: false, child: Text(context.tr('Inactive'))),
               ],
               onChanged: _setActive,
             ),
@@ -182,7 +186,7 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
             const SizedBox(width: 8),
             pos_ui.SecondaryButton(
               onPressed: _clearFilters,
-              child: const Text('Clear'),
+              child: Text(context.tr('Clear')),
             ),
           ],
         ],
@@ -205,7 +209,7 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
             Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text(state.message, textAlign: TextAlign.center),
+                child: Text(context.tr(state.message), textAlign: TextAlign.center),
               ),
             ),
           ],
@@ -220,11 +224,11 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
         onRefresh: _refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          children: const [
-            SizedBox(height: 180),
-            Icon(Icons.account_tree_outlined, size: 64),
-            SizedBox(height: 16),
-            Center(child: Text('No branches found')),
+          children: [
+            const SizedBox(height: 180),
+            const Icon(Icons.account_tree_outlined, size: 64),
+            const SizedBox(height: 16),
+            Center(child: Text(context.tr('No branches found'))),
           ],
         ),
       );
@@ -304,7 +308,7 @@ class _BranchCard extends StatelessWidget {
             Text(
               '${branch.usersCount} ${branch.usersCount == 1 ? 'user' : 'users'}',
             ),
-            Text(branch.isActive ? 'Active' : 'Inactive'),
+            Text(branch.isActive ? context.tr('Active') : context.tr('Inactive')),
           ],
         ),
       ),

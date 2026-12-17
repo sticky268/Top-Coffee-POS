@@ -8,7 +8,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:top_coffee_pos/core/routing/app_shell.dart';
 import 'package:top_coffee_pos/core/routing/app_router.dart';
 import 'package:top_coffee_pos/core/routing/sidebar_route.dart';
-import 'package:top_coffee_pos/core/theme/app_theme.dart';
 import 'package:top_coffee_pos/core/theme/coffee_studio_theme.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:top_coffee_pos/features/auth/data/auth_repository.dart';
@@ -41,7 +40,7 @@ const _destinations = {
 Future<GoRouter> _pumpShell(
   WidgetTester tester, {
   required double width,
-  bool studio = false,
+  bool dark = false,
   void Function(String)? onLoad,
   Future<void>? slowRequest,
 }) async {
@@ -74,7 +73,7 @@ Future<GoRouter> _pumpShell(
   await tester.pumpWidget(ProviderScope(
     overrides: [authRepositoryProvider.overrideWithValue(auth)],
     child: MaterialApp.router(
-      theme: studio ? CoffeeStudioTheme.light : AppTheme.light,
+      theme: dark ? CoffeeStudioTheme.dark : CoffeeStudioTheme.light,
       routerConfig: router,
     ),
   ));
@@ -126,12 +125,11 @@ void main() {
         isNot(isA<SidebarRoute>()));
   });
 
-  for (final studio in [false, true]) {
+  for (final dark in [false, true]) {
     for (final width in [390.0, 1200.0]) {
-      testWidgets(
-          'all sidebar destinations respond: studio=$studio width=$width',
+      testWidgets('all sidebar destinations respond: dark=$dark width=$width',
           (tester) async {
-        final router = await _pumpShell(tester, width: width, studio: studio);
+        final router = await _pumpShell(tester, width: width, dark: dark);
         for (final entry in _destinations.entries) {
           await _openMenu(tester);
           await _tapDestination(tester, entry.key);
@@ -225,7 +223,7 @@ void main() {
 
   testWidgets('pinned sidebar changes page without a route animation',
       (tester) async {
-    final router = await _pumpShell(tester, width: 1200, studio: true);
+    final router = await _pumpShell(tester, width: 1200, dark: false);
     await _tapDestination(tester, 'POS');
     await tester.pump();
     await tester.pump();
@@ -237,7 +235,7 @@ void main() {
 
   testWidgets('detail pages retain normal push and back navigation',
       (tester) async {
-    final router = await _pumpShell(tester, width: 1200, studio: true);
+    final router = await _pumpShell(tester, width: 1200, dark: false);
     unawaited(router.push<void>('/orders/detail'));
     await tester.pumpAndSettle();
     expect(find.text('Order detail'), findsOneWidget);

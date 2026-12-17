@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -33,12 +34,12 @@ class BranchContextBar extends ConsumerWidget {
               child: DropdownButton<BranchSummary?>(
                 value: selected,
                 isExpanded: true,
-                hint: const Text('Select branch'),
+                hint: Text(context.tr('Select branch')),
                 items: [
                   if (auth.user.hasPermission('branches.view-all'))
-                    const DropdownMenuItem<BranchSummary?>(
+                    DropdownMenuItem<BranchSummary?>(
                       value: null,
-                      child: Text('All branches'),
+                      child: Text(context.tr('All branches')),
                     ),
                   ...auth.user.branches.map(
                     (b) => DropdownMenuItem<BranchSummary?>(
@@ -58,7 +59,7 @@ class BranchContextBar extends ConsumerWidget {
           else
             Text(
               selected == null
-                  ? 'Select branch'
+                  ? context.tr('Select branch')
                   : '${selected.name} · ${selected.code}',
             ),
           if (count != null && count > 0)

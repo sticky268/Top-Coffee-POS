@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/coffee_studio_theme.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/widgets/app_buttons.dart' as pos_ui;
@@ -55,8 +54,7 @@ class OrderListTile extends StatelessWidget {
         softWrap: false,
         style:
             theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700));
-    if (CoffeeStudioTheme.active(context) &&
-        MediaQuery.sizeOf(context).width >= 900 &&
+    if (MediaQuery.sizeOf(context).width >= 900 &&
         MediaQuery.textScalerOf(context).scale(14) <= 20) {
       return Material(
         color: scheme.surface,
@@ -80,6 +78,15 @@ class OrderListTile extends StatelessWidget {
                             Text(
                                 '$dateLabel · ${orderTypeLabel(order.orderType)}',
                                 style: theme.textTheme.bodySmall),
+                            if (order.cashier != null) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                order.cashier!.name,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
                           ])),
                   Expanded(
                       flex: 2,

@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/coffee_studio_theme.dart';
@@ -65,10 +66,10 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
 
     return Scaffold(
       appBar: PageAppBar(
-        title: const Text('Inventory'),
+        title: Text(context.tr('Inventory')),
         actions: [
           pos_ui.IconButton(
-            tooltip: 'Refresh',
+            tooltip: context.tr('Refresh'),
             onPressed: inventoryState.isLoading
                 ? null
                 : () => ref
@@ -117,7 +118,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                   const SizedBox(height: 16),
                   Text(
                     selectedBranch == null
-                        ? 'Select a branch'
+                        ? context.tr('Select a branch')
                         : selectedBranch.name,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
@@ -133,19 +134,22 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                     runSpacing: 8,
                     children: [
                       ChoiceChip(
-                        label: Text('All (${data.ingredients.length})'),
+                        label: Text(
+                            '${context.tr('All')} (${data.ingredients.length})'),
                         selected: _filter == InventoryStockFilter.all,
                         onSelected: (_) =>
                             setState(() => _filter = InventoryStockFilter.all),
                       ),
                       ChoiceChip(
-                        label: Text('Needs restock (${summary.needsRestock})'),
+                        label: Text(
+                            '${context.tr('Needs restock')} (${summary.needsRestock})'),
                         selected: _filter == InventoryStockFilter.needsRestock,
                         onSelected: (_) => setState(
                             () => _filter = InventoryStockFilter.needsRestock),
                       ),
                       ChoiceChip(
-                        label: Text('Inactive (${summary.inactive})'),
+                        label: Text(
+                            '${context.tr('Inactive')} (${summary.inactive})'),
                         selected: _filter == InventoryStockFilter.inactive,
                         onSelected: (_) => setState(
                             () => _filter = InventoryStockFilter.inactive),
@@ -212,7 +216,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Delete Ingredient?'),
+          title: Text(context.tr('Delete Ingredient?')),
           content: Text(
             'Are you sure you want to delete "${ingredient.name}"? '
             'The ingredient will be removed from active inventory, but '
@@ -221,11 +225,11 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
           actions: [
             pos_ui.SecondaryButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(context.tr('Cancel')),
             ),
             pos_ui.DangerButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Delete'),
+              child: Text(context.tr('Delete')),
             ),
           ],
         );
@@ -255,7 +259,10 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
       ref.invalidate(inventoryListControllerProvider);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${ingredient.name} deleted successfully.')),
+        SnackBar(
+            content: Text(context
+                .tr('{name} deleted successfully.')
+                .replaceAll('{name}', ingredient.name))),
       );
     } catch (error) {
       if (!mounted) return;
@@ -371,8 +378,8 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                         ? error.message
                         : 'Could not save the stock change. Please try again.';
                     if (error is NetworkException || error is ServerException) {
-                      errorMessage = '$errorMessage Your request is saved. '
-                          'Retry the same details or check saved requests in Daily Operations.';
+                      errorMessage =
+                          '${context.tr(errorMessage!)} ${context.tr('Your request is saved. Retry the same details or check saved requests in Daily Operations.')}';
                     }
                   });
                 }
@@ -381,27 +388,28 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
               return PopScope(
                   canPop: !isSaving,
                   child: AlertDialog(
-                    title: Text('Record stock movement — ${ingredient.name}'),
+                    title: Text(
+                        '${context.tr('Record stock movement')} — ${ingredient.name}'),
                     content: SingleChildScrollView(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           DropdownButtonFormField<String>(
                             initialValue: type,
-                            decoration:
-                                const InputDecoration(labelText: 'Action'),
-                            items: const [
+                            decoration: InputDecoration(
+                                labelText: context.tr('Action')),
+                            items: [
                               DropdownMenuItem(
                                 value: 'purchase',
-                                child: Text('Stock In / Purchase'),
+                                child: Text(context.tr('Stock In / Purchase')),
                               ),
                               DropdownMenuItem(
                                 value: 'adjustment',
-                                child: Text('Adjustment'),
+                                child: Text(context.tr('Adjustment')),
                               ),
                               DropdownMenuItem(
                                 value: 'wastage',
-                                child: Text('Wastage'),
+                                child: Text(context.tr('Wastage')),
                               ),
                             ],
                             onChanged: isSaving
@@ -423,7 +431,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                               signed: type == 'adjustment',
                             ),
                             decoration: InputDecoration(
-                              labelText: 'Quantity',
+                              labelText: context.tr('Quantity'),
                               suffixText: ingredient.unit.abbreviation,
                             ),
                           ),
@@ -431,9 +439,9 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                           TextField(
                             controller: reasonController,
                             enabled: !isSaving,
-                            decoration: const InputDecoration(
-                              labelText: 'Reason',
-                              hintText: 'Optional for stock in',
+                            decoration: InputDecoration(
+                              labelText: context.tr('Reason'),
+                              hintText: context.tr('Optional for stock in'),
                             ),
                             maxLines: 2,
                           ),
@@ -442,7 +450,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                             Align(
                               alignment: Alignment.centerLeft,
                               child: Text(
-                                errorMessage!,
+                                context.tr(errorMessage!),
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.error,
                                 ),
@@ -457,12 +465,12 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                         onPressed: isSaving
                             ? null
                             : () => Navigator.of(dialogContext).pop(),
-                        child: const Text('Cancel'),
+                        child: Text(context.tr('Cancel')),
                       ),
                       pos_ui.PrimaryButton(
                         onPressed: isSaving ? null : submit,
                         isLoading: isSaving,
-                        child: const Text('Continue'),
+                        child: Text(context.tr('Continue')),
                       ),
                     ],
                   ));
@@ -499,11 +507,12 @@ class _InventoryHeader extends StatelessWidget {
           spacing: 16,
           runSpacing: 12,
           children: [
-            Text('Stock', style: Theme.of(context).textTheme.headlineSmall),
+            Text(context.tr('Stock'),
+                style: Theme.of(context).textTheme.headlineSmall),
             pos_ui.PrimaryButton.icon(
               onPressed: onAddIngredient,
               icon: const Icon(Icons.add),
-              label: const Text('Add Ingredient'),
+              label: Text(context.tr('Add Ingredient')),
             ),
           ],
         ),
@@ -512,12 +521,12 @@ class _InventoryHeader extends StatelessWidget {
           controller: searchController,
           onChanged: onSearchChanged,
           decoration: InputDecoration(
-            hintText: 'Search ingredients...',
+            hintText: context.tr('Search ingredients...'),
             prefixIcon: const Icon(Icons.search),
             suffixIcon: searchController.text.isEmpty
                 ? null
                 : pos_ui.IconButton(
-                    tooltip: 'Clear',
+                    tooltip: context.tr('Clear'),
                     onPressed: () {
                       searchController.clear();
                       onSearchChanged('');
@@ -611,33 +620,35 @@ class _IngredientCard extends StatelessWidget {
             pos_ui.OutlinedButton.icon(
               onPressed: onEdit,
               icon: const Icon(Icons.edit_outlined, size: 18),
-              label: const Text('Edit'),
+              label: Text(context.tr('Edit')),
             ),
             pos_ui.OutlinedButton.icon(
               onPressed: onStockAction,
               icon: const Icon(Icons.inventory_2_outlined, size: 18),
               label: Text(ingredient.isActive &&
                       (ingredient.isLowStock || ingredient.currentStock <= 0)
-                  ? 'Restock / adjust'
-                  : 'Record movement'),
+                  ? context.tr('Restock / adjust')
+                  : context.tr('Record movement')),
             ),
             pos_ui.OutlinedButton.icon(
               onPressed: onHistory,
               icon: const Icon(Icons.history, size: 18),
-              label: const Text('History'),
+              label: Text(context.tr('History')),
             ),
             pos_ui.DangerButton.outlinedIcon(
               onPressed: onDelete,
               icon: const Icon(Icons.delete_outline, size: 18),
-              label: const Text('Delete'),
+              label: Text(context.tr('Delete')),
             ),
           ],
         ),
       ],
     );
-    if (CoffeeStudioTheme.active(context) &&
-        MediaQuery.sizeOf(context).width >= 1000 &&
-        MediaQuery.textScalerOf(context).scale(14) <= 20) {
+    if (MediaQuery.sizeOf(context).width >= 1000 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 20 &&
+        !(scope != null &&
+            ingredient.isActive &&
+            (ingredient.isLowStock || ingredient.currentStock <= 0))) {
       return Card(
         child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -656,7 +667,7 @@ class _IngredientCard extends StatelessWidget {
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Current stock',
+                        Text(context.tr('Current stock'),
                             style: theme.textTheme.labelSmall),
                         Text(
                             '${ingredient.currentStock.toStringAsFixed(3)} ${ingredient.unit.abbreviation}',
@@ -667,7 +678,7 @@ class _IngredientCard extends StatelessWidget {
                       style: theme.textTheme.labelMedium
                           ?.copyWith(color: statusColor))),
               PopupMenuButton<String>(
-                tooltip: 'Ingredient actions',
+                tooltip: context.tr('Ingredient actions'),
                 onSelected: (action) {
                   switch (action) {
                     case 'edit':
@@ -688,16 +699,17 @@ class _IngredientCard extends StatelessWidget {
                   PopupMenuItem(
                       value: 'edit',
                       enabled: onEdit != null,
-                      child: const Text('Edit')),
+                      child: Text(context.tr('Edit'))),
                   PopupMenuItem(
                       value: 'stock',
                       enabled: onStockAction != null,
-                      child: const Text('Restock / adjust')),
-                  const PopupMenuItem(value: 'history', child: Text('History')),
+                      child: Text(context.tr('Restock / adjust'))),
+                  PopupMenuItem(
+                      value: 'history', child: Text(context.tr('History'))),
                   PopupMenuItem(
                       value: 'delete',
                       enabled: onDelete != null,
-                      child: const Text('Delete')),
+                      child: Text(context.tr('Delete'))),
                 ],
               ),
             ])),
@@ -779,12 +791,12 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'No ingredients yet',
+              context.tr('No ingredients yet'),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 4),
             Text(
-              'Ingredients added for this branch appear here.',
+              context.tr('Ingredients added for this branch appear here.'),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
@@ -806,10 +818,10 @@ class _NoSearchResults extends StatelessWidget {
       height: 200,
       child: Center(
           child: Text(hasSearch
-              ? 'No ingredients match this search and filter.'
+              ? context.tr('No ingredients match this search and filter.')
               : filter == InventoryStockFilter.needsRestock
-                  ? 'No active ingredients need restocking.'
-                  : 'No inactive ingredients.')),
+                  ? context.tr('No active ingredients need restocking.')
+                  : context.tr('No inactive ingredients.'))),
     );
   }
 }
@@ -830,17 +842,17 @@ class _ErrorState extends StatelessWidget {
           children: [
             const Icon(Icons.error_outline, size: 48),
             const SizedBox(height: 16),
-            const Text(
-              'Could not load inventory.',
-              style: TextStyle(fontWeight: FontWeight.w600),
+            Text(
+              context.tr('Could not load inventory.'),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
-            Text(message, textAlign: TextAlign.center),
+            Text(context.tr(message), textAlign: TextAlign.center),
             const SizedBox(height: 16),
             pos_ui.PrimaryButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(context.tr('Retry')),
             ),
           ],
         ),

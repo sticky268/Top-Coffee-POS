@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -38,7 +39,7 @@ class _CategoryManagementScreenState
     if (name.isEmpty) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Enter a category name')));
+      ).showSnackBar(SnackBar(content: Text(context.tr('Enter a category name'))));
       return;
     }
 
@@ -47,7 +48,7 @@ class _CategoryManagementScreenState
     if (branch == null) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('No branch is selected')));
+      ).showSnackBar(SnackBar(content: Text(context.tr('No branch is selected'))));
       return;
     }
 
@@ -72,13 +73,12 @@ class _CategoryManagementScreenState
     } catch (e) {
       if (!mounted) return;
 
-      final message = e is ApiException
-          ? e.message
-          : 'Could not create category';
+      final message =
+          e is ApiException ? e.message : 'Could not create category';
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ).showSnackBar(SnackBar(content: Text(context.tr(message))));
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
@@ -97,7 +97,7 @@ class _CategoryManagementScreenState
         context: context,
         builder: (dialogContext) {
           return AlertDialog(
-            title: const Text('Edit Category'),
+            title: Text(context.tr('Edit Category')),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -105,19 +105,19 @@ class _CategoryManagementScreenState
                   controller: nameController,
                   autofocus: true,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Category name',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.tr('Category name'),
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 16),
                 TextField(
                   controller: sortOrderController,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Sort order',
-                    helperText: 'Lower numbers appear first',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.tr('Sort order'),
+                    helperText: context.tr('Lower numbers appear first'),
+                    border: const OutlineInputBorder(),
                   ),
                 ),
               ],
@@ -125,7 +125,7 @@ class _CategoryManagementScreenState
             actions: [
               pos_ui.SecondaryButton(
                 onPressed: () => Navigator.of(dialogContext).pop(),
-                child: const Text('Cancel'),
+                child: Text(context.tr('Cancel')),
               ),
               pos_ui.PrimaryButton(
                 onPressed: () {
@@ -136,9 +136,9 @@ class _CategoryManagementScreenState
 
                   if (name.isEmpty || sortOrder == null || sortOrder < 0) {
                     ScaffoldMessenger.of(dialogContext).showSnackBar(
-                      const SnackBar(
+                      SnackBar(
                         content: Text(
-                          'Enter a valid name and sort order (0 or higher)',
+                          context.tr('Enter a valid name and sort order (0 or higher)'),
                         ),
                       ),
                     );
@@ -149,7 +149,7 @@ class _CategoryManagementScreenState
                     dialogContext,
                   ).pop(_CategoryEditResult(name: name, sortOrder: sortOrder));
                 },
-                child: const Text('Save'),
+                child: Text(context.tr('Save')),
               ),
             ],
           );
@@ -161,9 +161,7 @@ class _CategoryManagementScreenState
       setState(() => _isSaving = true);
 
       try {
-        await ref
-            .read(productsRepositoryProvider)
-            .updateCategory(
+        await ref.read(productsRepositoryProvider).updateCategory(
               categoryId: category.id,
               name: result.name,
               sortOrder: result.sortOrder,
@@ -181,13 +179,12 @@ class _CategoryManagementScreenState
       } catch (e) {
         if (!mounted) return;
 
-        final message = e is ApiException
-            ? e.message
-            : 'Could not update category';
+        final message =
+            e is ApiException ? e.message : 'Could not update category';
 
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(message)));
+        ).showSnackBar(SnackBar(content: Text(context.tr(message))));
       } finally {
         if (mounted) {
           setState(() => _isSaving = false);
@@ -204,7 +201,7 @@ class _CategoryManagementScreenState
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Deactivate Category?'),
+          title: Text(context.tr('Deactivate Category?')),
           content: Text(
             'Are you sure you want to deactivate "${category.name}"? '
             'It will no longer appear in the active category list.',
@@ -212,11 +209,11 @@ class _CategoryManagementScreenState
           actions: [
             pos_ui.SecondaryButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(context.tr('Cancel')),
             ),
             pos_ui.DangerButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Deactivate'),
+              child: Text(context.tr('Deactivate')),
             ),
           ],
         );
@@ -244,13 +241,12 @@ class _CategoryManagementScreenState
     } catch (e) {
       if (!mounted) return;
 
-      final message = e is ApiException
-          ? e.message
-          : 'Could not deactivate category';
+      final message =
+          e is ApiException ? e.message : 'Could not deactivate category';
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ).showSnackBar(SnackBar(content: Text(context.tr(message))));
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
@@ -265,7 +261,7 @@ class _CategoryManagementScreenState
     final canModify = SubscriptionActionGuard.canModify(ref);
 
     return Scaffold(
-      appBar: const PageAppBar(title: Text('Manage Categories')),
+      appBar: PageAppBar(title: Text(context.tr('Manage Categories'))),
       body: PageContent(
         maxWidth: 1000,
         child: SafeArea(
@@ -289,22 +285,20 @@ class _CategoryManagementScreenState
                         controller: _nameController,
                         enabled: !_isSaving && canModify,
                         textInputAction: TextInputAction.done,
-                        onSubmitted: canModify
-                            ? (_) => _createCategory()
-                            : null,
-                        decoration: const InputDecoration(
-                          labelText: 'Category name',
-                          border: OutlineInputBorder(),
+                        onSubmitted:
+                            canModify ? (_) => _createCategory() : null,
+                        decoration: InputDecoration(
+                          labelText: context.tr('Category name'),
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     pos_ui.PrimaryButton(
-                      onPressed: _isSaving || !canModify
-                          ? null
-                          : _createCategory,
+                      onPressed:
+                          _isSaving || !canModify ? null : _createCategory,
                       isLoading: _isSaving,
-                      child: const Text('Add'),
+                      child: Text(context.tr('Add')),
                     ),
                   ],
                 ),
@@ -312,60 +306,58 @@ class _CategoryManagementScreenState
                 Expanded(
                   child: switch (state) {
                     ProductsLoading() => const Center(
-                      child: CircularProgressIndicator(),
-                    ),
+                        child: CircularProgressIndicator(),
+                      ),
                     ProductsError(:final message) => Center(
-                      child: Text(message),
-                    ),
-                    ProductsLoaded(:final categories) =>
-                      categories.isEmpty
-                          ? const Center(child: Text('No categories yet'))
-                          : ListView.separated(
-                              itemCount: categories.length,
-                              separatorBuilder: (_, __) =>
-                                  const Divider(height: 1),
-                              itemBuilder: (context, index) {
-                                final category = categories[index];
-                                final isGlobal = category.branchId == null;
+                        child: Text(context.tr(message)),
+                      ),
+                    ProductsLoaded(:final categories) => categories.isEmpty
+                        ? Center(child: Text(context.tr('No categories yet')))
+                        : ListView.separated(
+                            itemCount: categories.length,
+                            separatorBuilder: (_, __) =>
+                                const Divider(height: 1),
+                            itemBuilder: (context, index) {
+                              final category = categories[index];
+                              final isGlobal = category.branchId == null;
 
-                                return ListTile(
-                                  leading: const Icon(Icons.category_outlined),
-                                  title: Text(category.name),
-                                  subtitle: Text(
-                                    'Sort order: ${category.sortOrder}'
-                                    '${isGlobal ? ' • Global' : ''}',
-                                  ),
-                                  trailing: isGlobal
-                                      ? const Chip(label: Text('Global'))
-                                      : Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            pos_ui.IconButton(
-                                              tooltip: 'Edit',
-                                              onPressed: _isSaving || !canModify
-                                                  ? null
-                                                  : () =>
-                                                        _editCategory(category),
-                                              icon: const Icon(
-                                                Icons.edit_outlined,
-                                              ),
+                              return ListTile(
+                                leading: const Icon(Icons.category_outlined),
+                                title: Text(category.name),
+                                subtitle: Text(
+                                  'Sort order: ${category.sortOrder}'
+                                  '${isGlobal ? ' • Global' : ''}',
+                                ),
+                                trailing: isGlobal
+                                    ? Chip(label: Text(context.tr('Global')))
+                                    : Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          pos_ui.IconButton(
+                                            tooltip: context.tr('Edit'),
+                                            onPressed: _isSaving || !canModify
+                                                ? null
+                                                : () => _editCategory(category),
+                                            icon: const Icon(
+                                              Icons.edit_outlined,
                                             ),
-                                            pos_ui.IconButton(
-                                              tooltip: 'Deactivate',
-                                              onPressed: _isSaving || !canModify
-                                                  ? null
-                                                  : () => _deactivateCategory(
+                                          ),
+                                          pos_ui.IconButton(
+                                            tooltip: context.tr('Deactivate'),
+                                            onPressed: _isSaving || !canModify
+                                                ? null
+                                                : () => _deactivateCategory(
                                                       category,
                                                     ),
-                                              icon: const Icon(
-                                                Icons.delete_outline,
-                                              ),
+                                            icon: const Icon(
+                                              Icons.delete_outline,
                                             ),
-                                          ],
-                                        ),
-                                );
-                              },
-                            ),
+                                          ),
+                                        ],
+                                      ),
+                              );
+                            },
+                          ),
                   },
                 ),
               ],

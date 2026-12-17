@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:top_coffee_pos/core/routing/app_shell.dart';
-import 'package:top_coffee_pos/core/theme/app_theme.dart';
+import 'package:top_coffee_pos/core/theme/coffee_studio_theme.dart';
 
 void main() {
   testWidgets('POS stays highlighted when cart and checkout are pushed', (
@@ -36,25 +36,31 @@ void main() {
     addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
-          child:
-              MaterialApp.router(theme: AppTheme.light, routerConfig: router)),
+          child: MaterialApp.router(
+              theme: CoffeeStudioTheme.light, routerConfig: router)),
     );
     await tester.pumpAndSettle();
 
-    bool selected(String label) => tester
-        .widgetList<ListTile>(find.byType(ListTile))
-        .singleWhere(
-          (tile) => tile.title is Text && (tile.title! as Text).data == label,
-        )
-        .selected;
+    bool selected(String label) {
+      final labelFinder = find.text(label);
+      expect(labelFinder, findsOneWidget);
 
-    final homeShell = tester.state<ScaffoldState>(find.byType(Scaffold).first);
-    homeShell.openDrawer();
-    await tester.pumpAndSettle();
+      final selectedIcon =
+          label == 'POS' ? Icons.point_of_sale : Icons.dashboard;
+      final unselectedIcon = label == 'POS'
+          ? Icons.point_of_sale_outlined
+          : Icons.dashboard_outlined;
+
+      final active = find.byIcon(selectedIcon);
+      final inactive = find.byIcon(unselectedIcon);
+
+      expect(active.evaluate().length + inactive.evaluate().length, 1);
+      return active.evaluate().isNotEmpty;
+    }
+
     expect(selected('Dashboard'), isTrue);
     expect(selected('POS'), isFalse);
-    homeShell.closeDrawer();
-    await tester.pumpAndSettle();
+
     unawaited(router.push<void>('/pos'));
     await tester.pumpAndSettle();
     expect(selected('POS'), isTrue);
@@ -68,8 +74,7 @@ void main() {
     expect(selected('POS'), isTrue);
     router.pop();
     await tester.pumpAndSettle();
-    tester.state<ScaffoldState>(find.byType(Scaffold).first).openDrawer();
-    await tester.pumpAndSettle();
+
     expect(selected('Dashboard'), isTrue);
     expect(selected('POS'), isFalse);
     expect(tester.takeException(), isNull);

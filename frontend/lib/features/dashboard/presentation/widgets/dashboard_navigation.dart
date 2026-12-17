@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,23 +37,20 @@ class DashboardNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    if (CoffeeStudioTheme.active(context)) {
-      return Theme(
-        data: selectedRoute == '/home'
-            ? CoffeeStudioTheme.navigation(theme).copyWith(
-                colorScheme:
-                    CoffeeStudioTheme.navigation(theme).colorScheme.copyWith(
-                          primaryContainer: const Color(0xFFE3BF77),
-                          onPrimaryContainer: const Color(0xFF35291E),
-                        ))
-            : CoffeeStudioTheme.navigation(theme),
-        child: _NavigationPresentation(
-          compact: compact,
-          child: Builder(builder: (context) => _navigation(context)),
-        ),
-      );
-    }
-    return _navigation(context);
+    return Theme(
+      data: selectedRoute == '/home'
+          ? CoffeeStudioTheme.navigation(theme).copyWith(
+              colorScheme:
+                  CoffeeStudioTheme.navigation(theme).colorScheme.copyWith(
+                        primaryContainer: const Color(0xFFE3BF77),
+                        onPrimaryContainer: const Color(0xFF35291E),
+                      ))
+          : CoffeeStudioTheme.navigation(theme),
+      child: _NavigationPresentation(
+        compact: compact,
+        child: Builder(builder: (context) => _navigation(context)),
+      ),
+    );
   }
 
   Widget _navigation(BuildContext context) {
@@ -68,43 +66,29 @@ class DashboardNavigation extends StatelessWidget {
       child: SafeArea(
         child: Column(
           children: [
-            if (CoffeeStudioTheme.active(context) &&
-                !_NavigationPresentation.compactOf(context))
+            if (!_NavigationPresentation.compactOf(context))
               const StudioCoffeeBrand()
             else
               Padding(
-                padding: _NavigationPresentation.compactOf(context)
-                    ? const EdgeInsets.all(12)
-                    : const EdgeInsets.fromLTRB(24, 24, 16, 24),
-                child: _NavigationPresentation.compactOf(context)
-                    ? Column(children: [
-                        const Icon(Icons.local_cafe_outlined,
-                            color: AppColors.caramel, size: 32),
-                        const SizedBox(height: 8),
-                        Text('TOP\nCOFFEE',
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                                color: AppColors.white,
-                                fontWeight: FontWeight.w800)),
-                      ])
-                    : Row(
-                        children: [
-                          Icon(
-                            Icons.local_cafe_rounded,
-                            size: 32,
-                            color: theme.colorScheme.primary,
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Text(
-                              'Top Coffee',
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.local_cafe_outlined,
+                      color: AppColors.caramel,
+                      size: 32,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'TOP\nCOFFEE',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: AppColors.white,
+                        fontWeight: FontWeight.w800,
                       ),
+                    ),
+                  ],
+                ),
               ),
             Expanded(
               child: ListView(
@@ -313,35 +297,22 @@ class DashboardNavigation extends StatelessWidget {
 }
 
 class _NavigationSection extends StatelessWidget {
-  const _NavigationSection({required this.title, required this.children});
+  const _NavigationSection({
+    required this.title,
+    required this.children,
+  });
 
   final String title;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding:
-          EdgeInsets.only(bottom: CoffeeStudioTheme.active(context) ? 0 : 16),
+    return Semantics(
+      label: context.tr(title),
+      container: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (!CoffeeStudioTheme.active(context))
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: Text(
-                title,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.onSurfaceVariant,
-                  letterSpacing: 0.8,
-                ),
-              ),
-            ),
-          ...children,
-        ],
+        children: children,
       ),
     );
   }
@@ -442,7 +413,7 @@ class _NavigationItem extends ConsumerWidget {
                           MediaQuery.textScalerOf(context).scale(12) * 2.8),
                   child: Align(
                     alignment: Alignment.topCenter,
-                    child: Text(label,
+                    child: Text(context.tr(label),
                         textAlign: TextAlign.center,
                         style: theme.textTheme.labelSmall
                             ?.copyWith(color: foregroundColor)),
@@ -478,7 +449,7 @@ class _NavigationItem extends ConsumerWidget {
                 color: iconColor, size: 24),
           ),
           title: Text(
-            label,
+            context.tr(label),
             style: theme.textTheme.bodyMedium?.copyWith(
               fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
               color: foregroundColor,

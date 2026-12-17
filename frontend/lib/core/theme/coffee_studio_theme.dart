@@ -2,18 +2,8 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_theme.dart';
 
-/// Opt-in presentation only; Original continues to use AppTheme unchanged.
-class CoffeeStudioStyle extends ThemeExtension<CoffeeStudioStyle> {
-  const CoffeeStudioStyle();
-  @override
-  CoffeeStudioStyle copyWith() => this;
-  @override
-  CoffeeStudioStyle lerp(covariant CoffeeStudioStyle? other, double t) => this;
-}
-
+/// Permanent Top Coffee POS theme built on shared component styles.
 abstract final class CoffeeStudioTheme {
-  static bool active(BuildContext context) =>
-      Theme.of(context).extension<CoffeeStudioStyle>() != null;
   // A consistent cafe palette across shortcuts, menu hubs and statistics.
   static const _accents = [
     Color(0xFF087F70),
@@ -48,8 +38,8 @@ abstract final class CoffeeStudioTheme {
   static ThemeData get dark => _build(true);
 
   static ThemeData _build(bool dark) {
-    final original = dark ? AppTheme.dark : AppTheme.light;
-    final scheme = original.colorScheme.copyWith(
+    final foundation = dark ? AppTheme.dark : AppTheme.light;
+    final scheme = foundation.colorScheme.copyWith(
       primary: dark ? const Color(0xFF9ADCCE) : const Color(0xFF096B5D),
       onPrimary: dark ? const Color(0xFF102E29) : Colors.white,
       primaryContainer:
@@ -60,21 +50,20 @@ abstract final class CoffeeStudioTheme {
           dark ? const Color(0xFF503A2B) : const Color(0xFFF4E5CD),
       tertiary: dark ? const Color(0xFFD0B6D2) : const Color(0xFF775C7A),
     );
-    final header = original.appBarTheme.copyWith(
+    final header = foundation.appBarTheme.copyWith(
       backgroundColor: AppColors.espresso,
       foregroundColor: AppColors.white,
-      titleTextStyle: original.textTheme.titleLarge
+      titleTextStyle: foundation.textTheme.titleLarge
           ?.copyWith(color: AppColors.white, fontWeight: FontWeight.w700),
       iconTheme: const IconThemeData(color: AppColors.white),
       actionsIconTheme: const IconThemeData(color: AppColors.white),
     );
-    return original.copyWith(
+    return foundation.copyWith(
       colorScheme: scheme,
-      extensions: const [CoffeeStudioStyle()],
       appBarTheme: header,
       scaffoldBackgroundColor:
           dark ? const Color(0xFF181C1A) : const Color(0xFFF6F1E8),
-      cardTheme: original.cardTheme.copyWith(
+      cardTheme: foundation.cardTheme.copyWith(
         elevation: 1,
         shadowColor: Colors.black.withValues(alpha: .10),
         surfaceTintColor: Colors.transparent,
@@ -83,14 +72,14 @@ abstract final class CoffeeStudioTheme {
           side: BorderSide(color: scheme.outlineVariant),
         ),
       ),
-      inputDecorationTheme: original.inputDecorationTheme.copyWith(
+      inputDecorationTheme: foundation.inputDecorationTheme.copyWith(
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: scheme.primary, width: 1.5),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: original.filledButtonTheme.style?.copyWith(
+        style: foundation.filledButtonTheme.style?.copyWith(
           backgroundColor: WidgetStateProperty.resolveWith((states) =>
               states.contains(WidgetState.disabled)
                   ? scheme.onSurface.withValues(alpha: .12)
@@ -102,10 +91,10 @@ abstract final class CoffeeStudioTheme {
           elevation: const WidgetStatePropertyAll(0),
         ),
       ),
-      chipTheme: original.chipTheme.copyWith(
+      chipTheme: foundation.chipTheme.copyWith(
         selectedColor: scheme.primaryContainer,
       ),
-      listTileTheme: original.listTileTheme.copyWith(
+      listTileTheme: foundation.listTileTheme.copyWith(
         selectedTileColor: scheme.primaryContainer,
         selectedColor: scheme.onPrimaryContainer,
       ),
@@ -118,8 +107,8 @@ abstract final class CoffeeStudioTheme {
       dataTableTheme: DataTableThemeData(
         headingRowColor: WidgetStatePropertyAll(scheme.surfaceContainerLow),
         dividerThickness: 1,
-        headingTextStyle: original.textTheme.labelLarge,
-        dataTextStyle: original.textTheme.bodyMedium,
+        headingTextStyle: foundation.textTheme.labelLarge,
+        dataTextStyle: foundation.textTheme.bodyMedium,
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -74,10 +75,10 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
 
     return Scaffold(
       appBar: PageAppBar(
-        title: Text(widget.title),
+        title: Text(context.tr(widget.title)),
         actions: [
           pos_ui.IconButton(
-            tooltip: 'Refresh',
+            tooltip: context.tr('Refresh'),
             onPressed: () {
               ref.read(ordersListControllerProvider.notifier).refresh();
             },
@@ -178,12 +179,12 @@ class _OrdersContentState extends ConsumerState<_OrdersContent> {
                       textInputAction: TextInputAction.search,
                       onSubmitted: (_) => widget.onSearch(),
                       decoration: InputDecoration(
-                        hintText: 'Search receipt number',
-                        helperText: 'Use the number printed on the receipt.',
+                        hintText: context.tr('Search receipt number'),
+                        helperText: context.tr('Use the number printed on the receipt.'),
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon: widget.searchController.text.isNotEmpty
                             ? pos_ui.IconButton(
-                                tooltip: 'Clear search',
+                                tooltip: context.tr('Clear search'),
                                 onPressed: () {
                                   widget.searchController.clear();
                                   widget.onSearch();
@@ -204,7 +205,7 @@ class _OrdersContentState extends ConsumerState<_OrdersContent> {
                       child: pos_ui.OutlinedButton.icon(
                         onPressed: widget.onOpenFilters,
                         icon: const Icon(Icons.tune),
-                        label: const Text('Filter'),
+                        label: Text(context.tr('Filter')),
                       ),
                     ),
                   ],
@@ -250,7 +251,7 @@ class _OrdersContentState extends ConsumerState<_OrdersContent> {
                       ),
                       pos_ui.SecondaryButton(
                         onPressed: widget.onClearFilters,
-                        child: const Text('Clear'),
+                        child: Text(context.tr('Clear')),
                       ),
                     ],
                   ),
@@ -409,7 +410,7 @@ class _OrdersFilterSheetState extends State<_OrdersFilterSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Filter Orders',
+                context.tr('Filter Orders'),
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -417,14 +418,14 @@ class _OrdersFilterSheetState extends State<_OrdersFilterSheet> {
               const SizedBox(height: 24),
               DropdownButtonFormField<String>(
                 initialValue: _status,
-                decoration: const InputDecoration(
-                  labelText: 'Status',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: context.tr('Status'),
+                  border: const OutlineInputBorder(),
                 ),
                 items: [
-                  const DropdownMenuItem<String>(
+                  DropdownMenuItem<String>(
                     value: null,
-                    child: Text('All statuses'),
+                    child: Text(context.tr('All statuses')),
                   ),
                   ...[
                     'held',
@@ -447,14 +448,14 @@ class _OrdersFilterSheetState extends State<_OrdersFilterSheet> {
               const SizedBox(height: 14),
               DropdownButtonFormField<String>(
                 initialValue: _paymentMethod,
-                decoration: const InputDecoration(
-                  labelText: 'Payment method',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: context.tr('Payment method'),
+                  border: const OutlineInputBorder(),
                 ),
                 items: [
-                  const DropdownMenuItem<String>(
+                  DropdownMenuItem<String>(
                     value: null,
-                    child: Text('All payment methods'),
+                    child: Text(context.tr('All payment methods')),
                   ),
                   ...['cash', 'card', 'qr', 'split'].map(
                     (method) => DropdownMenuItem<String>(
@@ -469,7 +470,7 @@ class _OrdersFilterSheetState extends State<_OrdersFilterSheet> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Date range',
+                context.tr('Date range'),
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -483,7 +484,7 @@ class _OrdersFilterSheetState extends State<_OrdersFilterSheet> {
                       icon: const Icon(Icons.calendar_today_outlined),
                       label: Text(
                         _dateFrom == null
-                            ? 'From date'
+                            ? context.tr('From date')
                             : DateFormat('MMM d, yyyy').format(_dateFrom!),
                       ),
                     ),
@@ -495,7 +496,7 @@ class _OrdersFilterSheetState extends State<_OrdersFilterSheet> {
                       icon: const Icon(Icons.calendar_today_outlined),
                       label: Text(
                         _dateTo == null
-                            ? 'To date'
+                            ? context.tr('To date')
                             : DateFormat('MMM d, yyyy').format(_dateTo!),
                       ),
                     ),
@@ -508,14 +509,14 @@ class _OrdersFilterSheetState extends State<_OrdersFilterSheet> {
                   Expanded(
                     child: pos_ui.OutlinedButton(
                       onPressed: _clear,
-                      child: const Text('Clear'),
+                      child: Text(context.tr('Clear')),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: pos_ui.PrimaryButton(
                       onPressed: _apply,
-                      child: const Text('Apply Filters'),
+                      child: Text(context.tr('Apply Filters')),
                     ),
                   ),
                 ],
@@ -553,14 +554,14 @@ class _FilteredEmptyOrders extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              hasFilters ? 'No matching orders' : 'No orders yet',
+              hasFilters ? context.tr('No matching orders') : context.tr('No orders yet'),
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: 4),
             Text(
               hasFilters
-                  ? 'Try changing your search or filters'
-                  : 'Completed sales will show up here',
+                  ? context.tr('Try changing your search or filters')
+                  : context.tr('Completed sales will show up here'),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -570,7 +571,7 @@ class _FilteredEmptyOrders extends StatelessWidget {
               const SizedBox(height: 16),
               pos_ui.OutlinedButton(
                 onPressed: onClear,
-                child: const Text('Clear Filters'),
+                child: Text(context.tr('Clear Filters')),
               ),
             ],
           ],
@@ -598,10 +599,11 @@ class _OrdersErrorView extends StatelessWidget {
           children: [
             Icon(Icons.error_outline, size: 40, color: theme.colorScheme.error),
             const SizedBox(height: 16),
-            Text('Could not load orders', style: theme.textTheme.titleMedium),
+            Text(context.tr('Could not load orders'),
+                style: theme.textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(
-              message,
+              context.tr(message),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -611,7 +613,7 @@ class _OrdersErrorView extends StatelessWidget {
             pos_ui.PrimaryButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(context.tr('Retry')),
             ),
           ],
         ),

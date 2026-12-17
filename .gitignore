@@ -32,5 +32,6 @@ Thumbs.db
 
 # Android private signing material at any depth
 **/key.properties
+/deploy/pilot-preview.zip
 *.p12
 *.pfx

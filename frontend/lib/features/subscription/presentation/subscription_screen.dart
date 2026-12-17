@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -7,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/widgets/app_buttons.dart' as pos_ui;
 import '../application/subscription_controller.dart';
 import '../application/subscription_state.dart';
+import '../domain/subscription_models.dart';
 
 class SubscriptionScreen extends ConsumerWidget {
   const SubscriptionScreen({super.key});
@@ -17,10 +19,10 @@ class SubscriptionScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: PageAppBar(
-        title: const Text('Subscription'),
+        title: Text(context.tr('Subscription')),
         actions: [
           pos_ui.IconButton(
-            tooltip: 'Refresh',
+            tooltip: context.tr('Refresh'),
             onPressed: () {
               ref.read(subscriptionControllerProvider.notifier).refresh();
             },
@@ -32,33 +34,33 @@ class SubscriptionScreen extends ConsumerWidget {
         maxWidth: 1000,
         child: switch (state) {
           SubscriptionLoading() => const Center(
-            child: CircularProgressIndicator(),
-          ),
+              child: CircularProgressIndicator(),
+            ),
           SubscriptionError(:final message) => Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.error_outline, size: 48),
-                  const SizedBox(height: 16),
-                  Text(message, textAlign: TextAlign.center),
-                  const SizedBox(height: 16),
-                  pos_ui.PrimaryButton(
-                    onPressed: () {
-                      ref
-                          .read(subscriptionControllerProvider.notifier)
-                          .refresh();
-                    },
-                    child: const Text('Retry'),
-                  ),
-                ],
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.error_outline, size: 48),
+                    const SizedBox(height: 16),
+                    Text(context.tr(message), textAlign: TextAlign.center),
+                    const SizedBox(height: 16),
+                    pos_ui.PrimaryButton(
+                      onPressed: () {
+                        ref
+                            .read(subscriptionControllerProvider.notifier)
+                            .refresh();
+                      },
+                      child: Text(context.tr('Retry')),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
           SubscriptionLoaded(:final subscription) => _SubscriptionContent(
-            subscription: subscription,
-          ),
+              subscription: subscription,
+            ),
         },
       ),
     );
@@ -68,12 +70,19 @@ class SubscriptionScreen extends ConsumerWidget {
 class _SubscriptionContent extends StatelessWidget {
   const _SubscriptionContent({required this.subscription});
 
-  final dynamic subscription;
+  final SubscriptionDetails subscription;
 
   @override
   Widget build(BuildContext context) {
     final plan = subscription.plan;
     final branchUsage = subscription.branchUsage;
+    final limit = branchUsage.limit;
+    final overLimit = limit != null && branchUsage.current > limit;
+    final usageLabel = limit == null
+        ? context
+            .tr('{count} branches · Plan required to add a branch')
+            .replaceAll('{count}', branchUsage.current.toString())
+        : '${branchUsage.current} / $limit branches';
     final status = subscription.subscription;
 
     return ListView(
@@ -89,11 +98,11 @@ class _SubscriptionContent extends StatelessWidget {
               ),
               title: Text(
                 status.isSuspended
-                    ? 'Subscription suspended'
-                    : 'Subscription expired',
+                    ? context.tr('Subscription suspended')
+                    : context.tr('Subscription expired'),
               ),
-              subtitle: const Text(
-                'The account is read-only until the subscription is restored.',
+              subtitle: Text(
+                context.tr('The account is read-only until the subscription is restored.'),
               ),
             ),
           ),
@@ -104,13 +113,14 @@ class _SubscriptionContent extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Current Plan',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                Text(
+                  context.tr('Current Plan'),
+                  style: const TextStyle(
+                      fontSize: 14, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  plan?.name ?? 'No plan',
+                  plan?.name ?? context.tr('No plan'),
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 if (plan != null) ...[
@@ -125,11 +135,11 @@ class _SubscriptionContent extends StatelessWidget {
         Card(
           child: ListTile(
             leading: const Icon(Icons.account_tree_outlined),
-            title: const Text('Branch Usage'),
+            title: Text(context.tr('Branch Usage')),
             subtitle: Text(
-              '${branchUsage.current} / ${branchUsage.limit?.toString() ?? 'Unlimited'} branches',
+              '$usageLabel${overLimit ? '\nOver plan limit. Contact your administrator before adding another branch.' : ''}',
             ),
-            trailing: branchUsage.remaining == null
+            trailing: overLimit || branchUsage.remaining == null
                 ? null
                 : Text(
                     '${branchUsage.remaining} left',
@@ -143,19 +153,19 @@ class _SubscriptionContent extends StatelessWidget {
             children: [
               ListTile(
                 leading: const Icon(Icons.circle),
-                title: const Text('Status'),
+                title: Text(context.tr('Status')),
                 trailing: Text(_formatStatus(status.status)),
               ),
               if (status.startedAt != null)
                 ListTile(
                   leading: const Icon(Icons.play_arrow_outlined),
-                  title: const Text('Started'),
+                  title: Text(context.tr('Started')),
                   trailing: Text(_formatDate(status.startedAt)),
                 ),
               if (status.expiresAt != null)
                 ListTile(
                   leading: const Icon(Icons.event_outlined),
-                  title: const Text('Expires'),
+                  title: Text(context.tr('Expires')),
                   trailing: Text(_formatDate(status.expiresAt)),
                 ),
             ],

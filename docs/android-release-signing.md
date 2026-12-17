@@ -46,18 +46,17 @@ production signing identity.
 
 ## Build a real release after backend readiness passes
 
-From frontend, with production URL and permanent ID privately configured:
+Use the [pilot preparation guide](../deploy/PILOT.md) to generate matching Android and server inputs from a clean candidate. Gradle rejects com.example release IDs. The app rejects the sample domain at production startup. Run the following from frontend after setting API_HOST to the approved bare DNS hostname and configuring the permanent ID privately.
 
 ```sh
-flutter pub get
-flutter test
-flutter build apk --release --obfuscate --split-debug-info=/secure-signing/top-coffee-symbols --dart-define=FLAVOR=prod --dart-define=API_BASE_URL=https://api.example.invalid/api/v1
+flutter pub get --enforce-lockfile
+flutter test --no-pub
+flutter build apk --release --no-pub --obfuscate --split-debug-info=/secure-signing/top-coffee-symbols --dart-define=FLAVOR=prod --dart-define=API_BASE_URL="https://${API_HOST:?Set the approved hostname}/api/v1"
 ```
 
 The first resolves the reviewed lock, the second runs tests, and the third signs
-an obfuscated release while saving crash symbols outside Git. Replace the
-reserved URL with the approved HTTPS API before building; no real domain is
-invented. Confirm versionCode increases over installed releases. Archive the
+an obfuscated release while saving crash symbols outside Git.
+Confirm versionCode increases over installed releases. Archive the
 exact reviewed SHA, lock, build tools, symbols and certificate fingerprint in
 restricted release records. Native shrinking follows the Flutter/AGP release
 toolchain; do not claim obfuscation hides embedded secrets or prevents device

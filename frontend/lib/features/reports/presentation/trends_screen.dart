@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,7 +75,7 @@ class _TrendsScreenState extends ConsumerState<TrendsScreen> {
               metric: 'total_sales')));
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: const PageAppBar(title: Text('Sales trends')),
+        appBar: PageAppBar(title: Text(context.tr('Sales trends'))),
         body: PageContent(
             maxWidth: 1100,
             child: FutureBuilder<SalesTrends>(
@@ -89,7 +90,7 @@ class _TrendsScreenState extends ConsumerState<TrendsScreen> {
                             onPressed: () => setState(() {
                                   pending = load();
                                 }),
-                            child: const Text('Retry trends')));
+                            child: Text(context.tr('Retry trends'))));
                   }
                   final data = snapshot.requireData;
                   Widget total(String title, SalesReport report) {
@@ -122,41 +123,41 @@ class _TrendsScreenState extends ConsumerState<TrendsScreen> {
                           padding: const EdgeInsets.all(16),
                           physics: const AlwaysScrollableScrollPhysics(),
                           children: [
-                            const ReportIntro(
-                                title: 'Your sales rhythm',
+                            ReportIntro(
+                                title: context.tr('Your sales rhythm'),
                                 subtitle:
-                                    'See the busy days and the bigger picture.',
+                                    context.tr('See the busy days and the bigger picture.'),
                                 icon: Icons.stacked_line_chart_rounded),
                             Text(SalesReport.maps(data.today.meta['branches'])
                                 .map((b) => '${b['name']} · ${b['timezone']}')
                                 .join('\n')),
                             if (widget.query.cashierId != null ||
                                 widget.query.categoryId != null)
-                              const Text(
-                                  'Uses the selected cashier and category filters.'),
+                              Text(
+                                  context.tr('Uses the selected cashier and category filters.')),
                             const SizedBox(height: 16),
                             total('Today', data.today),
                             SalesTrendChart(
-                                title: 'Last 7 days',
+                                title: context.tr('Last 7 days'),
                                 rows: data.week.timeline,
                                 onSelect: (row) => sources(
                                     row['date_from'] as String,
                                     row['date_to'] as String)),
                             total('This month', data.month),
                             SalesTrendChart(
-                                title: 'Last 6 months',
+                                title: context.tr('Last 6 months'),
                                 rows: data.months,
                                 monthly: true,
                                 onSelect: (row) => sources(
                                     row['date_from'] as String,
                                     row['date_to'] as String)),
-                            const ReportSection(
-                                title: 'How to read these trends',
+                            ReportSection(
+                                title: context.tr('How to read these trends'),
                                 children: [
                                   Text(
-                                      'Paid order totals include tax and precede later charges and refunds. The current month is still in progress. Calendar periods use the report’s branch timezones; combined branches use the server’s combined-date rules. Tap a bar for source orders.'),
+                                      context.tr('Paid order totals include tax and precede later charges and refunds. The current month is still in progress. Calendar periods use the report’s branch timezones; combined branches use the server’s combined-date rules. Tap a bar for source orders.')),
                                   Text(
-                                      'Only synced sales appear. These totals are sales, not profit.'),
+                                      context.tr('Only synced sales appear. These totals are sales, not profit.')),
                                 ]),
                           ]));
                 })),
@@ -193,10 +194,10 @@ class SalesTrendChart extends StatelessWidget {
                           .titleLarge
                           ?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
-                  const Text('Paid sales · tap a bar for details'),
+                  Text(context.tr('Paid sales · tap a bar for details')),
                   const SizedBox(height: 20),
                   if (rows.isEmpty)
-                    const Text('No sales history in this period.'),
+                    Text(context.tr('No sales history in this period.')),
                   if (rows.isNotEmpty)
                     LayoutBuilder(builder: (context, constraints) {
                       final width = math.max(

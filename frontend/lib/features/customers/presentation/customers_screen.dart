@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -44,7 +45,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
 
     return Scaffold(
       appBar: PageAppBar(
-        title: const Text('Customers'),
+        title: Text(context.tr('Customers')),
         actions: [
           pos_ui.IconButton(
             onPressed: canModify
@@ -59,7 +60,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                   }
                 : null,
             icon: const Icon(Icons.person_add_outlined),
-            tooltip: 'Add customer',
+            tooltip: context.tr('Add customer'),
           ),
         ],
       ),
@@ -71,11 +72,11 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: TextField(
                 controller: _searchController,
-                  onChanged: (_) => setState(() {}),
+                onChanged: (_) => setState(() {}),
                 textInputAction: TextInputAction.search,
                 onSubmitted: (_) => _search(),
                 decoration: InputDecoration(
-                  hintText: 'Search name, phone or email',
+                  hintText: context.tr('Search name, phone or email'),
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: _searchController.text.isEmpty
                       ? null
@@ -117,7 +118,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
             Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text(state.message, textAlign: TextAlign.center),
+                child: Text(context.tr(state.message), textAlign: TextAlign.center),
               ),
             ),
           ],
@@ -132,11 +133,11 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
         onRefresh: _refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          children: const [
-            SizedBox(height: 180),
-            Icon(Icons.people_outline, size: 64),
-            SizedBox(height: 16),
-            Center(child: Text('No customers found')),
+          children: [
+            const SizedBox(height: 180),
+            const Icon(Icons.people_outline, size: 64),
+            const SizedBox(height: 16),
+            Center(child: Text(context.tr('No customers found'))),
           ],
         ),
       );
@@ -203,7 +204,7 @@ class _CustomerCard extends StatelessWidget {
         title: customer.name,
         subtitle: customer.phone?.isNotEmpty == true
             ? customer.phone!
-            : customer.email ?? 'No contact information',
+            : customer.email ?? context.tr('No contact information'),
         trailing: const Icon(Icons.chevron_right),
         details: Wrap(
           spacing: 16,

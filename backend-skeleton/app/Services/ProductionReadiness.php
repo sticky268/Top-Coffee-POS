@@ -15,7 +15,8 @@ class ProductionReadiness
             || isset($parts['query']) || isset($parts['fragment'])) return false;
 
         $host = rtrim(strtolower(trim($parts['host'], '[]')), '.');
-        if ($host === '' || $host === 'localhost' || str_ends_with($host, '.localhost')
+        if ($host === '' || $host === 'invalid' || str_ends_with($host, '.invalid')
+            || $host === 'localhost' || str_ends_with($host, '.localhost')
             || $host === '10.0.2.2' || preg_match('/^127(?:\.\d+){0,3}$/', $host)) return false;
 
         $address = @inet_pton($host);

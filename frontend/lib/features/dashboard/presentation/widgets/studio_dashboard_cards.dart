@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/widgets/app_buttons.dart' as pos_ui;
@@ -50,8 +51,8 @@ class StudioWelcomeBanner extends StatelessWidget {
                                       color: const Color(0xFF342D24),
                                       fontWeight: FontWeight.w800)),
                           const SizedBox(height: 8),
-                          const Text('Your coffee counter, at a glance.',
-                              style: TextStyle(color: Color(0xFF655A48))),
+                          Text(context.tr('Your coffee counter, at a glance.'),
+                              style: const TextStyle(color: Color(0xFF655A48))),
                         ]))),
           ]);
           if (!narrow) return banner;
@@ -100,7 +101,7 @@ class StudioDashboardMetrics extends StatelessWidget {
       ),
       (
         'Low Stock',
-        '${stats.lowStockItemCount} items',
+        context.itemCountLabel(stats.lowStockItemCount),
         Icons.inventory_2_outlined,
         const Color(0xFFB85843)
       ),
@@ -128,7 +129,7 @@ class StudioDashboardMetrics extends StatelessWidget {
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                          Text(v.$1,
+                          Text(context.tr(v.$1),
                               style: Theme.of(context).textTheme.bodySmall),
                           const SizedBox(height: 6),
                           Text(v.$2,
@@ -181,7 +182,8 @@ class StudioDashboardActions extends StatelessWidget {
             ]);
           });
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Quick Actions', style: Theme.of(context).textTheme.titleLarge),
+        Text(context.tr('Quick Actions'),
+            style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 16),
         if (wide && featured != null && main.isNotEmpty)
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -263,14 +265,15 @@ class _ActionCard extends StatelessWidget {
                                       icon: Icons.add_shopping_cart,
                                       color: Colors.white),
                                   const SizedBox(height: 26),
-                                  Text(action.label,
+                                  Text(context.tr(action.label),
                                       style: theme.textTheme.headlineSmall
                                           ?.copyWith(
                                               color: Colors.white,
                                               fontWeight: FontWeight.w800)),
                                   const SizedBox(height: 8),
-                                  const Text('Start a new sale',
-                                      style: TextStyle(color: Colors.white)),
+                                  Text(context.tr('Start a new sale'),
+                                      style:
+                                          const TextStyle(color: Colors.white)),
                                   const SizedBox(height: 14),
                                   const CircleAvatar(
                                       radius: 16,
@@ -290,13 +293,13 @@ class _ActionCard extends StatelessWidget {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                    Text(action.label,
+                                    Text(context.tr(action.label),
                                         style: theme.textTheme.titleSmall
                                             ?.copyWith(
                                                 fontWeight: FontWeight.w700)),
                                     if (!compact) ...[
                                       const SizedBox(height: 5),
-                                      Text(subtitle,
+                                      Text(context.tr(subtitle),
                                           style: theme.textTheme.bodySmall)
                                     ],
                                   ])),

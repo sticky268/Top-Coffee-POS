@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -26,7 +27,7 @@ class PhoneCartBar extends ConsumerWidget {
               Align(
                 alignment: Alignment.centerRight,
                 child: pos_ui.IconButton(
-                  tooltip: 'Close cart',
+                  tooltip: context.tr('Close cart'),
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.close),
                 ),
@@ -55,7 +56,7 @@ class PhoneCartBar extends ConsumerWidget {
             children: [
               pos_ui.IconButton(
                 key: const ValueKey('phone-cart-summary'),
-                tooltip: 'View cart',
+                tooltip: context.tr('View cart'),
                 onPressed: cart.isEmpty ? null : () => _openCart(context),
                 icon: Badge(
                   label: Text('$count'),
@@ -70,7 +71,7 @@ class PhoneCartBar extends ConsumerWidget {
                       : () =>
                           context.push('/pos/checkout', extra: selectedTable),
                   child: Text(
-                    'Review & checkout · $total',
+                    '${context.tr('Review & checkout')} · $total',
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -130,7 +131,7 @@ class PhoneCartBar extends ConsumerWidget {
                   ? null
                   : () => context.push('/pos/checkout', extra: selectedTable),
               child: Text(
-                'Review & checkout · $total',
+                '${context.tr('Review & checkout')} · $total',
                 textAlign: TextAlign.center,
               ),
             ),

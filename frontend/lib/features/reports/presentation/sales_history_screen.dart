@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -82,7 +83,8 @@ class _SalesHistoryScreenState extends ConsumerState<SalesHistoryScreen> {
       }
     });
     return Scaffold(
-      appBar: const PageAppBar(title: Text('Sale Reports'), centerTitle: true),
+      appBar: PageAppBar(
+          title: Text(context.tr('Sales Reports')), centerTitle: true),
       body: PageContent(
         maxWidth: 1000,
         child: FutureBuilder<SalesReport>(
@@ -98,8 +100,8 @@ class _SalesHistoryScreenState extends ConsumerState<SalesHistoryScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text(
-                        'Could not load sales history. Check the connection and retry.',
+                      Text(
+                        context.tr('Could not load sales history. Check the connection and retry.'),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 12),
@@ -107,7 +109,7 @@ class _SalesHistoryScreenState extends ConsumerState<SalesHistoryScreen> {
                         onPressed: () {
                           _select(query);
                         },
-                        child: const Text('Retry history'),
+                        child: Text(context.tr('Retry history')),
                       ),
                     ],
                   ),
@@ -117,8 +119,7 @@ class _SalesHistoryScreenState extends ConsumerState<SalesHistoryScreen> {
             final report = snapshot.data!;
             final today = DateTime.parse(report.meta['today'] as String);
             final year = query.year ?? today.year;
-            final rows = [...report.timeline]
-              ..sort(
+            final rows = [...report.timeline]..sort(
                 (a, b) => (b['date_from'] as String).compareTo(
                   a['date_from'] as String,
                 ),
@@ -160,7 +161,7 @@ class _SalesHistoryScreenState extends ConsumerState<SalesHistoryScreen> {
                         children: [
                           for (final mode in [false, true])
                             ChoiceChip(
-                              label: Text(mode ? 'Monthly' : 'Daily'),
+                              label: Text(mode ? context.tr('Monthly') : context.tr('Daily')),
                               selected: monthly == mode,
                               showCheckmark: false,
                               side: BorderSide.none,
@@ -190,11 +191,10 @@ class _SalesHistoryScreenState extends ConsumerState<SalesHistoryScreen> {
                         ],
                       ),
                       IconButton(
-                        tooltip: 'Sales filters',
+                        tooltip: context.tr('Sales filters'),
                         onPressed: () => _showFilters(report),
                         icon: Badge(
-                          isLabelVisible:
-                              query.cashierId != null ||
+                          isLabelVisible: query.cashierId != null ||
                               query.categoryId != null,
                           child: const Icon(Icons.filter_list),
                         ),
@@ -204,10 +204,10 @@ class _SalesHistoryScreenState extends ConsumerState<SalesHistoryScreen> {
                   const SizedBox(height: 12),
                   Text(
                     ref.watch(currentBranchProvider)?.name ??
-                        'All accessible branches',
+                        context.tr('All accessible branches'),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                   ),
                   const SizedBox(height: 6),
                   if (monthly) ...[
@@ -215,8 +215,8 @@ class _SalesHistoryScreenState extends ConsumerState<SalesHistoryScreen> {
                       key: ValueKey('history-year-$year'),
                       initialValue: year,
                       isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'History year',
+                      decoration: InputDecoration(
+                        labelText: context.tr('History year'),
                       ),
                       items: [
                         for (var y = today.year; y >= 2000; y--)
@@ -238,23 +238,22 @@ class _SalesHistoryScreenState extends ConsumerState<SalesHistoryScreen> {
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
-                        'Filtered sales',
+                        context.tr('Filtered sales'),
                         style: Theme.of(context).textTheme.labelMedium,
                       ),
                     ),
                   const SizedBox(height: 12),
                   if (rows.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Text('No periods available.'),
+                    Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(context.tr('No periods available.')),
                     ),
                   for (final row in rows)
                     _HistoryRow(
                       key: ValueKey('history-${row['date_from']}'),
                       row: row,
                       monthly: monthly,
-                      best:
-                          best != null &&
+                      best: best != null &&
                           row['upcoming'] != true &&
                           ReportAmount.parse(row['total']).cents == best,
                       onTap: opening || row['upcoming'] == true
@@ -264,8 +263,8 @@ class _SalesHistoryScreenState extends ConsumerState<SalesHistoryScreen> {
                             },
                     ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Dates follow each branch timezone. Offline sales appear after successful sync and refresh.',
+                  Text(
+                    context.tr('Dates follow each branch timezone. Offline sales appear after successful sync and refresh.'),
                   ),
                 ],
               ),
@@ -277,93 +276,95 @@ class _SalesHistoryScreenState extends ConsumerState<SalesHistoryScreen> {
   }
 
   Future<void> _showFilters(SalesReport report) => showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    builder: (sheet) => SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Sales filters',
-              style: Theme.of(context).textTheme.titleLarge,
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (sheet) => SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  context.tr('Sales filters'),
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 16),
+                _filter(
+                  'Cashier',
+                  query.cashierId,
+                  SalesReport.maps(report.meta['cashiers']),
+                  (id) {
+                    Navigator.of(sheet).pop();
+                    _select(
+                      query.filters(
+                          cashierId: id, categoryId: query.categoryId),
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+                _filter(
+                  'Category',
+                  query.categoryId,
+                  SalesReport.maps(report.meta['categories']),
+                  (id) {
+                    Navigator.of(sheet).pop();
+                    _select(
+                      query.filters(cashierId: query.cashierId, categoryId: id),
+                    );
+                  },
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  context.tr('Paid order totals include tax, before refunds and additional charges. Category filters select whole orders; item counts include all their items, including items later refunded.'),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  context.tr('Tap a day or month to open its full sales summary. Future months are marked upcoming.'),
+                ),
+                const SizedBox(height: 16),
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(sheet).pop();
+                    _select(query.filters());
+                  },
+                  child: Text(context.tr('Clear filters')),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            _filter(
-              'Cashier',
-              query.cashierId,
-              SalesReport.maps(report.meta['cashiers']),
-              (id) {
-                Navigator.of(sheet).pop();
-                _select(
-                  query.filters(cashierId: id, categoryId: query.categoryId),
-                );
-              },
-            ),
-            const SizedBox(height: 16),
-            _filter(
-              'Category',
-              query.categoryId,
-              SalesReport.maps(report.meta['categories']),
-              (id) {
-                Navigator.of(sheet).pop();
-                _select(
-                  query.filters(cashierId: query.cashierId, categoryId: id),
-                );
-              },
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Paid order totals include tax, before refunds and additional charges. Category filters select whole orders; item counts include all their items, including items later refunded.',
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'Tap a day or month to open its full sales summary. Future months are marked upcoming.',
-            ),
-            const SizedBox(height: 16),
-            TextButton(
-              onPressed: () {
-                Navigator.of(sheet).pop();
-                _select(query.filters());
-              },
-              child: const Text('Clear filters'),
-            ),
-          ],
+          ),
         ),
-      ),
-    ),
-  );
+      );
 
   Widget _filter(
     String label,
     int? value,
     List<Map<String, dynamic>> options,
     ValueChanged<int?> changed,
-  ) => DropdownButtonFormField<int>(
-    key: ValueKey('$label-$value'),
-    initialValue: value,
-    isExpanded: true,
-    decoration: InputDecoration(labelText: label),
-    items: [
-      DropdownMenuItem<int>(
-        value: null,
-        child: Text(label == 'Cashier' ? 'All cashiers' : 'All categories'),
-      ),
-      for (final option in options)
-        DropdownMenuItem(
-          value: option['id'] as int,
-          child: Text(
-            option['name'] as String,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+  ) =>
+      DropdownButtonFormField<int>(
+        key: ValueKey('$label-$value'),
+        initialValue: value,
+        isExpanded: true,
+        decoration: InputDecoration(labelText: label),
+        items: [
+          DropdownMenuItem<int>(
+            value: null,
+            child: Text(label == 'Cashier' ? context.tr('All cashiers') : context.tr('All categories')),
           ),
-        ),
-    ],
-    onChanged: changed,
-  );
+          for (final option in options)
+            DropdownMenuItem(
+              value: option['id'] as int,
+              child: Text(
+                option['name'] as String,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+        ],
+        onChanged: changed,
+      );
 }
 
 class _HistoryRow extends StatelessWidget {
@@ -383,9 +384,8 @@ class _HistoryRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final topColor = dark ? const Color(0xff6ee7b7) : const Color(0xff168565);
-    final amountColor = dark
-        ? const Color(0xffc4b5fd)
-        : const Color(0xff5b3db2);
+    final amountColor =
+        dark ? const Color(0xffc4b5fd) : const Color(0xff5b3db2);
     final future = row['upcoming'] == true;
     final title = DateFormat(
       monthly ? 'MMMM yyyy' : 'd MMM yyyy',
@@ -393,14 +393,14 @@ class _HistoryRow extends StatelessWidget {
     final amount = future
         ? 'Upcoming'
         : ReportAmount.parse(row['total']).money.replaceAllMapped(
-            RegExp(r'(\d)(?=(\d{3})+\.)'),
-            (match) => '${match[1]},',
-          );
+              RegExp(r'(\d)(?=(\d{3})+\.)'),
+              (match) => '${match[1]},',
+            );
     final subtitle = future
         ? 'No sales period yet'
         : row['orders'] == null || row['items'] == null
-        ? 'Paid orders'
-        : '${row['orders']} ${row['orders'] == 1 ? 'Sale' : 'Sales'} · ${row['items']} ${row['items'] == 1 ? 'Item' : 'Items'}';
+            ? 'Paid orders'
+            : '${row['orders']} ${row['orders'] == 1 ? 'Sale' : 'Sales'} · ${row['items']} ${row['items'] == 1 ? 'Item' : 'Items'}';
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       clipBehavior: Clip.antiAlias,
@@ -418,8 +418,7 @@ class _HistoryRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final stacked =
-                  constraints.maxWidth < 290 ||
+              final stacked = constraints.maxWidth < 290 ||
                   MediaQuery.textScalerOf(context).scale(14) > 20;
               final details = Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -431,12 +430,14 @@ class _HistoryRow extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: Theme.of(context).textTheme.titleMedium
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       if (best)
                         Tooltip(
-                          message: 'Highest order total in this list',
+                          message: context.tr('Highest order total in this list'),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 7,
@@ -447,8 +448,10 @@ class _HistoryRow extends StatelessWidget {
                               borderRadius: BorderRadius.circular(5),
                             ),
                             child: Text(
-                              'Top',
-                              style: Theme.of(context).textTheme.labelSmall
+                              context.tr('Top'),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .labelSmall
                                   ?.copyWith(
                                     color: dark
                                         ? const Color(0xff102a20)
@@ -463,8 +466,8 @@ class _HistoryRow extends StatelessWidget {
                   Text(
                     subtitle,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                          color: scheme.onSurfaceVariant,
+                        ),
                   ),
                 ],
               );
@@ -480,13 +483,13 @@ class _HistoryRow extends StatelessWidget {
                     Flexible(
                       child: Text(
                         amount,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(
-                              color: future
-                                  ? scheme.onSurfaceVariant
-                                  : amountColor,
-                              fontWeight: FontWeight.w700,
-                            ),
+                        style:
+                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  color: future
+                                      ? scheme.onSurfaceVariant
+                                      : amountColor,
+                                  fontWeight: FontWeight.w700,
+                                ),
                       ),
                     ),
                     const SizedBox(width: 4),

@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'report_overview_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -84,7 +85,7 @@ class _ActivityReportScreenState extends ConsumerState<ActivityReportScreen> {
         activityReportRows(data, compact: format == ReportExportFormat.pdf),
         'top-coffee-activity-${data['meta']['date_from']}-${data['meta']['date_to']}',
         format,
-        title: 'Time and cashier report',
+        title: context.tr('Time and cashier report'),
         columnFlex: [5, 3, 3, 3],
       );
       if (!mounted) return;
@@ -105,9 +106,9 @@ class _ActivityReportScreenState extends ConsumerState<ActivityReportScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Could not export. Retry or choose a smaller period.',
+              context.tr('Could not export. Retry or choose a smaller period.'),
             ),
           ),
         );
@@ -119,7 +120,7 @@ class _ActivityReportScreenState extends ConsumerState<ActivityReportScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: const PageAppBar(title: Text('Time & cashier performance')),
+        appBar: PageAppBar(title: Text(context.tr('Time & cashier performance'))),
         body: PageContent(
           maxWidth: 1200,
           child: FutureBuilder<Map<String, dynamic>>(
@@ -134,7 +135,7 @@ class _ActivityReportScreenState extends ConsumerState<ActivityReportScreen> {
                     onPressed: () => setState(() {
                       request = load();
                     }),
-                    child: const Text('Retry time and cashier report'),
+                    child: Text(context.tr('Retry time and cashier report')),
                   ),
                 );
               }
@@ -183,7 +184,7 @@ class _ActivityReportScreenState extends ConsumerState<ActivityReportScreen> {
                               onTap: () => sources(kind: kind(key))),
                       ],
                     ),
-                    ReportSection(title: 'Sales & exceptions', children: [
+                    ReportSection(title: context.tr('Sales & exceptions'), children: [
                       for (final key in activityLabels.keys)
                         ListTile(
                             title: Text(activityLabels[key]!),
@@ -193,11 +194,11 @@ class _ActivityReportScreenState extends ConsumerState<ActivityReportScreen> {
                             onTap: () => sources(kind: kind(key))),
                     ]),
                     ReportSection(
-                        title: 'Weekday and hourly heatmap',
+                        title: context.tr('Weekday and hourly heatmap'),
                         children: [
                           const SizedBox(height: 16),
-                          const Text(
-                            'Local branch time. Swipe horizontally for all 24 hours; tap a cell for paid source orders. Repeated DST hours are combined.',
+                          Text(
+                            context.tr('Local branch time. Swipe horizontally for all 24 hours; tap a cell for paid source orders. Repeated DST hours are combined.'),
                           ),
                           Wrap(
                             spacing: 8,
@@ -211,23 +212,23 @@ class _ActivityReportScreenState extends ConsumerState<ActivityReportScreen> {
                                 ),
                             ],
                           ),
-                          const Text(
-                            'Shade shows relative magnitude; negative net sales use red. New means no previous activity; - means no comparable baseline.',
+                          Text(
+                            context.tr('Shade shows relative magnitude; negative net sales use red. New means no previous activity; - means no comparable baseline.'),
                           ),
                           _heatmap(data),
                         ]),
                     const SizedBox(height: 20),
                     Text(
-                      'Cashier performance',
+                      context.tr('Cashier performance'),
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    const Text(
-                      'Grouped by original order cashier. Rates describe sale cohorts, not who authorised a refund or void.',
+                    Text(
+                      context.tr('Grouped by original order cashier. Rates describe sale cohorts, not who authorised a refund or void.'),
                     ),
                     if ((data['cashiers'] as List).isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Text('No cashier activity in these periods.'),
+                      Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(context.tr('No cashier activity in these periods.')),
                       ),
                     for (final row in SalesReport.maps(data['cashiers']))
                       Card(
@@ -260,7 +261,7 @@ class _ActivityReportScreenState extends ConsumerState<ActivityReportScreen> {
                         ],
                       )),
                     ReportSection(
-                      title: 'Accounting and attribution',
+                      title: context.tr('Accounting and attribution'),
                       children: [
                         Padding(
                           padding: const EdgeInsets.all(16),
@@ -429,7 +430,7 @@ class _ActivitySourcesState extends ConsumerState<_ActivitySources> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: const PageAppBar(title: Text('Activity source orders')),
+        appBar: PageAppBar(title: Text(context.tr('Activity source orders'))),
         body: FutureBuilder<Map<String, dynamic>>(
           future: request,
           builder: (context, snapshot) {
@@ -442,7 +443,7 @@ class _ActivitySourcesState extends ConsumerState<_ActivitySources> {
                   onPressed: () => setState(() {
                     request = load();
                   }),
-                  child: const Text('Retry source orders'),
+                  child: Text(context.tr('Retry source orders')),
                 ),
               );
             }
@@ -460,7 +461,7 @@ class _ActivitySourcesState extends ConsumerState<_ActivitySources> {
                 if (widget.cashierName != null)
                   Text('Original order cashier: ${widget.cashierName}'),
                 if ((data['rows'] as List).isEmpty)
-                  const Text('No matching source orders.'),
+                  Text(context.tr('No matching source orders.')),
                 for (final row in SalesReport.maps(data['rows']))
                   ExpansionTile(
                     title:
@@ -475,10 +476,10 @@ class _ActivitySourcesState extends ConsumerState<_ActivitySources> {
                           subtitle: Text(activityValue(row, key)),
                         ),
                       ListTile(
-                        title: const Text('Recorded refund / void actors'),
+                        title: Text(context.tr('Recorded refund / void actors')),
                         subtitle: Text(
                           (row['actors'] as List).isEmpty
-                              ? 'No refund or void action recorded.'
+                              ? context.tr('No refund or void action recorded.')
                               : (row['actors'] as List).join(', '),
                         ),
                       ),
@@ -494,7 +495,7 @@ class _ActivitySourcesState extends ConsumerState<_ActivitySources> {
                                 page--;
                                 request = load();
                               }),
-                      child: const Text('Previous'),
+                      child: Text(context.tr('Previous')),
                     ),
                     OutlinedButton(
                       onPressed: page * 50 >= (data['total'] as int)
@@ -503,7 +504,7 @@ class _ActivitySourcesState extends ConsumerState<_ActivitySources> {
                                 page++;
                                 request = load();
                               }),
-                      child: const Text('Next'),
+                      child: Text(context.tr('Next')),
                     ),
                   ],
                 ),

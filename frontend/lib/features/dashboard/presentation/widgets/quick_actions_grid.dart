@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/app_buttons.dart' as pos_ui;
@@ -60,17 +61,15 @@ class _QuickActionButton extends StatelessWidget {
     return Material(
       color: isPrimary
           ? theme.colorScheme.primary
-          : CoffeeStudioTheme.active(context)
-              ? CoffeeStudioTheme.accentSurface(
-                  context,
-                  [
-                    'New Order',
-                    'Manage Menu',
-                    'Reports',
-                    'Customers',
-                    'Daily Operations'
-                  ].indexOf(action.label))
-              : theme.colorScheme.surface,
+          : CoffeeStudioTheme.accentSurface(
+              context,
+              [
+                'New Order',
+                'Manage Menu',
+                'Reports',
+                'Customers',
+                'Daily Operations'
+              ].indexOf(action.label)),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
         side: isPrimary
@@ -101,7 +100,7 @@ class _QuickActionButton extends StatelessWidget {
                 const SizedBox(height: 8),
                 Flexible(
                   child: Text(
-                    action.label,
+                    context.tr(action.label),
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,

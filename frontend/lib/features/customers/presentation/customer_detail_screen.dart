@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -68,16 +69,16 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen>
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Delete Customer'),
-          content: const Text('Are you sure you want to delete this customer?'),
+          title: Text(context.tr('Delete Customer')),
+          content: Text(context.tr('Are you sure you want to delete this customer?')),
           actions: [
             pos_ui.SecondaryButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(context.tr('Cancel')),
             ),
             pos_ui.DangerButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Delete'),
+              child: Text(context.tr('Delete')),
             ),
           ],
         );
@@ -94,7 +95,7 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen>
 
     if (deleted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Customer deleted successfully.')),
+        SnackBar(content: Text(context.tr('Customer deleted successfully.'))),
       );
       context.pop(true);
     }
@@ -114,11 +115,11 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen>
 
     return Scaffold(
       appBar: PageAppBar(
-        title: const Text('Customer'),
+        title: Text(context.tr('Customer')),
         actions: [
           if (detailState is CustomerDetailLoaded) ...[
             pos_ui.IconButton(
-              tooltip: 'Edit customer',
+              tooltip: context.tr('Edit customer'),
               icon: const Icon(Icons.edit_outlined),
               onPressed: () async {
                 final updated = await context.push<bool>(
@@ -132,7 +133,7 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen>
               },
             ),
             pos_ui.IconButton(
-              tooltip: 'Delete customer',
+              tooltip: context.tr('Delete customer'),
               icon: const Icon(Icons.delete_outline),
               onPressed: _deleteCustomer,
             ),
@@ -143,17 +144,17 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen>
         maxWidth: 800,
         child: switch (detailState) {
           CustomerDetailLoading() => const Center(
-            child: CircularProgressIndicator(),
-          ),
+              child: CircularProgressIndicator(),
+            ),
           CustomerDetailError(:final message) => _ErrorView(message: message),
           CustomerDetailLoaded(:final customer) => RefreshIndicator(
-            onRefresh: _refresh,
-            child: _CustomerDetailContent(
-              customer: customer,
-              ordersState: ordersState,
-              loyaltyState: loyaltyState,
+              onRefresh: _refresh,
+              child: _CustomerDetailContent(
+                customer: customer,
+                ordersState: ordersState,
+                loyaltyState: loyaltyState,
+              ),
             ),
-          ),
         },
       ),
     );
@@ -187,7 +188,7 @@ class _CustomerDetailContent extends StatelessWidget {
           children: [
             Expanded(
               child: _StatCard(
-                label: 'Orders',
+                label: context.tr('Orders'),
                 value: '${customer.completedOrdersCount}',
                 icon: Icons.receipt_long_outlined,
               ),
@@ -195,7 +196,7 @@ class _CustomerDetailContent extends StatelessWidget {
             const SizedBox(width: 16),
             Expanded(
               child: _StatCard(
-                label: 'Total Spent',
+                label: context.tr('Total Spent'),
                 value: '\$${customer.completedOrdersTotal.toStringAsFixed(2)}',
                 icon: Icons.payments_outlined,
               ),
@@ -204,34 +205,32 @@ class _CustomerDetailContent extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         _StatCard(
-          label: 'Average Order',
+          label: context.tr('Average Order'),
           value: '\$${averageOrder.toStringAsFixed(2)}',
           icon: Icons.analytics_outlined,
         ),
         const SizedBox(height: 16),
         _LoyaltyCard(state: loyaltyState, customerId: customer.id),
         const SizedBox(height: 24),
-        const Text(
-          'Order History',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        Text(
+          context.tr('Order History'),
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 16),
         switch (ordersState) {
           CustomerOrdersLoading() => const Center(
-            child: CircularProgressIndicator(),
-          ),
+              child: CircularProgressIndicator(),
+            ),
           CustomerOrdersError(:final message) => Text(
-            message,
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
-          CustomerOrdersLoaded(:final orders) =>
-            orders.isEmpty
-                ? const _EmptyOrders()
-                : Column(
-                    children: orders
-                        .map((order) => _OrderCard(order: order))
-                        .toList(),
-                  ),
+              context.tr(message),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          CustomerOrdersLoaded(:final orders) => orders.isEmpty
+              ? const _EmptyOrders()
+              : Column(
+                  children:
+                      orders.map((order) => _OrderCard(order: order)).toList(),
+                ),
         },
       ],
     );
@@ -257,7 +256,7 @@ class _LoyaltyCard extends ConsumerWidget {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Adjust Loyalty Points'),
+          title: Text(context.tr('Adjust Loyalty Points')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -266,19 +265,19 @@ class _LoyaltyCard extends ConsumerWidget {
                   signed: true,
                 ),
                 onChanged: (value) => pointsText = value,
-                decoration: const InputDecoration(
-                  labelText: 'Points',
-                  hintText: 'e.g. 50 or -25',
-                  helperText: 'Use a negative number to remove points.',
+                decoration: InputDecoration(
+                  labelText: context.tr('Points'),
+                  hintText: context.tr('e.g. 50 or -25'),
+                  helperText: context.tr('Use a negative number to remove points.'),
                 ),
               ),
               const SizedBox(height: 16),
               TextField(
                 maxLength: 255,
                 onChanged: (value) => descriptionText = value,
-                decoration: const InputDecoration(
-                  labelText: 'Description',
-                  hintText: 'Optional reason',
+                decoration: InputDecoration(
+                  labelText: context.tr('Description'),
+                  hintText: context.tr('Optional reason'),
                 ),
               ),
             ],
@@ -286,7 +285,7 @@ class _LoyaltyCard extends ConsumerWidget {
           actions: [
             pos_ui.SecondaryButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(context.tr('Cancel')),
             ),
             pos_ui.PrimaryButton(
               onPressed: () async {
@@ -294,8 +293,8 @@ class _LoyaltyCard extends ConsumerWidget {
 
                 if (points == null || points == 0) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Enter a valid non-zero points amount.'),
+                    SnackBar(
+                      content: Text(context.tr('Enter a valid non-zero points amount.')),
                     ),
                   );
                   return;
@@ -316,7 +315,7 @@ class _LoyaltyCard extends ConsumerWidget {
 
                 Navigator.of(dialogContext).pop(success);
               },
-              child: const Text('Save'),
+              child: Text(context.tr('Save')),
             ),
           ],
         );
@@ -326,7 +325,7 @@ class _LoyaltyCard extends ConsumerWidget {
     if (!context.mounted || result != true) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Loyalty points adjusted successfully.')),
+      SnackBar(content: Text(context.tr('Loyalty points adjusted successfully.'))),
     );
   }
 
@@ -336,83 +335,84 @@ class _LoyaltyCard extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: switch (state) {
-          CustomerLoyaltyLoading() => const Row(
-            children: [
-              SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-              SizedBox(width: 16),
-              Text('Loading loyalty points...'),
-            ],
-          ),
-          CustomerLoyaltyError(:final message) => Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                Icons.stars_outlined,
-                color: Theme.of(context).colorScheme.error,
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Text(
-                  message,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+          CustomerLoyaltyLoading() => Row(
+              children: [
+                const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
                 ),
-              ),
-            ],
-          ),
+                const SizedBox(width: 16),
+                Text(context.tr('Loading loyalty points...')),
+              ],
+            ),
+          CustomerLoyaltyError(:final message) => Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.stars_outlined,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Text(
+                    context.tr(message),
+                    style:
+                        TextStyle(color: Theme.of(context).colorScheme.error),
+                  ),
+                ),
+              ],
+            ),
           CustomerLoyaltyLoaded(:final loyalty) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.stars_outlined,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Loyalty',
-                      style: Theme.of(context).textTheme.titleMedium,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.stars_outlined,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
-                  ),
-                  pos_ui.OutlinedButton.icon(
-                    onPressed: SubscriptionActionGuard.canModify(ref)
-                        ? () => _showAdjustmentDialog(context, ref)
-                        : null,
-                    icon: const Icon(Icons.edit_outlined),
-                    label: const Text('Adjust'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: _LoyaltyStat(
-                      label: 'Points',
-                      value: '${loyalty.account.pointsBalance}',
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        context.tr('Loyalty'),
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: _LoyaltyStat(
-                      label: 'Lifetime Earned',
-                      value: '${loyalty.account.lifetimeEarned}',
+                    pos_ui.OutlinedButton.icon(
+                      onPressed: SubscriptionActionGuard.canModify(ref)
+                          ? () => _showAdjustmentDialog(context, ref)
+                          : null,
+                      icon: const Icon(Icons.edit_outlined),
+                      label: Text(context.tr('Adjust')),
                     ),
-                  ),
-                  Expanded(
-                    child: _LoyaltyStat(
-                      label: 'Redeemed',
-                      value: '${loyalty.account.lifetimeRedeemed}',
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _LoyaltyStat(
+                        label: context.tr('Points'),
+                        value: '${loyalty.account.pointsBalance}',
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+                    Expanded(
+                      child: _LoyaltyStat(
+                        label: context.tr('Lifetime Earned'),
+                        value: '${loyalty.account.lifetimeEarned}',
+                      ),
+                    ),
+                    Expanded(
+                      child: _LoyaltyStat(
+                        label: context.tr('Redeemed'),
+                        value: '${loyalty.account.lifetimeRedeemed}',
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
         },
       ),
     );
@@ -581,9 +581,9 @@ class _EmptyOrders extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 32),
-      child: Center(child: Text('No completed orders yet.')),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 32),
+      child: Center(child: Text(context.tr('No completed orders yet.'))),
     );
   }
 }
@@ -598,7 +598,7 @@ class _ErrorView extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Text(message, textAlign: TextAlign.center),
+        child: Text(context.tr(message), textAlign: TextAlign.center),
       ),
     );
   }

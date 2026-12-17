@@ -97,14 +97,13 @@ void main() {
           expect(find.byType(StudioActionBoard), findsWidgets);
         }
         if (page.$1 == 'settings') {
+          final appearance = tester.getSize(find.text('Appearance'));
+          expect(appearance.height, lessThan(32 * viewport.$2),
+              reason: 'The Appearance label should fit on one line.');
           expect(find.text('Home layout'), findsNothing);
           expect(find.byTooltip('Home layout'), findsNothing);
-          await tester.tap(find.text('App theme'));
-          await tester.pumpAndSettle();
-          expect(find.text('Original'), findsOneWidget);
-          expect(find.text('Coffee Studio'), findsOneWidget);
-          await tester.pageBack();
-          await tester.pumpAndSettle();
+          expect(find.text('App theme'), findsNothing);
+          expect(find.text('Original or Coffee Studio'), findsNothing);
         }
         await savePreview(tester, preview,
             'studio-layout-${page.$1}-${viewport.$1.width.toInt()}-${viewport.$2}');

@@ -14,7 +14,8 @@ class _Auth extends Mock implements AuthRepository {}
 class _Operations extends Mock implements OperationsRepository {}
 
 void main() {
-  testWidgets('a historical shift view can return to the active shift list',
+  testWidgets(
+      'returning from history exposes separate cash actions for the active shift',
       (tester) async {
     const user = AuthenticatedUser(
       id: 1,
@@ -64,6 +65,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Show all shifts'), findsOneWidget);
+    expect(find.text('Add cash'), findsNothing);
+    expect(find.text('Remove cash'), findsNothing);
     expect(find.text('Open shift'), findsNothing);
     expect(requests, [
       {'shift_id': 5}
@@ -76,6 +79,25 @@ void main() {
     expect(find.text('Show all shifts'), findsNothing);
     expect(find.text('Open shift'), findsNothing);
     expect(find.textContaining('Shift #12'), findsOneWidget);
+    when(() => operations.write(any(), any())).thenAnswer((_) async => null);
+    for (final (label, type) in [('Add cash', 'in'), ('Remove cash', 'out')]) {
+      await tester.ensureVisible(find.text(label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AlertDialog, label), findsOneWidget);
+      expect(find.text('Direction'), findsNothing);
+      await tester.enterText(find.byType(TextFormField).first, '5.25');
+      await tester.enterText(find.byType(TextFormField).last, 'Drawer test');
+      verifyNever(() => operations.write(any(), any()));
+      await tester.tap(find.text('Confirm'));
+      await tester.pumpAndSettle();
+      verify(() => operations.write('/shifts/12/movements', {
+            'type': type,
+            'amount': 5.25,
+            'reason': 'Drawer test',
+          })).called(1);
+    }
     expect(tester.takeException(), isNull);
   });
 }

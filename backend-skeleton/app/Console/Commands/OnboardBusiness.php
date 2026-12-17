@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Models\{Business, Branch, User};
+use App\Models\{Business, Branch, Plan, User};
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -11,7 +11,7 @@ use Spatie\Permission\Models\Role;
 
 class OnboardBusiness extends Command
 {
-    protected $signature = 'pos:onboard-business {name} {--owner=} {--email=} {--branch=Main} {--timezone=Asia/Phnom_Penh}';
+    protected $signature = 'pos:onboard-business {name} {--owner=} {--email=} {--branch=Main} {--timezone=Asia/Phnom_Penh} {--plan= : Optional active plan slug}';
     protected $description = 'Create an isolated business, first branch and owner with checkout controls enabled';
 
     public function handle(): int
@@ -28,15 +28,26 @@ class OnboardBusiness extends Command
             $this->error('Initialize reviewed roles with RolePermissionSeeder before onboarding.');
             return self::FAILURE;
         }
+        $planSlug = $this->option('plan');
+        $plan = $planSlug === null ? null : Plan::query()
+            ->where('slug', $planSlug)
+            ->where('is_active', true)
+            ->where('branch_limit', '>=', 1)
+            ->first();
+        if ($planSlug !== null && $plan === null) {
+            $this->error('Select an active plan that allows at least one branch.');
+            return self::FAILURE;
+        }
+
         $password = $this->secret('Owner password (at least 12 characters)');
         $confirmation = $this->secret('Confirm owner password');
         if (! is_string($password) || strlen($password) < 12 || $password !== $confirmation) {
             $this->error('Passwords must match and contain at least 12 characters.');
             return self::FAILURE;
         }
-        $ids = DB::transaction(function () use ($input, $password) {
+        $ids = DB::transaction(function () use ($input, $password, $plan) {
             $business = Business::create(['name' => $input['name'], 'slug' => Str::slug($input['name']).'-'.Str::lower(Str::random(8)),
-                'email' => $input['email'], 'is_active' => true, 'status' => 'trial', 'started_at' => now(), 'expires_at' => now()->addDays(30)]);
+                'email' => $input['email'], 'plan_id' => $plan?->id, 'is_active' => true, 'status' => 'trial', 'started_at' => now(), 'expires_at' => now()->addDays(30)]);
             $business->forceFill(['require_cash_shift' => true, 'require_manager_controls' => true, 'manager_discount_percent' => 10])->save();
             $branch = Branch::create(['business_id' => $business->id, 'name' => $input['branch'], 'code' => 'B'.$business->id.'-01', 'timezone' => $input['timezone'], 'is_active' => true]);
             $owner = User::create(['business_id' => $business->id, 'name' => $input['owner'], 'email' => $input['email'], 'password' => $password, 'is_active' => true]);

@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
@@ -14,7 +15,7 @@ class ShiftReportsScreen extends ConsumerWidget {
     final state = ref.watch(salesReportsControllerProvider);
     final controller = ref.read(salesReportsControllerProvider.notifier);
     return Scaffold(
-        appBar: const PageAppBar(title: Text('Shift reports')),
+        appBar: PageAppBar(title: Text(context.tr('Shift reports'))),
         body: PageContent(
             maxWidth: 1000,
             child: state.when(
@@ -22,7 +23,7 @@ class ShiftReportsScreen extends ConsumerWidget {
               error: (_, __) => Center(
                   child: FilledButton(
                       onPressed: controller.refresh,
-                      child: const Text('Retry shifts'))),
+                      child: Text(context.tr('Retry shifts')))),
               data: (report) {
                 final rows = SalesReport.maps(report.shifts['rows']);
                 final branches = SalesReport.maps(report.meta['branches']);
@@ -32,10 +33,10 @@ class ShiftReportsScreen extends ConsumerWidget {
                         padding: const EdgeInsets.all(16),
                         physics: const AlwaysScrollableScrollPhysics(),
                         children: [
-                          const ReportIntro(
-                              title: 'Every shift, accounted for',
+                          ReportIntro(
+                              title: context.tr('Every shift, accounted for'),
                               subtitle:
-                                  'Review cash expectations, counts and differences.',
+                                  context.tr('Review cash expectations, counts and differences.'),
                               icon: Icons.fact_check_outlined),
                           ReportPeriodChips(
                               selected: controller.query.period,
@@ -44,8 +45,8 @@ class ShiftReportsScreen extends ConsumerWidget {
                           Text('${report.from} – ${report.to}',
                               style: Theme.of(context).textTheme.titleMedium),
                           const SizedBox(height: 8),
-                          const Text(
-                              'Whole shifts overlapping these dates, across all cashiers and categories in the selected branches.'),
+                          Text(
+                              context.tr('Whole shifts overlapping these dates, across all cashiers and categories in the selected branches.')),
                           const SizedBox(height: 16),
                           if ((report.shifts['total'] as int) > 50)
                             Text(
@@ -60,13 +61,13 @@ class ShiftReportsScreen extends ConsumerWidget {
                                       color: AppColors.semantic(
                                           context, AppColors.ready)),
                                   const SizedBox(height: 16),
-                                  Text('No shifts in this period',
+                                  Text(context.tr('No shifts in this period'),
                                       style: Theme.of(context)
                                           .textTheme
                                           .titleLarge),
                                   const SizedBox(height: 8),
-                                  const Text(
-                                      'Try another date range. Recorded shifts will appear here.',
+                                  Text(
+                                      context.tr('Try another date range. Recorded shifts will appear here.'),
                                       textAlign: TextAlign.center),
                                 ])),
                           for (final shift in rows)

@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,7 +23,7 @@ class HomeScreen extends ConsumerWidget {
         actions: [
           pos_ui.IconButton(
             icon: const Icon(Icons.logout),
-            tooltip: 'Log out',
+            tooltip: context.tr('Log out'),
             onPressed: () => ref.read(authControllerProvider.notifier).logout(),
           ),
         ],

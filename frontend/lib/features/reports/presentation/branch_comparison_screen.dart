@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'report_overview_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,7 +62,7 @@ class _BranchComparisonScreenState
           branchComparisonRows(report, pdf: format == ReportExportFormat.pdf),
           'top-coffee-branches-${report.meta['date_from']}-${report.meta['date_to']}',
           format,
-          title: 'Branch comparison',
+          title: context.tr('Branch comparison'),
           columnFlex: [4, 3, 3, 3],
           notes: format == ReportExportFormat.pdf ? report.basis : null);
       if (!mounted) return;
@@ -76,9 +77,9 @@ class _BranchComparisonScreenState
           sharePositionOrigin: origin));
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content:
-                Text('Could not export branch comparison. Please retry.')));
+                Text(context.tr('Could not export branch comparison. Please retry.'))));
       }
     } finally {
       if (mounted) {
@@ -91,7 +92,7 @@ class _BranchComparisonScreenState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-      appBar: const PageAppBar(title: Text('Branch comparison')),
+      appBar: PageAppBar(title: Text(context.tr('Branch comparison'))),
       body: PageContent(
           maxWidth: 1000,
           child: FutureBuilder<BranchComparison>(
@@ -103,15 +104,15 @@ class _BranchComparisonScreenState
                 if (snapshot.hasError) {
                   return Center(
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    const Text(
-                        'Could not load branch comparison. Check the connection.'),
+                    Text(
+                        context.tr('Could not load branch comparison. Check the connection.')),
                     FilledButton(
                         onPressed: () {
                           setState(() {
                             pending = _load();
                           });
                         },
-                        child: const Text('Retry')),
+                        child: Text(context.tr('Retry'))),
                   ]));
                 }
                 final report = snapshot.data!;
@@ -137,9 +138,9 @@ class _BranchComparisonScreenState
                         filterLabel: 'Change dates or filters',
                         onChangeFilters: widget.onChangeFilters ??
                             () => Navigator.of(context).pop(),
-                        notes: const [
+                        notes: [
                           Text(
-                              'Each branch uses its own timezone. Dashboard branch selection does not limit this comparison.')
+                              context.tr('Each branch uses its own timezone. Dashboard branch selection does not limit this comparison.'))
                         ],
                       ),
                       if (report.summary['unknown_cost_lines'] != 0)
@@ -163,7 +164,7 @@ class _BranchComparisonScreenState
                           ])
                             ReportMetricTile(
                                 label: key == 'cogs'
-                                    ? 'Product costs'
+                                    ? context.tr('Product costs')
                                     : profitLabels[key]!,
                                 value: profitValue(report.summary, key),
                                 onTap: report.summary['lines'] == 0
@@ -172,16 +173,16 @@ class _BranchComparisonScreenState
                         ],
                       ),
                       ReportSection(
-                          title: 'Totals & previous-period changes',
+                          title: context.tr('Totals & previous-period changes'),
                           children: [_metrics(report.summary, null)]),
                       const SizedBox(height: 16),
-                      Text('Branches by revenue',
+                      Text(context.tr('Branches by revenue'),
                           style: Theme.of(context).textTheme.titleLarge),
                       if (report.branches.isEmpty)
-                        const Text('No accessible branches.'),
+                        Text(context.tr('No accessible branches.')),
                       if (report.branches.length == 1)
-                        const Text(
-                            'Only one branch is accessible to this account.'),
+                        Text(
+                            context.tr('Only one branch is accessible to this account.')),
                       for (final row in report.branches)
                         Card(
                             child: ExpansionTile(
@@ -197,7 +198,7 @@ class _BranchComparisonScreenState
                               _metrics(row, row['id'] as int),
                             ])),
                       ReportSection(
-                          title: 'Accounting & comparison rules',
+                          title: context.tr('Accounting & comparison rules'),
                           children: [Text(report.basis)]),
                       Wrap(spacing: 8, runSpacing: 8, children: [
                         for (final format in ReportExportFormat.values)
@@ -232,7 +233,7 @@ class _BranchComparisonScreenState
                     }),
         ListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Gross margin'),
+            title: Text(context.tr('Gross margin')),
             subtitle: Text(
                 '${row['margin_percent'] == null ? 'Unavailable' : '${row['margin_percent']}%'}\n${row['margin_change_points'] == null ? 'No comparable baseline' : '${row['margin_change_points']} percentage points vs previous'}'),
             trailing: const Icon(Icons.chevron_right),

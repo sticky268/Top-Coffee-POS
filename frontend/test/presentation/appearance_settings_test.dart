@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:top_coffee_pos/core/theme/app_theme.dart';
+import 'package:top_coffee_pos/core/theme/coffee_studio_theme.dart';
 import 'package:top_coffee_pos/core/theme/theme_preference.dart';
 import 'package:top_coffee_pos/features/settings/presentation/settings_screen.dart';
 
@@ -32,8 +32,8 @@ void main() {
       container: container,
       child: Consumer(
           builder: (context, ref, _) => MaterialApp(
-                theme: AppTheme.light,
-                darkTheme: AppTheme.dark,
+                theme: CoffeeStudioTheme.light,
+                darkTheme: CoffeeStudioTheme.dark,
                 themeMode: ref.watch(themeModeProvider),
                 home: MediaQuery(
                     data: MediaQueryData(
@@ -59,11 +59,18 @@ void main() {
             await savePreview(tester, preview,
                 'appearance-${size.width.toInt()}-${mode.name}');
           }
+          await tester.scrollUntilVisible(find.text('Appearance'), 150);
+          await tester.pumpAndSettle();
+          expect(find.text('Appearance').hitTestable(), findsOneWidget);
+          await tester.tap(find.text('Appearance'));
+          await tester.pumpAndSettle();
           await tester.scrollUntilVisible(
               find.byKey(const ValueKey('appearance-system')), 250);
           await tester.pumpAndSettle();
           expect(find.byKey(const ValueKey('appearance-system')).hitTestable(),
               findsOneWidget);
+          await tester.pageBack();
+          await tester.pumpAndSettle();
           await tester.scrollUntilVisible(find.text('Receipt Settings'), 250);
           await tester.pumpAndSettle();
           expect(find.text('Receipt Settings').hitTestable(), findsOneWidget);
@@ -78,6 +85,12 @@ void main() {
       (tester) async {
     final container =
         await pump(tester, const Size(360, 800), 1, ThemeMode.system);
+    await tester.scrollUntilVisible(find.text('Appearance'), 150);
+    await tester.pumpAndSettle();
+    expect(find.text('Appearance').hitTestable(), findsOneWidget);
+    await tester.tap(find.text('Appearance'));
+    await tester.pumpAndSettle();
+
     for (final mode in [ThemeMode.dark, ThemeMode.light, ThemeMode.system]) {
       final choice = find.byKey(ValueKey('appearance-${mode.name}'));
       await tester.ensureVisible(choice);

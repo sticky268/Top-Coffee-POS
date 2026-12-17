@@ -367,11 +367,15 @@ Future<void> rehearseSale(WidgetTester tester) async {
     salePrice,
     reason: 'Confirm the total before submitting payment.',
   );
-  final review = find.text('Review Order').last;
+  final review = find.textContaining('Review & checkout').last;
   await tester.ensureVisible(review);
   await tester.tap(review);
   final amount = find.widgetWithText(TextField, 'Amount received');
-  await waitForControl(tester, find.text('Takeaway order'));
+  await waitForControl(
+    tester,
+    find.byKey(const ValueKey('checkout-review-scroll')),
+  );
+  expect(find.text('Takeaway'), findsOneWidget);
   await tester.scrollUntilVisible(
     amount,
     200,

@@ -53,9 +53,14 @@ void main() {
       await waitFor(tester, find.text('CI Latte'));
       await tester.tap(find.text('CI Latte').first);
       await tester.pump(const Duration(milliseconds: 300));
-      await tester.ensureVisible(find.text('Review Order').last);
-      await tester.tap(find.text('Review Order').last);
-      await waitFor(tester, find.text('Takeaway order'));
+      final review = find.textContaining('Review & checkout').last;
+      await tester.ensureVisible(review);
+      await tester.tap(review);
+      await waitFor(
+        tester,
+        find.byKey(const ValueKey('checkout-review-scroll')),
+      );
+      expect(find.text('Takeaway'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.widgetWithText(TextField, 'Amount received'),
         200,

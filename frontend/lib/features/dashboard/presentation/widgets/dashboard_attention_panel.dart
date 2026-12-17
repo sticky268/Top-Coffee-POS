@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -43,11 +44,10 @@ class DashboardAttentionPanel extends ConsumerWidget {
             _AttentionRow(
               icon: Icons.cloud_upload_outlined,
               title: summary.needsReview > 0
-                  ? '${summary.needsReview} ${summary.needsReview == 1 ? 'saved order needs' : 'saved orders need'} review'
-                  : '${summary.waiting} ${summary.waiting == 1 ? 'saved order awaits' : 'saved orders await'} confirmation',
-              detail: '${summary.waiting} awaiting confirmation · '
-                  '${summary.needsReview} need review. '
-                  'Saved on this device; check before taking payment again.',
+                  ? context.countLabel(summary.needsReview, '{count} saved order needs review', '{count} saved orders need review')
+                  : context.countLabel(summary.waiting, '{count} saved order awaits confirmation', '{count} saved orders await confirmation'),
+              detail: context.tr('{waiting} awaiting confirmation · {review} need review. Saved on this device; check before taking payment again.')
+                  .replaceAll('{waiting}', '${summary.waiting}').replaceAll('{review}', '${summary.needsReview}'),
               onTap: () => context.push('/pending-orders'),
             ),
           ];
@@ -83,10 +83,10 @@ class DashboardAttentionPanel extends ConsumerWidget {
             _AttentionRow(
               icon: Icons.print_outlined,
               title: failed > 0
-                  ? '$failed ${failed == 1 ? 'receipt needs' : 'receipts need'} attention'
-                  : '$waiting ${waiting == 1 ? 'receipt' : 'receipts'} waiting to print',
-              detail: '$waiting waiting or sending · $failed need review. '
-                  'Check the paper before retrying uncertain output.',
+                  ? context.countLabel(failed, '{count} receipt needs attention', '{count} receipts need attention')
+                  : context.countLabel(waiting, '{count} receipt waiting to print', '{count} receipts waiting to print'),
+              detail: context.tr('{waiting} waiting or sending · {failed} need review. Check the paper before retrying uncertain output.')
+                  .replaceAll('{waiting}', '$waiting').replaceAll('{failed}', '$failed'),
               onTap: () => context.push('/print-queue'),
             ),
           ];
@@ -112,8 +112,8 @@ class DashboardAttentionPanel extends ConsumerWidget {
         cashDiscrepancyCount != null && cashDiscrepancyCount! > 0) {
       cards.add(_AttentionRow(
         icon: Icons.account_balance_wallet_outlined,
-        title: '$cashDiscrepancyCount ${cashDiscrepancyCount == 1 ? 'shift has' : 'shifts have'} an unreviewed cash difference',
-        detail: 'Server-recorded cash shortages or overages in ${branch.name}. Review each shift before confirming.',
+        title: context.countLabel(cashDiscrepancyCount!, '{count} shift has an unreviewed cash difference', '{count} shifts have an unreviewed cash difference'),
+        detail: context.tr('Server-recorded cash shortages or overages in {branch}. Review each shift before confirming.').replaceAll('{branch}', branch.name),
         onTap: () => context.push(cashDiscrepancyShiftId == null
             ? '/operations?section=Shifts&review=differences'
             : '/operations?section=Shifts&shift_id=$cashDiscrepancyShiftId&review=differences'),
@@ -123,8 +123,8 @@ class DashboardAttentionPanel extends ConsumerWidget {
         lowStockCount != null && lowStockCount! > 0) {
       cards.add(_AttentionRow(
         icon: Icons.inventory_2_outlined,
-        title: '$lowStockCount ${lowStockCount == 1 ? 'ingredient needs' : 'ingredients need'} restocking',
-        detail: 'At or below the reorder threshold in ${branch.name}.',
+        title: context.countLabel(lowStockCount!, '{count} ingredient needs restocking', '{count} ingredients need restocking'),
+        detail: context.tr('At or below the reorder threshold in {branch}.').replaceAll('{branch}', branch.name),
         onTap: () => context.push('/inventory?filter=low-stock'),
       ));
     }
@@ -134,7 +134,7 @@ class DashboardAttentionPanel extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Needs attention', style: Theme.of(context).textTheme.titleLarge),
+          Text(context.tr('Needs attention'), style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 4),
           Text(
             '${branch.name} · saved orders and receipts are from this account on this device',
@@ -164,10 +164,10 @@ class _AttentionRow extends StatelessWidget {
     child: ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       leading: Icon(icon),
-      title: Text(title),
+      title: Text(context.tr(title)),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 4),
-        child: Text(detail),
+        child: Text(context.tr(detail)),
       ),
       trailing: onTap == null ? null : const Icon(Icons.chevron_right),
       onTap: onTap,

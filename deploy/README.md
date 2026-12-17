@@ -1,9 +1,11 @@
 # Reference deployment and recovery kit
 
+Start with [pilot preparation](PILOT.md) to generate matching server, monitoring and Android examples locally.
+
 This prepares a **single-host Linux reference deployment** for the cash-only
 pilot. It does not select/purchase a host, register a domain, generate production
 credentials, install services, change grants, migrate a database or deploy this
-PR. PR #11 remains draft/unmerged. Actual target acceptance and owner deployment
+change. Actual target acceptance and owner deployment
 approval are required. See the [launch register](../docs/launch-work-register.md).
 
 ## Layout and identities

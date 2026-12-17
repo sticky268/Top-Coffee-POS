@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import '../theme/coffee_studio_theme.dart';
 
@@ -97,11 +98,17 @@ class _StudioActionTile extends StatelessWidget {
                             size: 40, color: Color(0xFFF1C98C)),
                     ]),
                     const SizedBox(height: 20),
-                    Text(action.title,
+                    Text(context.tr(action.title),
                         style: theme.textTheme.titleLarge?.copyWith(
                             color: ink, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 8),
-                    Text(action.subtitle,
+                    Text(
+                        action.subtitle ==
+                                    'Open ${action.title.toLowerCase()}' &&
+                                Localizations.localeOf(context).languageCode ==
+                                    'km'
+                            ? 'បើក ${context.tr(action.title)}'
+                            : context.tr(action.subtitle),
                         style:
                             theme.textTheme.bodyMedium?.copyWith(color: ink)),
                     const SizedBox(height: 14),
@@ -120,12 +127,11 @@ class StudioFormPanel extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) {
-    if (!CoffeeStudioTheme.active(context)) return child;
-    return DecoratedBox(
-        decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            border:
-                Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+        color: colors.surface,
+        shape: RoundedRectangleBorder(
+            side: BorderSide(color: colors.outlineVariant),
             borderRadius: BorderRadius.circular(16)),
         child: Padding(padding: const EdgeInsets.all(20), child: child));
   }

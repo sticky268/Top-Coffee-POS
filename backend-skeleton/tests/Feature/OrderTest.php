@@ -1231,11 +1231,11 @@ class OrderTest extends TestCase
         );
 
         $paymentResponse
-            ->assertStatus(500)
+            ->assertUnprocessable()
             ->assertJsonPath('success', false)
             ->assertJsonPath(
                 'message',
-                'Could not complete the payment. Please try again.'
+                'Insufficient stock for Milk. Check the recipe or replenish stock before retrying.'
             );
 
         $this->assertSame(100.0, (float) $coffee->fresh()->current_stock);

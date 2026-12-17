@@ -204,7 +204,7 @@ void main() {
     expect(cartSummary.hitTestable(), findsOneWidget);
     await tester.tap(cartSummary);
     await tester.pumpAndSettle();
-    expect(find.text('Order Summary'), findsOneWidget);
+    expect(find.byTooltip('Close cart'), findsOneWidget);
     await tester.tap(find.byTooltip('Close cart'));
     await tester.pumpAndSettle();
     await tester.drag(find.byType(CustomScrollView), const Offset(0, 600));
@@ -218,11 +218,12 @@ void main() {
   ) async {
     await pump(tester, const Size(360, 480), 2, false);
     expect(tester.takeException(), isNull);
-    expect(find.textContaining('Review & checkout').hitTestable(), findsOneWidget);
+    expect(
+        find.textContaining('Review & checkout').hitTestable(), findsOneWidget);
     expect(find.byTooltip('View cart').hitTestable(), findsOneWidget);
     await tester.tap(find.byTooltip('View cart'));
     await tester.pumpAndSettle();
-    expect(find.text('Order Summary'), findsOneWidget);
+    expect(find.byTooltip('Close cart'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

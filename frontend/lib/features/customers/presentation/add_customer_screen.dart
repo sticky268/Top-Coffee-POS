@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -40,7 +41,7 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
 
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter the customer name.')),
+        SnackBar(content: Text(context.tr('Please enter the customer name.'))),
       );
       return;
     }
@@ -74,7 +75,7 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Customer created successfully.')),
+        SnackBar(content: Text(context.tr('Customer created successfully.'))),
       );
 
       Navigator.of(context).pop(true);
@@ -89,7 +90,8 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Could not save customer.')));
+      ).showSnackBar(
+          SnackBar(content: Text(context.tr('Could not save customer.'))));
     } finally {
       if (mounted) {
         setState(() {
@@ -102,7 +104,7 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const PageAppBar(title: Text('Add Customer')),
+      appBar: PageAppBar(title: Text(context.tr('Add Customer'))),
       body: PageContent(
         form: true,
         maxWidth: 800,
@@ -115,10 +117,10 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
                 controller: _nameController,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Name',
-                  hintText: 'Customer name',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: context.tr('Name'),
+                  hintText: context.tr('Customer name'),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 16),
@@ -126,10 +128,10 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Phone',
-                  hintText: 'Phone number',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: context.tr('Phone'),
+                  hintText: context.tr('Phone number'),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 16),
@@ -137,20 +139,20 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Email',
-                  hintText: 'Email address',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: context.tr('Email'),
+                  hintText: context.tr('Email address'),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: _notesController,
                 maxLines: 4,
-                decoration: const InputDecoration(
-                  labelText: 'Notes',
-                  hintText: 'Optional notes',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: context.tr('Notes'),
+                  hintText: context.tr('Optional notes'),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 24),
@@ -159,7 +161,7 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
                     ? null
                     : _saveCustomer,
                 isLoading: _isSaving,
-                child: const Text('Save Customer'),
+                child: Text(context.tr('Save Customer')),
               ),
             ],
           ),

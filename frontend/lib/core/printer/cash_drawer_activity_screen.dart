@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'dart:async';
 
@@ -17,23 +18,23 @@ class CashDrawerActivityScreen extends ConsumerWidget {
     final selected = ref.watch(cashDrawerScopeProvider);
     return Scaffold(
       appBar: PageAppBar(
-        title: const Text('Drawer activity'),
+        title: Text(context.tr('Drawer activity')),
         actions: [
           if (selected != null)
             IconButton(
-              tooltip: 'Upload pending audit records',
+              tooltip: context.tr('Upload pending audit records'),
               onPressed: () => unawaited(ref.read(cashDrawerSyncProvider).sync(force: true)),
               icon: const Icon(Icons.sync),
             ),
         ],
       ),
       body: selected == null
-          ? const Center(child: Text('Sign in and select an authorized branch to view drawer activity.'))
+          ? Center(child: Text(context.tr('Sign in and select an authorized branch to view drawer activity.')))
           : ref.watch(cashDrawerActivityProvider).when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, stack) => Center(child: TextButton(
                 onPressed: () => ref.invalidate(cashDrawerActivityProvider),
-                child: const Text('Could not load drawer activity. Try again.'),
+                child: Text(context.tr('Could not load drawer activity. Try again.')),
               )),
               data: (items) => ListView.builder(
                 padding: const EdgeInsets.all(16),
@@ -43,9 +44,9 @@ class CashDrawerActivityScreen extends ConsumerWidget {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('This history records drawer commands and audit uploads. It cannot confirm physical opening. Retrying an audit upload never opens the drawer.'),
+                        Text(context.tr('This history records drawer commands and audit uploads. It cannot confirm physical opening. Retrying an audit upload never opens the drawer.')),
                         const SizedBox(height: 16),
-                        if (items.isEmpty) const Text('No drawer requests for your account and this branch.'),
+                        if (items.isEmpty) Text(context.tr('No drawer requests for your account and this branch.')),
                       ],
                     );
                   }
@@ -82,7 +83,7 @@ class _DrawerActivityCardState extends ConsumerState<_DrawerActivityCard> {
     } catch (_) {
       if (mounted && ref.read(cashDrawerScopeProvider) == widget.selected) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not queue this audit upload. Try again.')),
+          SnackBar(content: Text(context.tr('Could not queue this audit upload. Try again.'))),
         );
       }
     } finally {
@@ -105,22 +106,22 @@ class _DrawerActivityCardState extends ConsumerState<_DrawerActivityCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(event.source == 'cash_sale' ? 'Cash sale #${event.orderId}' : 'Manual drawer request',
+            Text(event.source == 'cash_sale' ? 'Cash sale #${event.orderId}' : context.tr('Manual drawer request'),
               style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(event.reason),
             Text(command),
             Text('Device time: ${DateFormat.yMMMd().add_jm().format(event.requestedAt.toLocal())}'),
             const SizedBox(height: 8),
-            Text(item.review != null ? 'Audit upload needs review'
-                : item.uploaded ? 'Audit saved to server' : 'Waiting to upload audit'),
+            Text(item.review != null ? context.tr('Audit upload needs review')
+                : item.uploaded ? context.tr('Audit saved to server') : context.tr('Waiting to upload audit')),
             if (item.review != null) ...[
               Text(item.review!.message),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: _busy ? null : _retry,
                 icon: const Icon(Icons.cloud_upload_outlined),
-                label: Text(_busy ? 'Uploading audit…' : 'Retry audit upload'),
+                label: Text(_busy ? context.tr('Uploading audit…') : context.tr('Retry audit upload')),
               ),
             ],
           ],

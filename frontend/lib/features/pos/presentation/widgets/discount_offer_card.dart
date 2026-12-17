@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 /// Shared saved-offer presentation for new and held orders.
@@ -17,40 +18,52 @@ class DiscountOfferCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final value = num.tryParse(offer['value']?.toString() ?? '') ?? 0;
     final amount = offer['type'] == 'percent'
-        ? '${value.toStringAsFixed(value == value.roundToDouble() ? 0 : 2)}% off'
-        : '\$${value.toStringAsFixed(2)} off';
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Material(
-        color: selected ? scheme.primaryContainer : scheme.surfaceContainerLow,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-              color: selected ? scheme.primary : scheme.outlineVariant),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: ListTile(
-          selected: selected,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-          leading: Icon(selected
-              ? Icons.check_circle_rounded
-              : Icons.local_offer_outlined),
-          title: Text(offer['name']?.toString() ?? 'Discount',
-              style: theme.textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w700)),
-          subtitle:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(amount,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                    color: scheme.primary, fontWeight: FontWeight.w700)),
-            if (offer['requires_manager'] == true)
-              const Text('Manager approval required'),
-          ]),
-          trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: onTap,
-        ),
-      ),
-    );
+        ? '${value.toStringAsFixed(value == value.roundToDouble() ? 0 : 2)}%'
+        : '\$${value.toStringAsFixed(2)}';
+    final green = scheme.brightness == Brightness.dark
+        ? const Color(0xff83e4ad)
+        : const Color(0xff20734c);
+    return Semantics(
+        selected: selected,
+        button: true,
+        child: Material(
+            color: selected
+                ? green.withValues(alpha: .09)
+                : scheme.surfaceContainerLow,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(
+                    color: selected ? green : scheme.outlineVariant,
+                    width: selected ? 2 : 1)),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+                onTap: onTap,
+                child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(children: [
+                            Expanded(
+                                child: Text(
+                                    offer['name']?.toString() ??
+                                        context.tr('Discount'),
+                                    style: theme.textTheme.titleSmall)),
+                            if (selected)
+                              Icon(Icons.check_circle_rounded,
+                                  color: green, size: 18)
+                          ]),
+                          Text(
+                              context
+                                  .tr('{amount} off')
+                                  .replaceAll('{amount}', amount),
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: scheme.primary,
+                                  fontWeight: FontWeight.w700)),
+                          if (offer['requires_manager'] == true)
+                            Text(context.tr('Manager approval required'),
+                                style: theme.textTheme.bodySmall),
+                        ])))));
   }
 }

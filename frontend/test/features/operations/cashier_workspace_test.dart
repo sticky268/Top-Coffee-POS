@@ -2,16 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:top_coffee_pos/core/branch/current_branch_provider.dart';
-import 'package:top_coffee_pos/core/theme/home_layout_preference.dart';
 import 'package:top_coffee_pos/core/offline/order_sync.dart';
 import 'package:top_coffee_pos/features/auth/domain/auth_models.dart';
 import 'package:top_coffee_pos/features/operations/data/operations_repository.dart';
 import 'package:top_coffee_pos/features/operations/presentation/cashier_workspace.dart';
 
 void main() {
-  for (final layout in [HomeLayout.coffeeCounter]) {
+  {
     testWidgets(
-      '${layout.name} cashier sees selling and shift actions without owner sales metrics',
+      'Coffee Studio cashier sees selling and shift actions without owner sales metrics',
       (tester) async {
         const user = AuthenticatedUser(
           id: 1,

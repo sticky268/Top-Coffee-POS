@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -88,15 +89,12 @@ class _StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final studio = CoffeeStudioTheme.active(context);
-    final sales = studio && data.label == "Today's Sales";
+    final sales = data.label == "Today's Sales";
     final ink = sales ? Colors.white : data.color;
     return Card(
-      clipBehavior: studio ? Clip.antiAlias : Clip.none,
-      color: studio
-          ? Color.alphaBlend(
-              data.color.withValues(alpha: .16), theme.colorScheme.surface)
-          : null,
+      clipBehavior: Clip.antiAlias,
+      color: Color.alphaBlend(
+          data.color.withValues(alpha: .16), theme.colorScheme.surface),
       child: LayoutBuilder(
         builder: (context, constraints) {
           // Genuine responsive tiering, not just a safety net: below this
@@ -113,7 +111,7 @@ class _StatCard extends StatelessWidget {
           return Ink(
             decoration: BoxDecoration(
               gradient: sales ? CoffeeStudioTheme.saleGradient : null,
-              border: studio && !sales
+              border: !sales
                   ? Border(top: BorderSide(color: data.color, width: 3))
                   : null,
             ),
@@ -147,17 +145,16 @@ class _StatCard extends StatelessWidget {
                           data.value,
                           maxLines: 1,
                           style: theme.textTheme.headlineMedium?.copyWith(
-                            fontSize:
-                                studio ? valueFontSize + 4 : valueFontSize,
+                            fontSize: valueFontSize + 4,
                             color: sales ? Colors.white : null,
-                            fontWeight: studio ? FontWeight.w800 : null,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ),
                     ),
                   ),
                   Text(
-                    data.label,
+                    context.tr(data.label),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: sales
                           ? Colors.white

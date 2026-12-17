@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -38,33 +39,33 @@ class _IngredientImpactPanelState extends ConsumerState<IngredientImpactPanel> {
           onPressed: () => setState(() => _expanded = !_expanded),
           icon: Icon(_expanded ? Icons.expand_less : Icons.expand_more),
           label: Text(_expanded
-              ? 'Hide products using this ingredient'
-              : 'Show products using this ingredient'),
+              ? context.tr('Hide products using this ingredient')
+              : context.tr('Show products using this ingredient')),
         ),
         if (_expanded) ...[
           const SizedBox(height: 8),
-          const Text(
-            'Includes optional modifiers. Recorded recipe links do not determine whether a product can be sold.',
+          Text(
+            context.tr('Includes optional modifiers. Recorded recipe links do not determine whether a product can be sold.'),
           ),
           const SizedBox(height: 8),
           ref.watch(ingredientImpactProvider(query)).when(
             skipLoadingOnReload: false,
-            loading: () => const Padding(
-              padding: EdgeInsets.all(12),
+            loading: () => Padding(
+              padding: const EdgeInsets.all(12),
               child: Row(children: [
-                SizedBox.square(dimension: 20,
+                const SizedBox.square(dimension: 20,
                     child: CircularProgressIndicator(strokeWidth: 2)),
-                SizedBox(width: 12),
-                Expanded(child: Text('Checking recipe links…')),
+                const SizedBox(width: 12),
+                Expanded(child: Text(context.tr('Checking recipe links…'))),
               ]),
             ),
             error: (error, stack) => Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Could not load recipe links. Stock has not changed.'),
+                Text(context.tr('Could not load recipe links. Stock has not changed.')),
                 pos_ui.OutlinedButton(
                   onPressed: () => ref.invalidate(ingredientImpactProvider(query)),
-                  child: const Text('Retry recipe links'),
+                  child: Text(context.tr('Retry recipe links')),
                 ),
               ],
             ),
@@ -72,8 +73,8 @@ class _IngredientImpactPanelState extends ConsumerState<IngredientImpactPanel> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (page.products.isEmpty)
-                  const Text(
-                    'No active products in this branch have a recorded recipe link. Unrecorded recipes are not checked.',
+                  Text(
+                    context.tr('No active products in this branch have a recorded recipe link. Unrecorded recipes are not checked.'),
                   )
                 else
                   ...page.products.map((product) => Padding(
@@ -87,7 +88,7 @@ class _IngredientImpactPanelState extends ConsumerState<IngredientImpactPanel> {
                     if (_history.isNotEmpty)
                       pos_ui.OutlinedButton(
                         onPressed: () => setState(() => _afterId = _history.removeLast()),
-                        child: const Text('Previous products'),
+                        child: Text(context.tr('Previous products')),
                       ),
                     if (page.nextAfterId != null)
                       pos_ui.OutlinedButton(
@@ -95,7 +96,7 @@ class _IngredientImpactPanelState extends ConsumerState<IngredientImpactPanel> {
                           _history.add(_afterId);
                           _afterId = page.nextAfterId;
                         }),
-                        child: const Text('Next products'),
+                        child: Text(context.tr('Next products')),
                       ),
                   ],
                 ),

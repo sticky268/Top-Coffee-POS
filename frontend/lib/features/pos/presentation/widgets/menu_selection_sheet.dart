@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import '../../domain/pos_models.dart';
 
@@ -111,7 +112,7 @@ class _MenuSelectionState extends State<_MenuSelection> {
             const SizedBox(height: 20),
             if (widget.product.hasVariants)
               DropdownButtonFormField<int>(
-                decoration: const InputDecoration(labelText: 'Size'),
+                decoration: InputDecoration(labelText: context.tr('Size')),
                 isExpanded: true,
                 items: widget.product.variants
                     .map(

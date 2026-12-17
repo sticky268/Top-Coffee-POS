@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -52,10 +53,10 @@ class _PurchaseHistoryScreenState extends ConsumerState<PurchaseHistoryScreen> {
 
     return Scaffold(
       appBar: PageAppBar(
-        title: const Text('Purchase History'),
+        title: Text(context.tr('Purchase History')),
         actions: [
           pos_ui.IconButton(
-            tooltip: 'New Purchase',
+            tooltip: context.tr('New Purchase'),
             onPressed: () async {
               final created = await context.push<bool>('/purchases/new');
 
@@ -66,12 +67,12 @@ class _PurchaseHistoryScreenState extends ConsumerState<PurchaseHistoryScreen> {
             icon: const Icon(Icons.add_shopping_cart_outlined),
           ),
           pos_ui.IconButton(
-            tooltip: 'Refresh',
+            tooltip: context.tr('Refresh'),
             onPressed: purchaseState.isLoading
                 ? null
                 : () => ref
-                      .read(purchaseHistoryControllerProvider.notifier)
-                      .refresh(),
+                    .read(purchaseHistoryControllerProvider.notifier)
+                    .refresh(),
             icon: const Icon(Icons.refresh),
           ),
         ],
@@ -157,11 +158,13 @@ class _PurchaseHeader extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            'Purchases',
+            context.tr('Purchases'),
             style: Theme.of(context).textTheme.headlineSmall,
           ),
         ),
-        Text('$total total', style: Theme.of(context).textTheme.bodyMedium),
+        Text(
+            context.tr('{count} total').replaceAll('{count}', total.toString()),
+            style: Theme.of(context).textTheme.bodyMedium),
       ],
     );
   }
@@ -231,7 +234,7 @@ class _PurchaseCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Total',
+                      context.tr('Total'),
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -317,12 +320,12 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'No purchases yet',
+              context.tr('No purchases yet'),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Purchase records will appear here.',
+            Text(
+              context.tr('Purchase records will appear here.'),
               textAlign: TextAlign.center,
             ),
           ],
@@ -348,17 +351,17 @@ class _ErrorState extends StatelessWidget {
           children: [
             const Icon(Icons.error_outline, size: 48),
             const SizedBox(height: 16),
-            const Text(
-              'Could not load purchase history.',
-              style: TextStyle(fontWeight: FontWeight.w600),
+            Text(
+              context.tr('Could not load purchase history.'),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
-            Text(message, textAlign: TextAlign.center),
+            Text(context.tr(message), textAlign: TextAlign.center),
             const SizedBox(height: 16),
             pos_ui.PrimaryButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(context.tr('Retry')),
             ),
           ],
         ),

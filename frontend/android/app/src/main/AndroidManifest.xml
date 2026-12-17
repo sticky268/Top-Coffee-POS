@@ -5,9 +5,9 @@
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:usesCleartextTraffic="false"
-        android:label="top_coffee_pos"
+        android:label="Top Coffee POS"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@drawable/top_coffee_launcher">
         <activity
             android:name=".MainActivity"
             android:exported="true"

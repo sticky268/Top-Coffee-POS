@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -60,11 +61,11 @@ class _ReceiptActionButtonsState extends ConsumerState<ReceiptActionButtons> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text(
-            'Receipt saved in Print Queue. Check its status.',
+          content: Text(
+            context.tr('Receipt saved in Print Queue. Check its status.'),
           ),
           action: SnackBarAction(
-            label: 'Queue',
+            label: context.tr('Queue'),
             onPressed: () => context.go('/print-queue'),
           ),
         ),
@@ -72,8 +73,10 @@ class _ReceiptActionButtonsState extends ConsumerState<ReceiptActionButtons> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _requiresPaperCheck = error is ReceiptPrintException && error.requiresPaperCheck;
-        _printError = 'Payment is saved. ${_messageFor(error, 'Could not print receipt')}';
+        _requiresPaperCheck =
+            error is ReceiptPrintException && error.requiresPaperCheck;
+        _printError =
+            'Payment is saved. ${_messageFor(error, 'Could not print receipt')}';
       });
     } finally {
       if (mounted) setState(() => _isPrinting = false);
@@ -87,9 +90,7 @@ class _ReceiptActionButtonsState extends ConsumerState<ReceiptActionButtons> {
 
     setState(() => _isSharing = true);
     try {
-      await ref
-          .read(receiptActionServiceProvider)
-          .shareElectronicReceipt(
+      await ref.read(receiptActionServiceProvider).shareElectronicReceipt(
             widget.orderId,
             sharePositionOrigin: shareOrigin,
           );
@@ -114,17 +115,17 @@ class _ReceiptActionButtonsState extends ConsumerState<ReceiptActionButtons> {
       children: [
         if (widget.showHeading) ...[
           Text(
-            'Receipt',
+            context.tr('Receipt'),
             style: Theme.of(
               context,
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           Text(
-            'Print a paid receipt or share a PDF E-Receipt.',
+            context.tr('Print a paid receipt or share a PDF E-Receipt.'),
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
           ),
           const SizedBox(height: 12),
         ],
@@ -132,17 +133,26 @@ class _ReceiptActionButtonsState extends ConsumerState<ReceiptActionButtons> {
           Semantics(liveRegion: true, child: Text(_printError!)),
           TextButton(
             onPressed: () => context.go('/print-queue'),
-            child: const Text('Check Print Queue'),
+            child: Text(context.tr('Check Print Queue')),
           ),
           const SizedBox(height: 8),
         ],
         _DocumentButtonLayout(
           primary: pos_ui.OutlinedButton.icon(
-            onPressed: busy ? null : _requiresPaperCheck
-                ? () => context.go('/print-queue') : _printReceipt,
+            onPressed: busy
+                ? null
+                : _requiresPaperCheck
+                    ? () => context.go('/print-queue')
+                    : _printReceipt,
             isLoading: _isPrinting,
             icon: const Icon(Icons.print_outlined),
-            label: Text(_isPrinting ? 'Printing...' : _requiresPaperCheck ? 'Check Paper' : _printError != null ? 'Retry Print' : 'Print Receipt'),
+            label: Text(context.tr(_isPrinting
+                ? 'Printing...'
+                : _requiresPaperCheck
+                    ? 'Check Paper'
+                    : _printError != null
+                        ? 'Retry Print'
+                        : 'Print Receipt')),
           ),
           secondary: pos_ui.OutlinedButton.icon(
             onPressed: busy ? null : _shareElectronicReceipt,
@@ -153,14 +163,14 @@ class _ReceiptActionButtonsState extends ConsumerState<ReceiptActionButtons> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.receipt_long_outlined),
-            label: Text(_isSharing ? 'Preparing...' : 'E-Receipt'),
+            label: Text(context.tr(_isSharing ? 'Preparing...' : 'E-Receipt')),
           ),
         ),
         const SizedBox(height: 10),
         pos_ui.OutlinedButton.icon(
           onPressed: busy ? null : () => _printReceipt(asCopy: true),
           icon: const Icon(Icons.copy_outlined),
-          label: const Text('Reprint COPY'),
+          label: Text(context.tr('Reprint COPY')),
         ),
       ],
     );
@@ -199,9 +209,9 @@ class _BillActionButtonsState extends ConsumerState<BillActionButtons> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Bill saved in Print Queue. Check its status.'),
+          content: Text(context.tr('Bill saved in Print Queue. Check its status.')),
           action: SnackBarAction(
-            label: 'Queue',
+            label: context.tr('Queue'),
             onPressed: () => context.go('/print-queue'),
           ),
         ),
@@ -245,7 +255,7 @@ class _BillActionButtonsState extends ConsumerState<BillActionButtons> {
       children: [
         if (widget.showHeading) ...[
           Text(
-            'Customer Bill',
+            context.tr('Customer Bill'),
             style: Theme.of(
               context,
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -253,11 +263,11 @@ class _BillActionButtonsState extends ConsumerState<BillActionButtons> {
           const SizedBox(height: 8),
           Text(
             widget.bill.isDraft
-                ? 'Preview for the customer before payment. This is marked Draft / Unpaid.'
-                : 'Give this unpaid bill to the customer before collecting payment.',
+                ? context.tr('Preview for the customer before payment. This is marked Draft / Unpaid.')
+                : context.tr('Give this unpaid bill to the customer before collecting payment.'),
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
           ),
           const SizedBox(height: 12),
         ],
@@ -266,7 +276,7 @@ class _BillActionButtonsState extends ConsumerState<BillActionButtons> {
             onPressed: busy ? null : _printBill,
             isLoading: _isPrinting,
             icon: const Icon(Icons.print_outlined),
-            label: Text(_isPrinting ? 'Printing...' : 'Print Bill'),
+            label: Text(context.tr(_isPrinting ? 'Printing...' : 'Print Bill')),
           ),
           secondary: pos_ui.OutlinedButton.icon(
             onPressed: busy ? null : _shareElectronicBill,
@@ -277,14 +287,14 @@ class _BillActionButtonsState extends ConsumerState<BillActionButtons> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.picture_as_pdf_outlined),
-            label: Text(_isSharing ? 'Preparing...' : 'E-Bill'),
+            label: Text(context.tr(_isSharing ? 'Preparing...' : 'E-Bill')),
           ),
         ),
         const SizedBox(height: 10),
         pos_ui.OutlinedButton.icon(
           onPressed: busy ? null : () => _printBill(asCopy: true),
           icon: const Icon(Icons.copy_outlined),
-          label: const Text('Reprint COPY'),
+          label: Text(context.tr('Reprint COPY')),
         ),
       ],
     );
@@ -345,7 +355,7 @@ Future<void> showPaymentReceiptDialog({
     barrierDismissible: false,
     builder: (dialogContext) => AlertDialog(
       icon: const Icon(Icons.check_circle_outline, size: 46),
-      title: const Text('Payment completed'),
+      title: Text(context.tr('Payment completed')),
       content: SizedBox(
         width: 460,
         child: Column(
@@ -365,7 +375,7 @@ Future<void> showPaymentReceiptDialog({
       actions: [
         pos_ui.PosActionButton(
           onPressed: () => Navigator.of(dialogContext).pop(),
-          child: const Text('Done'),
+          child: Text(context.tr('Done')),
         ),
       ],
     ),
@@ -381,7 +391,7 @@ Future<void> showLastReceiptDialog({
     context: context,
     builder: (dialogContext) => AlertDialog(
       icon: const Icon(Icons.receipt_long_outlined, size: 42),
-      title: const Text('Last Receipt'),
+      title: Text(context.tr('Last Receipt')),
       content: SizedBox(
         width: 460,
         child: Column(
@@ -397,7 +407,7 @@ Future<void> showLastReceiptDialog({
       actions: [
         pos_ui.SecondaryButton(
           onPressed: () => Navigator.of(dialogContext).pop(),
-          child: const Text('Close'),
+          child: Text(context.tr('Close')),
         ),
       ],
     ),
@@ -408,18 +418,18 @@ Future<bool> _confirmPrintCopy(BuildContext context) async =>
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Print a COPY?'),
-        content: const Text(
-          'Check existing paper first. This prints a labelled COPY and does not create another sale or payment.',
+        title: Text(context.tr('Print a COPY?')),
+        content: Text(
+          context.tr('Check existing paper first. This prints a labelled COPY and does not create another sale or payment.'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(context.tr('Cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Confirm'),
+            child: Text(context.tr('Confirm')),
           ),
         ],
       ),

@@ -75,7 +75,7 @@ class OperationsConcurrencyTest extends TestCase
             foreach ($inputs as $i => $input) {
                 file_put_contents("$dir/$i.json", json_encode($input, JSON_THROW_ON_ERROR));
                 $process = proc_open([PHP_BINARY, base_path('tests/Support/operation_worker.php'), "$dir/$i.json", "$dir/$i.ready", "$dir/go"],
-                    [0 => ['file', '/dev/null', 'r'], 1 => ['file', "$dir/$i.out", 'w'], 2 => ['file', "$dir/$i.err", 'w']], $pipes, base_path());
+                    [0 => ['file', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null', 'r'], 1 => ['file', "$dir/$i.out", 'w'], 2 => ['file', "$dir/$i.err", 'w']], $pipes, base_path());
                 $this->assertIsResource($process);
                 $processes[$i] = $process;
             }
@@ -83,9 +83,18 @@ class OperationsConcurrencyTest extends TestCase
             while (count(glob("$dir/*.ready")) !== count($inputs) && microtime(true) < $deadline) usleep(10000);
             $this->assertCount(count($inputs), glob("$dir/*.ready"), 'Workers must bootstrap before release.');
             touch("$dir/go");
+            // MariaDB 10.4 can return stale INNODB_LOCK_WAITS during polling.
+            // Inspect live record waits in the disposable schema on that engine.
+            $maria = str_contains(DB::selectOne('SELECT VERSION() AS version')->version, 'MariaDB');
             $deadline = microtime(true) + 10;
             do {
-                $waiters = DB::table('performance_schema.data_lock_waits')->count();
+                if ($maria) {
+                    $status = DB::selectOne('SHOW ENGINE INNODB STATUS')->Status;
+                    preg_match_all('/^RECORD LOCKS .*of table `operations_testing`\..*trx id (\d+) .*waiting/m', $status, $locks);
+                    $waiters = count(array_unique($locks[1]));
+                } else {
+                    $waiters = DB::table('performance_schema.data_lock_waits')->count();
+                }
                 if ($waiters >= count($inputs)) break;
                 usleep(20000);
             } while (microtime(true) < $deadline);

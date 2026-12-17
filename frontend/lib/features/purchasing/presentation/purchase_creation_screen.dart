@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -86,8 +87,8 @@ class _PurchaseCreationScreenState
 
     if (availableIngredients.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No more ingredients are available to add.'),
+        SnackBar(
+          content: Text(context.tr('No more ingredients are available to add.')),
         ),
       );
       return;
@@ -97,7 +98,7 @@ class _PurchaseCreationScreenState
       context: context,
       builder: (dialogContext) {
         return SimpleDialog(
-          title: const Text('Add Ingredient'),
+          title: Text(context.tr('Add Ingredient')),
           children: availableIngredients.map((ingredient) {
             return SimpleDialogOption(
               onPressed: () {
@@ -141,7 +142,10 @@ class _PurchaseCreationScreenState
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Purchase #${purchase.id} saved successfully.')),
+        SnackBar(
+            content: Text(context
+                .tr('Purchase #{id} saved successfully.')
+                .replaceAll('{id}', purchase.id.toString()))),
       );
 
       Navigator.of(context).pop(true);
@@ -152,7 +156,7 @@ class _PurchaseCreationScreenState
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(error.toString())));
+      ).showSnackBar(SnackBar(content: Text(context.tr(error.toString()))));
     }
   }
 
@@ -163,10 +167,10 @@ class _PurchaseCreationScreenState
 
     return Scaffold(
       appBar: PageAppBar(
-        title: const Text('New Purchase'),
+        title: Text(context.tr('New Purchase')),
         actions: [
           pos_ui.IconButton(
-            tooltip: 'Refresh',
+            tooltip: context.tr('Refresh'),
             onPressed: state.isSaving
                 ? null
                 : () => ref
@@ -207,19 +211,19 @@ class _PurchaseCreationScreenState
           children: [
             const Icon(Icons.error_outline, size: 48),
             const SizedBox(height: 16),
-            const Text(
-              'Unable to load purchase data.',
-              style: TextStyle(fontWeight: FontWeight.w600),
+            Text(
+              context.tr('Unable to load purchase data.'),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
-            Text(error.toString(), textAlign: TextAlign.center),
+            Text(context.tr(error.toString()), textAlign: TextAlign.center),
             const SizedBox(height: 16),
             pos_ui.PrimaryButton.icon(
               onPressed: () => ref
                   .read(purchaseCreationDataControllerProvider.notifier)
                   .refresh(),
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(context.tr('Retry')),
             ),
           ],
         ),
@@ -228,11 +232,11 @@ class _PurchaseCreationScreenState
   }
 
   Widget _buildNoSuppliersState() {
-    return const Center(
+    return Center(
       child: Padding(
-        padding: EdgeInsets.all(24),
+        padding: const EdgeInsets.all(24),
         child: Text(
-          'No suppliers are available for this branch.',
+          context.tr('No suppliers are available for this branch.'),
           textAlign: TextAlign.center,
         ),
       ),
@@ -240,11 +244,11 @@ class _PurchaseCreationScreenState
   }
 
   Widget _buildNoIngredientsState() {
-    return const Center(
+    return Center(
       child: Padding(
-        padding: EdgeInsets.all(24),
+        padding: const EdgeInsets.all(24),
         child: Text(
-          'No ingredients are available for this branch.',
+          context.tr('No ingredients are available for this branch.'),
           textAlign: TextAlign.center,
         ),
       ),
@@ -265,16 +269,16 @@ class _PurchaseCreationScreenState
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Purchase Details',
+                  context.tr('Purchase Details'),
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 24),
                 DropdownButtonFormField<int>(
                   initialValue: state.supplierId,
-                  decoration: const InputDecoration(
-                    labelText: 'Supplier',
-                    prefixIcon: Icon(Icons.local_shipping_outlined),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.tr('Supplier'),
+                    prefixIcon: const Icon(Icons.local_shipping_outlined),
+                    border: const OutlineInputBorder(),
                   ),
                   items: data.suppliers.map((supplier) {
                     return DropdownMenuItem<int>(
@@ -296,10 +300,10 @@ class _PurchaseCreationScreenState
                   onTap: state.isSaving ? null : () => _selectDate(state),
                   borderRadius: BorderRadius.circular(4),
                   child: InputDecorator(
-                    decoration: const InputDecoration(
-                      labelText: 'Purchase Date',
-                      prefixIcon: Icon(Icons.calendar_today_outlined),
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: context.tr('Purchase Date'),
+                      prefixIcon: const Icon(Icons.calendar_today_outlined),
+                      border: const OutlineInputBorder(),
                     ),
                     child: Text(
                       DateFormat('yyyy-MM-dd').format(state.purchasedAt),
@@ -311,7 +315,7 @@ class _PurchaseCreationScreenState
                   children: [
                     Expanded(
                       child: Text(
-                        'Purchase Items',
+                        context.tr('Purchase Items'),
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                     ),
@@ -320,7 +324,7 @@ class _PurchaseCreationScreenState
                           ? null
                           : () => _addIngredient(data, state),
                       icon: const Icon(Icons.add),
-                      label: const Text('Add Ingredient'),
+                      label: Text(context.tr('Add Ingredient')),
                     ),
                   ],
                 ),
@@ -334,17 +338,17 @@ class _PurchaseCreationScreenState
                       ),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Column(
+                    child: Column(
                       children: [
-                        Icon(Icons.inventory_2_outlined, size: 40),
-                        SizedBox(height: 8),
+                        const Icon(Icons.inventory_2_outlined, size: 40),
+                        const SizedBox(height: 8),
                         Text(
-                          'No ingredients added yet.',
+                          context.tr('No ingredients added yet.'),
                           textAlign: TextAlign.center,
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Text(
-                          'Add the ingredients included in this purchase.',
+                          context.tr('Add the ingredients included in this purchase.'),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -362,7 +366,7 @@ class _PurchaseCreationScreenState
                     child: Row(
                       children: [
                         Text(
-                          'Total Cost',
+                          context.tr('Total Cost'),
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const Spacer(),
@@ -382,7 +386,7 @@ class _PurchaseCreationScreenState
                         onPressed: state.isSaving
                             ? null
                             : () => Navigator.of(context).pop(),
-                        child: const Text('Cancel'),
+                        child: Text(context.tr('Cancel')),
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -390,7 +394,7 @@ class _PurchaseCreationScreenState
                       child: pos_ui.PrimaryButton(
                         onPressed: state.isSaving ? null : _save,
                         isLoading: state.isSaving,
-                        child: const Text('Save Purchase'),
+                        child: Text(context.tr('Save Purchase')),
                       ),
                     ),
                   ],
@@ -439,7 +443,7 @@ class _PurchaseCreationScreenState
                   ),
                 ),
                 pos_ui.IconButton(
-                  tooltip: 'Remove ingredient',
+                  tooltip: context.tr('Remove ingredient'),
                   onPressed: isSaving
                       ? null
                       : () {
@@ -467,7 +471,7 @@ class _PurchaseCreationScreenState
                       decimal: true,
                     ),
                     decoration: InputDecoration(
-                      labelText: 'Quantity',
+                      labelText: context.tr('Quantity'),
                       suffixText: ingredient.unit.abbreviation,
                       border: const OutlineInputBorder(
                         borderRadius: BorderRadius.all(Radius.circular(14)),
@@ -497,10 +501,10 @@ class _PurchaseCreationScreenState
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(
-                      labelText: 'Unit Cost',
+                    decoration: InputDecoration(
+                      labelText: context.tr('Unit Cost'),
                       prefixText: '\$ ',
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
                     ),
                     validator: (value) {
                       final cost = double.tryParse(value?.trim() ?? '');

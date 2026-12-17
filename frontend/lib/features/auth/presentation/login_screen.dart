@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -102,7 +103,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         floatingLabelStyle: TextStyle(color: colors.green),
         prefixIconColor: colors.muted,
         suffixIconColor: colors.muted,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: colors.border),
@@ -136,10 +138,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   box.maxHeight >= 560 &&
                   MediaQuery.textScalerOf(context).scale(16) <= 24;
               final padding = box.maxWidth < 600 ? 20.0 : 32.0;
-              final form = _signInForm(context, colors, isLoading, errorMessage);
+              final form =
+                  _signInForm(context, colors, isLoading, errorMessage);
               return SingleChildScrollView(
                 key: const ValueKey('login-scroll'),
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: EdgeInsets.all(padding),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
@@ -199,8 +203,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
-  Widget _signInForm(BuildContext context, _GardenColors colors,
-      bool isLoading, String? errorMessage) {
+  Widget _signInForm(BuildContext context, _GardenColors colors, bool isLoading,
+      String? errorMessage) {
     return AutofillGroup(
       child: Form(
         key: _formKey,
@@ -209,14 +213,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Welcome back',
+            Text(context.tr('Welcome back'),
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       color: colors.ink,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.8,
                     )),
             const SizedBox(height: 8),
-            Text('Sign in and make today a little brighter.',
+            Text(context.tr('Sign in and make today a little brighter.'),
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: colors.muted,
                       height: 1.5,
@@ -233,15 +237,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               controller: _emailController,
               focusNode: _emailFocus,
               enabled: !isLoading,
-              autofillHints: const [AutofillHints.username, AutofillHints.email],
+              autofillHints: const [
+                AutofillHints.username,
+                AutofillHints.email
+              ],
               keyboardType: TextInputType.emailAddress,
               autocorrect: false,
               enableSuggestions: false,
               textInputAction: TextInputAction.next,
               style: TextStyle(color: colors.ink),
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                prefixIcon: Icon(Icons.mail_outline),
+              decoration: InputDecoration(
+                labelText: context.tr('Email'),
+                prefixIcon: const Icon(Icons.mail_outline),
               ),
               validator: _validateEmail,
               onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
@@ -258,7 +265,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               textInputAction: TextInputAction.done,
               style: TextStyle(color: colors.ink),
               decoration: InputDecoration(
-                labelText: 'Password',
+                labelText: context.tr('Password'),
                 prefixIcon: const Icon(Icons.lock_outline),
                 suffixIcon: pos_ui.IconButton(
                   icon: Icon(
@@ -267,7 +274,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         : Icons.visibility_off_outlined,
                     color: colors.muted,
                   ),
-                  tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+                  tooltip: _obscurePassword ? context.tr('Show password') : context.tr('Hide password'),
                   onPressed: () =>
                       setState(() => _obscurePassword = !_obscurePassword),
                 ),
@@ -286,7 +293,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               isLoading: isLoading,
               loadingLabel: 'Signing in',
               icon: const Icon(Icons.arrow_forward_rounded, size: 20),
-              label: const Text('Sign in'),
+              label: Text(context.tr('Sign in')),
             ),
           ],
         ),
@@ -357,7 +364,8 @@ class _FormSurface extends StatelessWidget {
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF173C27).withValues(alpha: colors.dark ? .12 : .08),
+            color: const Color(0xFF173C27)
+                .withValues(alpha: colors.dark ? .12 : .08),
             blurRadius: 36,
             offset: const Offset(0, 16),
           ),
@@ -437,7 +445,7 @@ class _GardenHero extends StatelessWidget {
                             letterSpacing: -1.2,
                           )),
                   const SizedBox(height: 16),
-                  Text('A fresh start, one cup at a time.',
+                  Text(context.tr('A fresh start, one cup at a time.'),
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             color: const Color(0xFFE2ECD9),
                             height: 1.5,
@@ -458,7 +466,7 @@ class _GardenNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text('Good coffee. A fresh start.',
+    return Text(context.tr('Good coffee. A fresh start.'),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: colors.muted,
@@ -476,31 +484,31 @@ class _ErrorBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Semantics(
-      liveRegion: true,
-      child: Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.errorContainer,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.error_outline,
-            color: theme.colorScheme.onErrorContainer,
-            size: 20,
+        liveRegion: true,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.errorContainer,
+            borderRadius: BorderRadius.circular(8),
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              message,
-              style: theme.textTheme.bodyMedium?.copyWith(
+          child: Row(
+            children: [
+              Icon(
+                Icons.error_outline,
                 color: theme.colorScheme.onErrorContainer,
+                size: 20,
               ),
-            ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  context.tr(message),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onErrorContainer,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-    ));
+        ));
   }
 }

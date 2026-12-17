@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' as material;
+import '../theme/app_theme.dart';
 
 /// Brand controls retain Material focus, keyboard activation, semantics and
 /// animated ink ripples. Loading affects only presentation and tap availability.
@@ -53,6 +54,7 @@ class _BrandButton extends material.StatelessWidget {
       textStyle: material.WidgetStatePropertyAll(
         material.TextStyle(
           fontFamily: 'Inter',
+          fontFamilyFallback: AppTheme.fontFallback,
           fontWeight: material.FontWeight.w600,
           fontSize: kind == _ButtonKind.action ? 16 : 14,
         ),

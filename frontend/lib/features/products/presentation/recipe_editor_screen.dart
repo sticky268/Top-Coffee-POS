@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -92,9 +93,9 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
 
       if (availableIngredients.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'All available ingredients are already in this recipe.',
+              context.tr('All available ingredients are already in this recipe.'),
             ),
           ),
         );
@@ -105,7 +106,7 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
         context: context,
         builder: (dialogContext) {
           return AlertDialog(
-            title: const Text('Add Ingredient'),
+            title: Text(context.tr('Add Ingredient')),
             content: SizedBox(
               width: double.maxFinite,
               child: ListView.separated(
@@ -130,7 +131,7 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
             actions: [
               pos_ui.SecondaryButton(
                 onPressed: () => Navigator.of(dialogContext).pop(),
-                child: const Text('Cancel'),
+                child: Text(context.tr('Cancel')),
               ),
             ],
           );
@@ -201,7 +202,7 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Recipe saved successfully.')),
+        SnackBar(content: Text(context.tr('Recipe saved successfully.'))),
       );
     } catch (e) {
       if (!mounted) return;
@@ -230,7 +231,7 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
           onPressed: _isLoading || _isSaving ? null : _saveRecipe,
           isLoading: _isSaving,
           icon: const Icon(Icons.save_outlined),
-          label: Text(_isSaving ? 'Saving...' : 'Save Recipe'),
+          label: Text(_isSaving ? context.tr('Saving...') : context.tr('Save Recipe')),
         ),
       ),
     );
@@ -250,11 +251,11 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
             children: [
               const Icon(Icons.error_outline, size: 48),
               const SizedBox(height: 16),
-              Text(_errorMessage!, textAlign: TextAlign.center),
+              Text(context.tr(_errorMessage!), textAlign: TextAlign.center),
               const SizedBox(height: 16),
               pos_ui.OutlinedButton(
                 onPressed: _loadRecipe,
-                child: const Text('Retry'),
+                child: Text(context.tr('Retry')),
               ),
             ],
           ),
@@ -271,17 +272,17 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
         ),
         const SizedBox(height: 4),
         Text(
-          'Ingredients used for one sale',
+          context.tr('Ingredients used for one sale'),
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         const SizedBox(height: 24),
         if (_items.isEmpty)
-          const Card(
+          Card(
             child: Padding(
-              padding: EdgeInsets.all(24),
+              padding: const EdgeInsets.all(24),
               child: Center(
                 child: Text(
-                  'No ingredients added yet.',
+                  context.tr('No ingredients added yet.'),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -299,12 +300,12 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
         pos_ui.OutlinedButton.icon(
           onPressed: _addIngredient,
           icon: const Icon(Icons.add),
-          label: const Text('Add Ingredient'),
+          label: Text(context.tr('Add Ingredient')),
         ),
         if (_errorMessage != null) ...[
           const SizedBox(height: 16),
           Text(
-            _errorMessage!,
+            context.tr(_errorMessage!),
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         ],
@@ -329,7 +330,7 @@ class _RecipeItemCard extends StatelessWidget {
           '${item.quantityUsed} ${item.ingredient.unitAbbreviation}',
         ),
         trailing: pos_ui.IconButton(
-          tooltip: 'Remove ingredient',
+          tooltip: context.tr('Remove ingredient'),
           onPressed: onRemove,
           icon: const Icon(Icons.close),
         ),
@@ -365,7 +366,7 @@ class _RecipeQuantityDialogState extends State<_RecipeQuantityDialog> {
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         autofocus: true,
         decoration: InputDecoration(
-          labelText: 'Quantity used',
+          labelText: context.tr('Quantity used'),
           suffixText: widget.ingredient.unit.abbreviation,
           hintText: 'e.g. 18',
         ),
@@ -373,7 +374,7 @@ class _RecipeQuantityDialogState extends State<_RecipeQuantityDialog> {
       actions: [
         pos_ui.SecondaryButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.tr('Cancel')),
         ),
         pos_ui.PrimaryButton(
           onPressed: () {
@@ -381,7 +382,7 @@ class _RecipeQuantityDialogState extends State<_RecipeQuantityDialog> {
             if (value == null || value <= 0) return;
             Navigator.of(context).pop(value);
           },
-          child: const Text('Add'),
+          child: Text(context.tr('Add')),
         ),
       ],
     );

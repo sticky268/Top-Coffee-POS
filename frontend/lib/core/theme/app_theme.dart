@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
 abstract final class AppTheme {
+  static const fontFallback = ['TopCoffeeReceiptKhmer'];
   static ThemeData get light => _build(Brightness.light);
   static ThemeData get dark => _build(Brightness.dark);
 
@@ -64,6 +65,7 @@ abstract final class AppTheme {
       textStyle: WidgetStatePropertyAll(
         TextStyle(
           fontFamily: 'Inter',
+          fontFamilyFallback: fontFallback,
           fontSize: 14,
           fontWeight: FontWeight.w600,
         ),
@@ -76,6 +78,7 @@ abstract final class AppTheme {
       brightness: brightness,
       colorScheme: scheme,
       fontFamily: 'Inter',
+      fontFamilyFallback: fontFallback,
       scaffoldBackgroundColor: isDark ? AppColors.night : AppColors.cream,
       visualDensity: VisualDensity.standard,
     );
@@ -210,6 +213,7 @@ abstract final class AppTheme {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         labelStyle: TextStyle(
           fontFamily: 'Inter',
+          fontFamilyFallback: fontFallback,
           color: scheme.onSurface,
           fontWeight: FontWeight.w600,
         ),

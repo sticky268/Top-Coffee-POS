@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -60,9 +61,9 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
     if (_branchId == null ||
         ref.read(currentBranchProvider)?.id != _branchId ||
         (widget.expense != null && widget.expense!.branchId != _branchId)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content:
-            Text('Branch changed. Reopen the expense form for this branch.'),
+            Text(context.tr('Branch changed. Reopen the expense form for this branch.')),
       ));
       return;
     }
@@ -71,14 +72,14 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
 
     if (categoryId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select an expense category.')),
+        SnackBar(content: Text(context.tr('Please select an expense category.'))),
       );
       return;
     }
 
     if (amount == null || !amount.isFinite || amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid amount.')),
+        SnackBar(content: Text(context.tr('Please enter a valid amount.'))),
       );
       return;
     }
@@ -117,8 +118,8 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
         SnackBar(
           content: Text(
             widget.expense == null
-                ? 'Expense created successfully.'
-                : 'Expense updated successfully.',
+                ? context.tr('Expense created successfully.')
+                : context.tr('Expense updated successfully.'),
           ),
         ),
       );
@@ -133,13 +134,14 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
               'or check saved requests in Daily Operations.'
           : error.message;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+          .showSnackBar(SnackBar(content: Text(context.tr(message))));
     } catch (_) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Could not save expense.')));
+      ).showSnackBar(
+          SnackBar(content: Text(context.tr('Could not save expense.'))));
     } finally {
       if (mounted) {
         setState(() {
@@ -154,7 +156,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
       context: context,
       builder: (dialogContext) {
         return SimpleDialog(
-          title: const Text('Select Category'),
+          title: Text(context.tr('Select Category')),
           children: categories
               .map(
                 (category) => SimpleDialogOption(
@@ -197,7 +199,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
 
     return Scaffold(
       appBar: PageAppBar(
-        title: Text(widget.expense == null ? 'Add Expense' : 'Edit Expense'),
+        title: Text(context.tr(widget.expense == null ? 'Add Expense' : 'Edit Expense')),
       ),
       body: PageContent(
         form: true,
@@ -210,7 +212,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
               switch (categoryState) {
                 ExpenseCategoriesLoading() => const LinearProgressIndicator(),
                 ExpenseCategoriesError(:final message) => Text(
-                    message,
+                    context.tr(message),
                     style:
                         TextStyle(color: Theme.of(context).colorScheme.error),
                   ),
@@ -219,13 +221,13 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                     onTap: () => _selectCategory(categories),
                     borderRadius: BorderRadius.circular(4),
                     child: InputDecorator(
-                      decoration: const InputDecoration(
-                        labelText: 'Category',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: context.tr('Category'),
+                        border: const OutlineInputBorder(),
                       ),
                       child: Text(
                         _selectedCategoryId == null
-                            ? 'Select category'
+                            ? context.tr('Select category')
                             : categories
                                 .firstWhere(
                                   (category) =>
@@ -242,20 +244,20 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                decoration: const InputDecoration(
-                  labelText: 'Amount',
+                decoration: InputDecoration(
+                  labelText: context.tr('Amount'),
                   prefixText: '\$ ',
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: _descriptionController,
                 maxLength: 255,
-                decoration: const InputDecoration(
-                  labelText: 'Description',
-                  hintText: 'What was this expense for?',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: context.tr('Description'),
+                  hintText: context.tr('What was this expense for?'),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),
@@ -263,9 +265,9 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                 onTap: _selectDate,
                 borderRadius: BorderRadius.circular(4),
                 child: InputDecorator(
-                  decoration: const InputDecoration(
-                    labelText: 'Spent date',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.tr('Spent date'),
+                    border: const OutlineInputBorder(),
                   ),
                   child: Row(
                     children: [
@@ -283,10 +285,10 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                 icon: const Icon(Icons.save_outlined),
                 label: Text(
                   _isSaving
-                      ? 'Saving...'
+                      ? context.tr('Saving...')
                       : (widget.expense == null
-                          ? 'Save Expense'
-                          : 'Update Expense'),
+                          ? context.tr('Save Expense')
+                          : context.tr('Update Expense')),
                 ),
               ),
             ],

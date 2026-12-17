@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -58,7 +59,7 @@ class _AddBranchScreenState extends ConsumerState<AddBranchScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Branch created successfully')),
+        SnackBar(content: Text(context.tr('Branch created successfully'))),
       );
 
       Navigator.of(context).pop(true);
@@ -77,7 +78,7 @@ class _AddBranchScreenState extends ConsumerState<AddBranchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const PageAppBar(title: Text('Add Branch')),
+      appBar: PageAppBar(title: Text(context.tr('Add Branch'))),
       body: PageContent(
         form: true,
         maxWidth: 800,
@@ -94,16 +95,16 @@ class _AddBranchScreenState extends ConsumerState<AddBranchScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Branch Information',
+                          context.tr('Branch Information'),
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _nameController,
-                          decoration: const InputDecoration(
-                            labelText: 'Branch Name',
+                          decoration: InputDecoration(
+                            labelText: context.tr('Branch Name'),
                             hintText: 'Top Coffee - Riverside',
-                            border: OutlineInputBorder(),
+                            border: const OutlineInputBorder(),
                           ),
                           textInputAction: TextInputAction.next,
                           validator: (value) {
@@ -116,10 +117,10 @@ class _AddBranchScreenState extends ConsumerState<AddBranchScreen> {
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _codeController,
-                          decoration: const InputDecoration(
-                            labelText: 'Branch Code',
+                          decoration: InputDecoration(
+                            labelText: context.tr('Branch Code'),
                             hintText: 'PP-01',
-                            border: OutlineInputBorder(),
+                            border: const OutlineInputBorder(),
                           ),
                           textInputAction: TextInputAction.next,
                           validator: (value) {
@@ -132,10 +133,10 @@ class _AddBranchScreenState extends ConsumerState<AddBranchScreen> {
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _addressController,
-                          decoration: const InputDecoration(
-                            labelText: 'Address',
+                          decoration: InputDecoration(
+                            labelText: context.tr('Address'),
                             hintText: 'Phnom Penh',
-                            border: OutlineInputBorder(),
+                            border: const OutlineInputBorder(),
                           ),
                           textInputAction: TextInputAction.next,
                           maxLines: 2,
@@ -143,10 +144,10 @@ class _AddBranchScreenState extends ConsumerState<AddBranchScreen> {
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _phoneController,
-                          decoration: const InputDecoration(
-                            labelText: 'Phone',
+                          decoration: InputDecoration(
+                            labelText: context.tr('Phone'),
                             hintText: '012 345 678',
-                            border: OutlineInputBorder(),
+                            border: const OutlineInputBorder(),
                           ),
                           keyboardType: TextInputType.phone,
                           textInputAction: TextInputAction.next,
@@ -154,9 +155,9 @@ class _AddBranchScreenState extends ConsumerState<AddBranchScreen> {
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _timezoneController,
-                          decoration: const InputDecoration(
-                            labelText: 'Timezone',
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            labelText: context.tr('Timezone'),
+                            border: const OutlineInputBorder(),
                           ),
                           textInputAction: TextInputAction.done,
                           validator: (value) {
@@ -173,9 +174,9 @@ class _AddBranchScreenState extends ConsumerState<AddBranchScreen> {
                 const SizedBox(height: 16),
                 Card(
                   child: SwitchListTile(
-                    title: const Text('Active'),
-                    subtitle: const Text(
-                      'Allow this branch to be used in the system',
+                    title: Text(context.tr('Active')),
+                    subtitle: Text(
+                      context.tr('Allow this branch to be used in the system'),
                     ),
                     value: _isActive,
                     onChanged: _isSaving
@@ -194,7 +195,7 @@ class _AddBranchScreenState extends ConsumerState<AddBranchScreen> {
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(
-                        _errorMessage!,
+                        context.tr(_errorMessage!),
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onErrorContainer,
                         ),
@@ -208,7 +209,7 @@ class _AddBranchScreenState extends ConsumerState<AddBranchScreen> {
                   child: pos_ui.PrimaryButton(
                     onPressed: _isSaving ? null : _save,
                     isLoading: _isSaving,
-                    child: const Text('Create Branch'),
+                    child: Text(context.tr('Create Branch')),
                   ),
                 ),
               ],

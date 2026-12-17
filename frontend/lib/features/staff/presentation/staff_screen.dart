@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -95,15 +96,15 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
     final user = authState.user;
 
     if (!user.hasPermission('users.manage')) {
-      return const Scaffold(
-        appBar: PageAppBar(title: Text('Staff & Permissions')),
+      return Scaffold(
+        appBar: PageAppBar(title: Text(context.tr('Staff & Permissions'))),
         body: PageContent(
           maxWidth: 1000,
           child: Center(
             child: Padding(
-              padding: EdgeInsets.all(24),
+              padding: const EdgeInsets.all(24),
               child: Text(
-                'You do not have permission to manage staff.',
+                context.tr('You do not have permission to manage staff.'),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -117,7 +118,7 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
 
     return Scaffold(
       appBar: PageAppBar(
-        title: const Text('Staff & Permissions'),
+        title: Text(context.tr('Staff & Permissions')),
         actions: [
           pos_ui.IconButton(
             onPressed: canModify
@@ -132,7 +133,7 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                   }
                 : null,
             icon: const Icon(Icons.person_add_outlined),
-            tooltip: canModify ? 'Add staff' : 'Subscription is read-only',
+            tooltip: canModify ? context.tr('Add staff') : context.tr('Subscription is read-only'),
           ),
         ],
       ),
@@ -157,7 +158,7 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
         textInputAction: TextInputAction.search,
         onSubmitted: (_) => _search(),
         decoration: InputDecoration(
-          hintText: 'Search name, phone or email',
+          hintText: context.tr('Search name, phone or email'),
           prefixIcon: const Icon(Icons.search),
           suffixIcon: _searchController.text.isEmpty
               ? null
@@ -197,24 +198,25 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
           DropdownButtonHideUnderline(
             child: DropdownButton<String?>(
               value: _selectedRole,
-              hint: const Text('Role'),
-              items: const [
+              hint: Text(context.tr('Role')),
+              items: [
                 DropdownMenuItem<String?>(
                   value: null,
-                  child: Text('All roles'),
+                  child: Text(context.tr('All roles')),
                 ),
-                DropdownMenuItem<String?>(value: 'admin', child: Text('Admin')),
+                DropdownMenuItem<String?>(
+                    value: 'admin', child: Text(context.tr('Admin'))),
                 DropdownMenuItem<String?>(
                   value: 'manager',
-                  child: Text('Manager'),
+                  child: Text(context.tr('Manager')),
                 ),
                 DropdownMenuItem<String?>(
                   value: 'cashier',
-                  child: Text('Cashier'),
+                  child: Text(context.tr('Cashier')),
                 ),
                 DropdownMenuItem<String?>(
                   value: 'kitchen_staff',
-                  child: Text('Kitchen Staff'),
+                  child: Text(context.tr('Kitchen Staff')),
                 ),
               ],
               onChanged: _setRole,
@@ -224,11 +226,11 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
           DropdownButtonHideUnderline(
             child: DropdownButton<int?>(
               value: _selectedBranchId,
-              hint: const Text('Branch'),
+              hint: Text(context.tr('Branch')),
               items: [
-                const DropdownMenuItem<int?>(
+                DropdownMenuItem<int?>(
                   value: null,
-                  child: Text('All branches'),
+                  child: Text(context.tr('All branches')),
                 ),
                 ...branches.map(
                   (branch) => DropdownMenuItem<int?>(
@@ -244,11 +246,14 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
           DropdownButtonHideUnderline(
             child: DropdownButton<bool?>(
               value: _selectedActive,
-              hint: const Text('Status'),
-              items: const [
-                DropdownMenuItem<bool?>(value: null, child: Text('All status')),
-                DropdownMenuItem<bool?>(value: true, child: Text('Active')),
-                DropdownMenuItem<bool?>(value: false, child: Text('Inactive')),
+              hint: Text(context.tr('Status')),
+              items: [
+                DropdownMenuItem<bool?>(
+                    value: null, child: Text(context.tr('All status'))),
+                DropdownMenuItem<bool?>(
+                    value: true, child: Text(context.tr('Active'))),
+                DropdownMenuItem<bool?>(
+                    value: false, child: Text(context.tr('Inactive'))),
               ],
               onChanged: _setActive,
             ),
@@ -260,7 +265,7 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
             const SizedBox(width: 8),
             pos_ui.SecondaryButton(
               onPressed: _clearFilters,
-              child: const Text('Clear'),
+              child: Text(context.tr('Clear')),
             ),
           ],
         ],
@@ -283,7 +288,7 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
             Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text(state.message, textAlign: TextAlign.center),
+                child: Text(context.tr(state.message), textAlign: TextAlign.center),
               ),
             ),
           ],
@@ -298,11 +303,11 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
         onRefresh: _refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          children: const [
-            SizedBox(height: 180),
-            Icon(Icons.people_outline, size: 64),
-            SizedBox(height: 16),
-            Center(child: Text('No staff found')),
+          children: [
+            const SizedBox(height: 180),
+            const Icon(Icons.people_outline, size: 64),
+            const SizedBox(height: 16),
+            Center(child: Text(context.tr('No staff found'))),
           ],
         ),
       );
@@ -383,7 +388,7 @@ class _StaffCard extends StatelessWidget {
               _roleLabel(staff.primaryRole),
               style: Theme.of(context).textTheme.labelLarge,
             ),
-            Text(staff.isActive ? 'Active' : 'Inactive'),
+            Text(staff.isActive ? context.tr('Active') : context.tr('Inactive')),
           ],
         ),
       ),

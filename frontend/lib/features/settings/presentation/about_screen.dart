@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -9,7 +10,7 @@ class AboutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const PageAppBar(title: Text('About')),
+      appBar: PageAppBar(title: Text(context.tr('About'))),
       body: PageContent(
         maxWidth: 800,
         child: ListView(
@@ -27,24 +28,24 @@ class AboutScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Coffee Shop Sales Management System',
+              context.tr('Coffee Shop Sales Management System'),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(height: 24),
-            const Card(
+            Card(
               child: Column(
                 children: [
                   ListTile(
-                    leading: Icon(Icons.info_outline),
-                    title: Text('Version'),
-                    trailing: Text('0.1.0+1'),
+                    leading: const Icon(Icons.info_outline),
+                    title: Text(context.tr('Version')),
+                    trailing: const Text('0.1.0+1'),
                   ),
-                  Divider(height: 1),
+                  const Divider(height: 1),
                   ListTile(
-                    leading: Icon(Icons.coffee_outlined),
-                    title: Text('Application'),
-                    trailing: Text('Top Coffee POS'),
+                    leading: const Icon(Icons.coffee_outlined),
+                    title: Text(context.tr('Application')),
+                    trailing: const Text('Top Coffee POS'),
                   ),
                 ],
               ),

@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -178,7 +179,7 @@ class _SelectTableScreenState extends ConsumerState<SelectTableScreen> {
       if (!mounted) return;
 
       _showTableMessage(
-        title: 'Unable to Update Table',
+        title: context.tr('Unable to Update Table'),
         message: 'Could not update ${table.name}. Please try again.',
         icon: Icons.error_outline,
       );
@@ -196,19 +197,19 @@ class _SelectTableScreenState extends ConsumerState<SelectTableScreen> {
         final choice = await showDialog<String>(
             context: context,
             builder: (dialogContext) => AlertDialog(
-                  title: const Text('You have an unfinished order'),
+                  title: Text(context.tr('You have an unfinished order')),
                   content: Text(
                       'Use its items for ${table.name}, or start an empty order? Starting empty discards the unfinished cart.'),
                   actions: [
                     TextButton(
                         onPressed: () => Navigator.pop(dialogContext),
-                        child: const Text('Cancel')),
+                        child: Text(context.tr('Cancel'))),
                     TextButton(
                         onPressed: () => Navigator.pop(dialogContext, 'empty'),
-                        child: const Text('Start Empty')),
+                        child: Text(context.tr('Start Empty'))),
                     FilledButton(
                         onPressed: () => Navigator.pop(dialogContext, 'use'),
-                        child: const Text('Use Current Draft')),
+                        child: Text(context.tr('Use Current Draft'))),
                   ],
                 ));
         if (!mounted || choice == null) return;
@@ -224,9 +225,9 @@ class _SelectTableScreenState extends ConsumerState<SelectTableScreen> {
     if (table.status == 'occupied' && table.activeOrderId != null) {
       if (widget.selectionOnly) {
         _showTableMessage(
-            title: 'Table already has an order',
+            title: context.tr('Table already has an order'),
             message:
-                'Choose an available table. Open occupied tables from Dine-in to edit their saved order.',
+                context.tr('Choose an available table. Open occupied tables from Dine-in to edit their saved order.'),
             icon: Icons.info_outline);
         return;
       }
@@ -236,7 +237,7 @@ class _SelectTableScreenState extends ConsumerState<SelectTableScreen> {
 
     if (table.status == 'reserved') {
       _showTableMessage(
-        title: 'Table Reserved',
+        title: context.tr('Table Reserved'),
         message: '${table.name} is currently reserved.',
         icon: Icons.event_seat,
       );
@@ -245,7 +246,7 @@ class _SelectTableScreenState extends ConsumerState<SelectTableScreen> {
 
     if (table.status == 'occupied' && table.activeOrderId == null) {
       _showTableMessage(
-        title: 'Table Occupied',
+        title: context.tr('Table Occupied'),
         message:
             '${table.name} is marked as occupied, but there is no active order.',
         icon: Icons.warning_amber_rounded,
@@ -269,11 +270,11 @@ class _SelectTableScreenState extends ConsumerState<SelectTableScreen> {
               Expanded(child: Text(title)),
             ],
           ),
-          content: Text(message),
+          content: Text(context.tr(message)),
           actions: [
             pos_ui.SecondaryButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('OK'),
+              child: Text(context.tr('OK')),
             ),
           ],
         );
@@ -299,10 +300,11 @@ class _SelectTableScreenState extends ConsumerState<SelectTableScreen> {
 
     return Scaffold(
       appBar: PageAppBar(
-        title: Text(widget.selectionOnly ? 'Select Table' : 'Dine-in Tables'),
+        title: Text(context
+            .tr(widget.selectionOnly ? 'Select Table' : 'Dine-in Tables')),
         actions: [
           pos_ui.IconButton(
-            tooltip: 'Refresh',
+            tooltip: context.tr('Refresh'),
             onPressed: _isLoading ? null : _loadTables,
             icon: const Icon(Icons.refresh),
           ),
@@ -322,7 +324,7 @@ class _SelectTableScreenState extends ConsumerState<SelectTableScreen> {
                 context.push('/tables');
               },
               icon: const Icon(Icons.table_restaurant),
-              label: const Text('Manage Tables'),
+              label: Text(context.tr('Manage Tables')),
             ),
     );
   }
@@ -337,34 +339,34 @@ class _SelectTableScreenState extends ConsumerState<SelectTableScreen> {
         children: [
           _LegendItem(
             color: AppColors.semantic(context, AppColors.success),
-            label: 'Available',
+            label: context.tr('Available'),
           ),
           _LegendItem(
             color: AppColors.semantic(context, AppColors.warning),
-            label: 'Occupied',
+            label: context.tr('Occupied'),
           ),
           _LegendItem(
             color: AppColors.semantic(context, AppColors.info),
-            label: 'Reserved',
+            label: context.tr('Reserved'),
           ),
           const SizedBox(width: 8),
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
-              const Text(
-                'Table Layout:',
-                style: TextStyle(fontWeight: FontWeight.w600),
+              Text(
+                context.tr('Table Layout:'),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
-              const SizedBox(width: 8),
               DropdownButton<int>(
                 value: _tableColumns,
                 underline: const SizedBox.shrink(),
-                items: const [
-                  DropdownMenuItem(value: 0, child: Text('Auto')),
-                  DropdownMenuItem(value: 2, child: Text('2 Columns')),
-                  DropdownMenuItem(value: 3, child: Text('3 Columns')),
-                  DropdownMenuItem(value: 4, child: Text('4 Columns')),
-                  DropdownMenuItem(value: 5, child: Text('5 Columns')),
+                items: [
+                  DropdownMenuItem(value: 0, child: Text(context.tr('Auto'))),
+                  DropdownMenuItem(value: 2, child: Text(context.tr('2 Columns'))),
+                  DropdownMenuItem(value: 3, child: Text(context.tr('3 Columns'))),
+                  DropdownMenuItem(value: 4, child: Text(context.tr('4 Columns'))),
+                  DropdownMenuItem(value: 5, child: Text(context.tr('5 Columns'))),
                 ],
                 onChanged: (value) {
                   if (value == null) return;
@@ -393,12 +395,12 @@ class _SelectTableScreenState extends ConsumerState<SelectTableScreen> {
           children: [
             const Icon(Icons.error_outline, size: 48),
             const SizedBox(height: 16),
-            Text(_error!),
+            Text(context.tr(_error!)),
             const SizedBox(height: 16),
             pos_ui.OutlinedButton.icon(
               onPressed: _loadTables,
               icon: const Icon(Icons.refresh),
-              label: const Text('Try Again'),
+              label: Text(context.tr('Try Again')),
             ),
           ],
         ),
@@ -406,7 +408,7 @@ class _SelectTableScreenState extends ConsumerState<SelectTableScreen> {
     }
 
     if (_tables.isEmpty) {
-      return const Center(child: Text('No tables available.'));
+      return Center(child: Text(context.tr('No tables available.')));
     }
 
     return LayoutBuilder(
@@ -444,7 +446,7 @@ class _SelectTableScreenState extends ConsumerState<SelectTableScreen> {
 
             return _SelectTableCard(
               table: table,
-              statusLabel: _statusLabel(table.status),
+              statusLabel: context.tr(_statusLabel(table.status)),
               statusColor: _statusColor(context, table.status),
               enabled: true,
               onTap: () => _selectTable(table),
@@ -516,8 +518,8 @@ class _SelectTableCard extends StatelessWidget {
                           value: 'toggle_reservation',
                           child: Text(
                             table.status == 'reserved'
-                                ? 'Unreserve Table'
-                                : 'Reserve Table',
+                                ? context.tr('Unreserve Table')
+                                : context.tr('Reserve Table'),
                           ),
                         ),
                       ],
@@ -547,7 +549,7 @@ class _SelectTableCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${table.capacity} ${table.capacity == 1 ? 'seat' : 'seats'}',
+                  '${table.capacity} ${context.tr(table.capacity == 1 ? 'seat' : 'seats')}',
                   style: Theme.of(context)
                       .textTheme
                       .bodyMedium
@@ -584,7 +586,7 @@ class _SelectTableCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  actionLabel,
+                  context.tr(actionLabel),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: statusColor,

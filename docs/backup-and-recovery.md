@@ -17,6 +17,11 @@ age-keygen -o /secure-recovery/top-coffee.agekey
 age-keygen -y /secure-recovery/top-coffee.agekey > /secure-recovery/top-coffee-recipients.txt
 ```
 
+The backup tool accepts classic X25519 and hybrid ML-KEM-768 + X25519 public
+recipients. With age 1.4.0, `age-keygen` defaults to hybrid keys. Verify that
+both hosts support the chosen format with a disposable round trip before
+changing recipients. Retain the identities needed by older snapshots.
+
 `umask` makes newly created files private; age-keygen creates a real private
 identity and the second command derives the public recipient. Create the private
 parent directory first in the owner's encrypted recovery volume. Neither command

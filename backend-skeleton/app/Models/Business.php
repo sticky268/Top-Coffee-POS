@@ -51,7 +51,7 @@ class Business extends Model
             return 'suspended';
         }
 
-        if ($this->expires_at !== null && $this->expires_at->isPast()) {
+        if ($this->status === 'expired' || $this->expires_at?->isPast()) {
             return 'expired';
         }
 

@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/pos_models.dart';
@@ -26,7 +27,7 @@ class CategoryRail extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 18, 10, 12),
             child: Text(
-              'CATEGORIES',
+              context.tr('CATEGORIES'),
               style: theme.textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w800,
@@ -39,7 +40,7 @@ class CategoryRail extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(10, 0, 10, 14),
               children: [
                 _CategoryRailItem(
-                  label: 'All products',
+                  label: context.tr('All products'),
                   icon: Icons.grid_view_rounded,
                   selected: selectedCategoryId == null,
                   onTap: () => onSelected(null),

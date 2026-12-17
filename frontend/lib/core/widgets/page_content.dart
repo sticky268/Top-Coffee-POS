@@ -20,13 +20,13 @@ class PageContent extends StatelessWidget {
           constraints: BoxConstraints(maxWidth: maxWidth),
           child: SizedBox(
               width: double.infinity,
-              child: form && CoffeeStudioTheme.active(context)
+              child: form
                   ? Padding(
                       padding: const EdgeInsets.all(24),
-                      child: DecoratedBox(
-                          decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.surface,
-                              border: Border.all(
+                      child: Material(
+                          color: Theme.of(context).colorScheme.surface,
+                          shape: RoundedRectangleBorder(
+                              side: BorderSide(
                                   color: Theme.of(context)
                                       .colorScheme
                                       .outlineVariant),
@@ -106,8 +106,7 @@ class RecordTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    if (CoffeeStudioTheme.active(context) &&
-        MediaQuery.sizeOf(context).width >= 900 &&
+    if (MediaQuery.sizeOf(context).width >= 900 &&
         MediaQuery.textScalerOf(context).scale(14) <= 20) {
       return InkWell(
         onTap: onTap,

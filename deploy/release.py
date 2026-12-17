@@ -2,7 +2,6 @@
 """Atomic code activation/rollback for prebuilt releases. Never migrates or restores a database."""
 import argparse
 from datetime import datetime, timezone
-import fcntl
 import os
 from pathlib import Path
 import re
@@ -36,6 +35,8 @@ def swap(link, target):
 
 
 def activate(root, sha, evidence, *, writes_drained, schema_compatible, runner=run):
+    import fcntl
+
     if not writes_drained or not schema_compatible:
         raise ValueError('Require both reviewed write drain and code/schema compatibility. No automatic down-migrations.')
     root = root.resolve()

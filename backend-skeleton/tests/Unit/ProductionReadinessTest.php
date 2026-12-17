@@ -14,6 +14,7 @@ class ProductionReadinessTest extends TestCase
             '', 'https:/coffee.example.com', 'https://', 'http://coffee.example.com',
             'https://user:password@coffee.example.com', 'https://coffee.example.com?key=test',
             'https://coffee.example.com#fragment', 'https://localhost', 'https://LOCALHOST.',
+            'https://api.example.invalid', 'https://API.EXAMPLE.INVALID.',
             'https://api.localhost', 'https://127.0.0.1', 'https://127.0.0.2', 'https://127.1',
             'https://0.0.0.0', 'https://10.0.2.2', 'https://[::1]', 'https://[0:0:0:0:0:0:0:1]',
             'https://[::]', 'https://[::ffff:127.0.0.1]', 'https://[::ffff:0.0.0.0]',

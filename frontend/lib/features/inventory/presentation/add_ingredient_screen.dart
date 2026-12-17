@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -123,7 +124,7 @@ class _AddIngredientScreenState extends ConsumerState<AddIngredientScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const PageAppBar(title: Text('Add Ingredient')),
+      appBar: PageAppBar(title: Text(context.tr('Add Ingredient'))),
       body: PageContent(
         form: true,
         maxWidth: 800,
@@ -146,14 +147,14 @@ class _AddIngredientScreenState extends ConsumerState<AddIngredientScreen> {
             const Icon(Icons.warning_amber_outlined, size: 48),
             const SizedBox(height: 16),
             Text(
-              _errorMessage ?? 'No units are available.',
+              context.tr(_errorMessage ?? 'No units are available.'),
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 16),
             pos_ui.PrimaryButton.icon(
               onPressed: _loadUnits,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(context.tr('Retry')),
             ),
           ],
         ),
@@ -174,7 +175,7 @@ class _AddIngredientScreenState extends ConsumerState<AddIngredientScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Ingredient Details',
+                  context.tr('Ingredient Details'),
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 24),
@@ -182,11 +183,11 @@ class _AddIngredientScreenState extends ConsumerState<AddIngredientScreen> {
                   controller: _nameController,
                   enabled: !_isSaving && canModify,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Ingredient Name',
-                    hintText: 'e.g. Coffee Beans',
-                    prefixIcon: Icon(Icons.inventory_2_outlined),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.tr('Ingredient Name'),
+                    hintText: context.tr('e.g. Coffee Beans'),
+                    prefixIcon: const Icon(Icons.inventory_2_outlined),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -203,10 +204,10 @@ class _AddIngredientScreenState extends ConsumerState<AddIngredientScreen> {
                 const SizedBox(height: 16),
                 DropdownButtonFormField<InventoryUnit>(
                   initialValue: _selectedUnit,
-                  decoration: const InputDecoration(
-                    labelText: 'Unit',
-                    prefixIcon: Icon(Icons.straighten_outlined),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.tr('Unit'),
+                    prefixIcon: const Icon(Icons.straighten_outlined),
+                    border: const OutlineInputBorder(),
                   ),
                   items: _units.map((unit) {
                     return DropdownMenuItem<InventoryUnit>(
@@ -230,11 +231,11 @@ class _AddIngredientScreenState extends ConsumerState<AddIngredientScreen> {
                     decimal: true,
                   ),
                   textInputAction: TextInputAction.done,
-                  decoration: const InputDecoration(
-                    labelText: 'Reorder Threshold',
+                  decoration: InputDecoration(
+                    labelText: context.tr('Reorder Threshold'),
                     hintText: 'e.g. 2',
-                    prefixIcon: Icon(Icons.warning_amber_outlined),
-                    border: OutlineInputBorder(),
+                    prefixIcon: const Icon(Icons.warning_amber_outlined),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     final number = double.tryParse(value?.trim() ?? '');
@@ -255,9 +256,9 @@ class _AddIngredientScreenState extends ConsumerState<AddIngredientScreen> {
                 const SizedBox(height: 16),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Active'),
-                  subtitle: const Text(
-                    'Allow this ingredient to be used for inventory tracking.',
+                  title: Text(context.tr('Active')),
+                  subtitle: Text(
+                    context.tr('Allow this ingredient to be used for inventory tracking.'),
                   ),
                   value: _isActive,
                   onChanged: _isSaving || !canModify
@@ -271,7 +272,7 @@ class _AddIngredientScreenState extends ConsumerState<AddIngredientScreen> {
                 if (_errorMessage != null) ...[
                   const SizedBox(height: 16),
                   Text(
-                    _errorMessage!,
+                    context.tr(_errorMessage!),
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
                     ),
@@ -285,7 +286,7 @@ class _AddIngredientScreenState extends ConsumerState<AddIngredientScreen> {
                         onPressed: _isSaving
                             ? null
                             : () => Navigator.of(context).pop(),
-                        child: const Text('Cancel'),
+                        child: Text(context.tr('Cancel')),
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -293,7 +294,7 @@ class _AddIngredientScreenState extends ConsumerState<AddIngredientScreen> {
                       child: pos_ui.PrimaryButton(
                         onPressed: _isSaving || !canModify ? null : _save,
                         isLoading: _isSaving,
-                        child: const Text('Save Ingredient'),
+                        child: Text(context.tr('Save Ingredient')),
                       ),
                     ),
                   ],

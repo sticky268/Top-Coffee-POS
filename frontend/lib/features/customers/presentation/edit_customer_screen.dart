@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -59,7 +60,7 @@ class _EditCustomerScreenState extends ConsumerState<EditCustomerScreen> {
 
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Customer name is required.')),
+        SnackBar(content: Text(context.tr('Customer name is required.'))),
       );
       return;
     }
@@ -97,7 +98,7 @@ class _EditCustomerScreenState extends ConsumerState<EditCustomerScreen> {
       if (state is CustomerDetailError) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(state.message)));
+        ).showSnackBar(SnackBar(content: Text(context.tr(state.message))));
       }
 
       return;
@@ -109,7 +110,7 @@ class _EditCustomerScreenState extends ConsumerState<EditCustomerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const PageAppBar(title: Text('Edit Customer')),
+      appBar: PageAppBar(title: Text(context.tr('Edit Customer'))),
       body: PageContent(
         form: true,
         maxWidth: 800,
@@ -120,9 +121,9 @@ class _EditCustomerScreenState extends ConsumerState<EditCustomerScreen> {
               controller: _nameController,
               enabled: !_isSaving && SubscriptionActionGuard.canModify(ref),
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'Name',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.tr('Name'),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
@@ -131,9 +132,9 @@ class _EditCustomerScreenState extends ConsumerState<EditCustomerScreen> {
               enabled: !_isSaving && SubscriptionActionGuard.canModify(ref),
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'Phone',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.tr('Phone'),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
@@ -142,9 +143,9 @@ class _EditCustomerScreenState extends ConsumerState<EditCustomerScreen> {
               enabled: !_isSaving && SubscriptionActionGuard.canModify(ref),
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.tr('Email'),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
@@ -152,10 +153,10 @@ class _EditCustomerScreenState extends ConsumerState<EditCustomerScreen> {
               controller: _notesController,
               enabled: !_isSaving && SubscriptionActionGuard.canModify(ref),
               maxLines: 4,
-              decoration: const InputDecoration(
-                labelText: 'Notes',
+              decoration: InputDecoration(
+                labelText: context.tr('Notes'),
                 alignLabelWithHint: true,
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 24),
@@ -164,7 +165,7 @@ class _EditCustomerScreenState extends ConsumerState<EditCustomerScreen> {
                   ? null
                   : _save,
               isLoading: _isSaving,
-              child: const Text('Save Changes'),
+              child: Text(context.tr('Save Changes')),
             ),
           ],
         ),

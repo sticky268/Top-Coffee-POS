@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 /// A printer result can never change the already completed payment state.
@@ -12,8 +13,8 @@ class CashDrawerStatus extends StatelessWidget {
       future: result,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Padding(padding: EdgeInsets.symmetric(vertical: 8),
-            child: Text('Payment completed. Sending cash drawer command…'));
+          return Padding(padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(context.tr('Payment completed. Sending cash drawer command…')));
         }
         final warning = snapshot.hasError
             ? 'Payment completed. Check the cash drawer before opening it manually.'

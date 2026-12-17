@@ -1,4 +1,4 @@
-import '../../../core/theme/coffee_studio_theme.dart';
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import '../../../core/widgets/studio_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,7 +26,7 @@ class ManageMenuScreen extends ConsumerWidget {
     final allowed =
         auth is AuthAuthenticated && auth.user.hasPermission('products.manage');
     final branch = ref.watch(currentBranchProvider);
-    if (CoffeeStudioTheme.active(context) && allowed) {
+    if (allowed) {
       const sections = [
         (
           'Items',
@@ -47,16 +47,17 @@ class ManageMenuScreen extends ConsumerWidget {
         ('Modifiers', 'Manage milk, size, sugar and extras.', Icons.tune),
       ];
       return Scaffold(
-        appBar: const PageAppBar(title: Text('Manage Menu')),
+        appBar: PageAppBar(title: Text(context.tr('Manage Menu'))),
         body: PageContent(
             maxWidth: 1200,
             child: ListView(
               padding: const EdgeInsets.all(28),
               children: [
-                Text('Manage Menu',
+                Text(context.tr('Manage Menu'),
                     style: Theme.of(context).textTheme.headlineMedium),
                 const SizedBox(height: 8),
-                Text(branch?.name ?? 'Select a branch on the dashboard'),
+                Text(branch?.name ??
+                    context.tr('Select a branch on the dashboard')),
                 const SizedBox(height: 24),
                 StudioActionBoard(actions: [
                   for (final section in sections.take(2))
@@ -96,93 +97,14 @@ class ManageMenuScreen extends ConsumerWidget {
       );
     }
     return Scaffold(
-      appBar: const PageAppBar(title: Text('Manage Menu')),
+      appBar: PageAppBar(title: Text(context.tr('Manage Menu'))),
       body: PageContent(
         maxWidth: 1000,
-        child: !allowed
-            ? const Center(
-                child: Text('You do not have permission to manage the menu.'),
-              )
-            : ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  Text(
-                    branch?.name ?? 'Select a branch on the dashboard',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Build your menu, organise choices and control promotions.',
-                  ),
-                  const SizedBox(height: 20),
-                  for (final section in const [
-                    (
-                      'Items',
-                      'Prices, sizes, photos, recipes and availability',
-                      Icons.local_cafe_outlined,
-                    ),
-                    (
-                      'Combos',
-                      'Bundles, included quantities and customer choices',
-                      Icons.fastfood_outlined,
-                    ),
-                    (
-                      'Categories',
-                      'Menu groups and display order',
-                      Icons.category_outlined,
-                    ),
-                    (
-                      'Discounts',
-                      'Fixed or percentage offers and schedules',
-                      Icons.discount_outlined,
-                    ),
-                    (
-                      'Modifiers',
-                      'Milk, ice, sugar, toppings and extra ingredients',
-                      Icons.tune,
-                    ),
-                  ])
-                    Card(
-                      color: CoffeeStudioTheme.active(context)
-                          ? CoffeeStudioTheme.accentSurface(
-                              context,
-                              [
-                                'Items',
-                                'Combos',
-                                'Categories',
-                                'Discounts',
-                                'Modifiers'
-                              ].indexOf(section.$1))
-                          : null,
-                      margin: const EdgeInsets.only(bottom: 12),
-                      clipBehavior: Clip.antiAlias,
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 10,
-                        ),
-                        leading: Icon(
-                          section.$3,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                        title: Text(section.$1),
-                        subtitle: Text(section.$2),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: branch == null
-                            ? null
-                            : () async {
-                                await Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        MenuSectionScreen(section: section.$1),
-                                  ),
-                                );
-                                ref.invalidate(menuDataProvider);
-                              },
-                      ),
-                    ),
-                ],
-              ),
+        child: Center(
+          child: Text(
+            context.tr('You do not have permission to manage the menu.'),
+          ),
+        ),
       ),
     );
   }
@@ -212,9 +134,10 @@ class _MenuSectionState extends ConsumerState<MenuSectionScreen> {
         record != null &&
         record['branch_id'] == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'This shared category is managed centrally. Create a branch category to customise your menu.',
+            context.tr(
+                'This shared category is managed centrally. Create a branch category to customise your menu.'),
           ),
         ),
       );
@@ -226,7 +149,7 @@ class _MenuSectionState extends ConsumerState<MenuSectionScreen> {
           .toList();
       if (categories.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Create a category first.')),
+          SnackBar(content: Text(context.tr('Create a category first.'))),
         );
         return;
       }
@@ -256,15 +179,22 @@ class _MenuSectionState extends ConsumerState<MenuSectionScreen> {
   @override
   Widget build(BuildContext context) {
     final asyncData = ref.watch(menuDataProvider);
+    final sectionLabel = context.tr(widget.section).toLowerCase();
     final canModify = SubscriptionActionGuard.canModify(ref);
     return Scaffold(
-      appBar: PageAppBar(title: Text(widget.section)),
+      appBar: PageAppBar(title: Text(context.tr(widget.section))),
       floatingActionButton: asyncData.hasValue && canModify
           ? FloatingActionButton.extended(
               onPressed: () => edit(asyncData.requireValue, null),
               icon: const Icon(Icons.add),
               label: Text(
-                'Add ${widget.section == 'Categories' ? 'category' : widget.section == 'Items' ? 'item' : widget.section == 'Combos' ? 'combo' : widget.section == 'Discounts' ? 'discount' : 'modifier group'}',
+                context.tr(switch (widget.section) {
+                  'Categories' => 'Add category',
+                  'Items' => 'Add item',
+                  'Combos' => 'Add combo',
+                  'Discounts' => 'Add discount',
+                  _ => 'Add modifier group',
+                }),
               ),
             )
           : null,
@@ -276,14 +206,14 @@ class _MenuSectionState extends ConsumerState<MenuSectionScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('Could not load the menu.'),
+                Text(context.tr('Could not load the menu.')),
                 Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Text(menuError(error)),
+                  child: Text(context.tr(menuError(error))),
                 ),
                 TextButton(
                   onPressed: () => ref.invalidate(menuDataProvider),
-                  child: const Text('Retry'),
+                  child: Text(context.tr('Retry')),
                 ),
               ],
             ),
@@ -313,11 +243,13 @@ class _MenuSectionState extends ConsumerState<MenuSectionScreen> {
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
                       prefixIcon: const Icon(Icons.search),
-                      labelText: 'Search ${widget.section.toLowerCase()}',
+                      labelText: context
+                          .tr('Search {section}')
+                          .replaceAll('{section}', sectionLabel),
                       suffixIcon: search.isEmpty
                           ? null
                           : IconButton(
-                              tooltip: 'Clear search',
+                              tooltip: context.tr('Clear search'),
                               icon: const Icon(Icons.close),
                               onPressed: () {
                                 searchController.clear();
@@ -329,9 +261,13 @@ class _MenuSectionState extends ConsumerState<MenuSectionScreen> {
                   ),
                 ),
                 SwitchListTile(
-                  title: const Text('Include archived'),
+                  title: Text(context.tr('Include archived')),
                   subtitle: Text(
-                    '${rows.length} ${rows.length == 1 ? 'entry' : 'entries'} shown',
+                    context
+                        .tr(rows.length == 1
+                            ? '{count} entry shown'
+                            : '{count} entries shown')
+                        .replaceAll('{count}', '${rows.length}'),
                   ),
                   value: archived,
                   onChanged: (v) => setState(() => archived = v),
@@ -364,7 +300,9 @@ class _MenuSectionState extends ConsumerState<MenuSectionScreen> {
                                 const SizedBox(height: 12),
                                 Text(
                                   search.trim().isEmpty
-                                      ? 'No ${widget.section.toLowerCase()} to show.'
+                                      ? context
+                                          .tr('No {section} to show.')
+                                          .replaceAll('{section}', sectionLabel)
                                       : 'No matches for “${search.trim()}”.',
                                   textAlign: TextAlign.center,
                                   style: Theme.of(
@@ -374,10 +312,13 @@ class _MenuSectionState extends ConsumerState<MenuSectionScreen> {
                                 const SizedBox(height: 8),
                                 Text(
                                   search.trim().isNotEmpty
-                                      ? 'Try another name or clear the search.'
+                                      ? context.tr(
+                                          'Try another name or clear the search.')
                                       : canModify
-                                          ? 'Use the Add button to create your first entry, or include archived entries.'
-                                          : 'Include archived entries or contact your manager.',
+                                          ? context.tr(
+                                              'Use the Add button to create your first entry, or include archived entries.')
+                                          : context.tr(
+                                              'Include archived entries or contact your manager.'),
                                   textAlign: TextAlign.center,
                                 ),
                               ],
@@ -392,7 +333,7 @@ class _MenuSectionState extends ConsumerState<MenuSectionScreen> {
                             title: Text('${row['name']}'),
                             subtitle: Text(
                               row['is_active'] == false
-                                  ? 'Archived · history retained'
+                                  ? context.tr('Archived · history retained')
                                   : widget.section == 'Discounts'
                                       ? '${row['type'] == 'percent' ? '${row['value']}%' : '\$${row['value']}'} · ${row['branch_id'] == null ? 'All branches' : 'This branch'}'
                                       : widget.section == 'Items' ||
@@ -406,7 +347,7 @@ class _MenuSectionState extends ConsumerState<MenuSectionScreen> {
                                     widget.section == 'Combos'
                                 ? PopupMenuButton<String>(
                                     enabled: canModify,
-                                    tooltip: 'Item actions',
+                                    tooltip: context.tr('Item actions'),
                                     onSelected: (action) async {
                                       if (action == 'edit') {
                                         await edit(data, row);
@@ -426,15 +367,17 @@ class _MenuSectionState extends ConsumerState<MenuSectionScreen> {
                                         );
                                       }
                                     },
-                                    itemBuilder: (_) => const [
+                                    itemBuilder: (_) => [
                                       PopupMenuItem(
                                         value: 'edit',
-                                        child: Text('Edit shared item'),
+                                        child: Text(
+                                            context.tr('Edit shared item')),
                                       ),
                                       PopupMenuItem(
                                         value: 'branch',
                                         child: Text(
-                                          'Branch pricing & availability',
+                                          context.tr(
+                                              'Branch pricing & availability'),
                                         ),
                                       ),
                                     ],

@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -71,7 +72,7 @@ class _ManagerPinPromptState extends State<ManagerPinPrompt> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(widget.action),
+        title: Text(context.tr(widget.action)),
         content: SingleChildScrollView(
           child: Form(
             key: _form,
@@ -79,8 +80,9 @@ class _ManagerPinPromptState extends State<ManagerPinPrompt> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                    '${widget.manager}, enter your own manager PIN to approve.'),
+                Text(context
+                    .tr('{manager}, enter your own manager PIN to approve.')
+                    .replaceAll('{manager}', widget.manager)),
                 const SizedBox(height: 12),
                 TextFormField(
                   key: const ValueKey('manager-pin-input'),
@@ -95,16 +97,18 @@ class _ManagerPinPromptState extends State<ManagerPinPrompt> {
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(12),
                   ],
-                  decoration: const InputDecoration(labelText: 'Manager PIN'),
+                  decoration:
+                      InputDecoration(labelText: context.tr('Manager PIN')),
                   validator: (value) =>
                       RegExp(r'^[0-9]{6,12}$').hasMatch(value ?? '')
                           ? null
-                          : 'Enter 6–12 digits.',
+                          : context.tr('Enter 6–12 digits.'),
                   onFieldSubmitted: (_) => _approve(),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Set or reset your PIN in Settings using your account password. Approval requires a connection.',
+                Text(
+                  context.tr(
+                      'Set or reset your PIN in Settings using your account password. Approval requires a connection.'),
                 ),
               ],
             ),
@@ -113,9 +117,9 @@ class _ManagerPinPromptState extends State<ManagerPinPrompt> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(context.tr('Cancel')),
           ),
-          FilledButton(onPressed: _approve, child: const Text('Approve')),
+          FilledButton(onPressed: _approve, child: Text(context.tr('Approve'))),
         ],
       );
 }

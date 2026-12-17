@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:top_coffee_pos/core/printer/receipt_raster.dart';
+import 'package:top_coffee_pos/features/settings/data/receipt_settings.dart';
 
 void main() {
   final payload = <String, dynamic>{
@@ -102,6 +103,25 @@ void main() {
       } finally {
         image.dispose();
         codec.dispose();
+      }
+    });
+  });
+
+  testWidgets('bilingual totals wrap without changing receipt width',
+      (tester) async {
+    await tester.runAsync(() async {
+      final english = await renderReceiptImage(payload);
+      final bilingual = await renderReceiptImage({
+        ...payload,
+        'receiptLabels': bilingualReceiptLabels,
+      });
+      try {
+        expect(bilingualReceiptLabels['TOTAL'], 'TOTAL / សរុប');
+        expect(bilingual.width, english.width);
+        expect(bilingual.height, greaterThan(english.height));
+      } finally {
+        english.dispose();
+        bilingual.dispose();
       }
     });
   });

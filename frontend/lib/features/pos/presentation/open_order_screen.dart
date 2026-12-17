@@ -1,5 +1,5 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'widgets/checkout_summary.dart';
-import '../../../core/theme/coffee_studio_theme.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import '../../../core/branch/current_branch_provider.dart';
 import '../../../core/network/api_exceptions.dart';
@@ -30,7 +30,7 @@ import 'widgets/product_grid.dart';
 import 'widgets/variant_selector_sheet.dart';
 import 'widgets/product_search_field.dart';
 import 'held_order_checkout_screen.dart';
-import 'widgets/open_order_discount_controls.dart';
+import 'widgets/inline_discount_controls.dart';
 
 class _EditableOrderLine {
   const _EditableOrderLine({
@@ -121,7 +121,7 @@ class OpenOrderScreen extends ConsumerWidget {
         : 'Open Order';
 
     return Scaffold(
-      appBar: PageAppBar(title: Text(appBarTitle)),
+      appBar: PageAppBar(title: Text(context.tr(appBarTitle))),
       body: switch (state) {
         OrderDetailLoading() => const Center(
             child: CircularProgressIndicator(),
@@ -151,12 +151,14 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
   late List<_EditableOrderLine> _lines;
   late OrderDetail _order;
   late double _discountTotal;
+  int? _savedOfferId;
   Map<String, dynamic>? _selectedDiscount;
   bool _isBusy = false;
   bool _isShowingPayment = false;
   bool _allowLeave = false;
 
   bool get _hasChanges {
+    if (_selectedDiscount?['id'] != _savedOfferId) return true;
     if ((_discount - _order.discountTotal).abs() > 0.005) return true;
     final original = _editableLinesFromOrder(_order);
     if (original.length != _lines.length) return true;
@@ -173,22 +175,22 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
     final choice = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Save changes before leaving?'),
-        content: const Text('This table has unsaved changes.'),
+        title: Text(context.tr('Save changes before leaving?')),
+        content: Text(context.tr('This table has unsaved changes.')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, 'keep'),
-            child: const Text('Keep Editing'),
+            child: Text(context.tr('Keep Editing')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, 'discard'),
-            child: const Text('Discard Changes'),
+            child: Text(context.tr('Discard Changes')),
           ),
           FilledButton(
             onPressed: _lines.isEmpty
                 ? null
                 : () => Navigator.pop(dialogContext, 'save'),
-            child: const Text('Save Changes'),
+            child: Text(context.tr('Save Changes')),
           ),
         ],
       ),
@@ -322,7 +324,9 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
         .toList();
     if (matches.length != 1) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('SKU not found. Search by product name.')),
+        SnackBar(
+            content:
+                Text(context.tr('SKU not found. Search by product name.'))),
       );
       return;
     }
@@ -385,16 +389,17 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
     final shouldDiscard = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Discard changes?'),
-        content: const Text('Any changes made to this order will be lost.'),
+        title: Text(context.tr('Discard changes?')),
+        content:
+            Text(context.tr('Any changes made to this order will be lost.')),
         actions: [
           pos_ui.SecondaryButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Keep Editing'),
+            child: Text(context.tr('Keep Editing')),
           ),
           pos_ui.DangerButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Discard Changes'),
+            child: Text(context.tr('Discard Changes')),
           ),
         ],
       ),
@@ -423,12 +428,13 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
         .toList();
 
     final repository = ref.read(posRepositoryProvider);
+    final offerId = (_selectedDiscount?['id'] as num?)?.toInt();
     await repository.updateHeldOrder(
       expectedRevision: _order.editRevision,
       orderId: _order.id,
       items: items,
       discountTotal: _discount,
-      menuDiscountId: (_selectedDiscount?['id'] as num?)?.toInt(),
+      menuDiscountId: offerId,
       branchId: _order.branch?.id,
     );
 
@@ -439,6 +445,7 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
     if (mounted) {
       setState(() {
         _order = saved;
+        _savedOfferId = offerId;
         _lines = _editableLinesFromOrder(saved);
         _discountTotal = saved.discountTotal;
       });
@@ -459,7 +466,7 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
       await ref.read(ordersListControllerProvider.notifier).refresh();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Order saved successfully.')),
+        SnackBar(content: Text(context.tr('Order saved successfully.'))),
       );
       // PopScope blocks navigation while _isBusy is true.
       setState(() {
@@ -474,9 +481,11 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
           content: Text(
             error is ApiException
                 ? error.message
-                : 'Could not save order. Check its status before retrying.',
+                : context.tr(
+                    'Could not save order. Check its status before retrying.'),
           ),
-          action: SnackBarAction(label: 'Reload', onPressed: _reloadOrder),
+          action: SnackBarAction(
+              label: context.tr('Reload'), onPressed: _reloadOrder),
         ),
       );
     } finally {
@@ -488,18 +497,19 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
     final reload = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Reload latest order?'),
-        content: const Text(
-          'Your unsaved edits will be replaced with the saved order. Review it before making changes again.',
+        title: Text(context.tr('Reload latest order?')),
+        content: Text(
+          context.tr(
+              'Your unsaved edits will be replaced with the saved order. Review it before making changes again.'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Keep Editing'),
+            child: Text(context.tr('Keep Editing')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Reload'),
+            child: Text(context.tr('Reload')),
           ),
         ],
       ),
@@ -514,7 +524,7 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Cancel Order?'),
+        title: Text(context.tr('Cancel Order?')),
         content: const Text(
           'This will cancel the entire held order and release its table. '
           'The order remains in history and cannot be reopened.',
@@ -522,11 +532,11 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
         actions: [
           pos_ui.SecondaryButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Keep Order'),
+            child: Text(context.tr('Keep Order')),
           ),
           pos_ui.DangerButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Cancel Order'),
+            child: Text(context.tr('Cancel Order')),
           ),
         ],
       ),
@@ -561,7 +571,8 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
           content: Text(
             error is ApiException
                 ? error.message
-                : 'Could not cancel order. Refresh its status before trying again.',
+                : context.tr(
+                    'Could not cancel order. Refresh its status before trying again.'),
           ),
         ),
       );
@@ -621,9 +632,10 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
           content: Text(
             error is ApiException
                 ? error.message
-                : 'Could not save order. Payment was not started.',
+                : context.tr('Could not save order. Payment was not started.'),
           ),
-          action: SnackBarAction(label: 'Reload', onPressed: _reloadOrder),
+          action: SnackBarAction(
+              label: context.tr('Reload'), onPressed: _reloadOrder),
         ),
       );
     } finally {
@@ -830,7 +842,7 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
                                   Expanded(
                                     child: pos_ui.OutlinedButton(
                                       onPressed: _showOrderSummary,
-                                      child: const Text('View / Edit'),
+                                      child: Text(context.tr('View / Edit')),
                                     ),
                                   ),
                                   const SizedBox(width: 8),
@@ -838,7 +850,7 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
                                     child: pos_ui.PosActionButton(
                                       onPressed:
                                           _lines.isEmpty ? null : _payOrder,
-                                      child: const Text('Review & Pay'),
+                                      child: Text(context.tr('Review & Pay')),
                                     ),
                                   ),
                                 ],
@@ -849,7 +861,9 @@ class _OpenOrderContentState extends ConsumerState<_OpenOrderContent> {
                                 child: pos_ui.SecondaryButton(
                                   onPressed: _lines.isEmpty ? null : _saveOrder,
                                   child: Text(
-                                    _hasChanges ? 'Save Changes' : 'Save Order',
+                                    _hasChanges
+                                        ? context.tr('Save Changes')
+                                        : context.tr('Save Order'),
                                   ),
                                 ),
                               ),
@@ -914,25 +928,27 @@ class _OrderPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Totals and actions belong to the scrollable content. On a short device,
-    // a fixed footer exceeded the available height by more than 100 pixels.
-    return Column(
-      children: [
-        _OrderHeader(order: order),
-        const Divider(height: 1),
-        Expanded(
-          child: CustomScrollView(
-            key: const ValueKey('open-order-summary-scroll'),
-            slivers: [
-              if (lines.isEmpty)
-                const SliverToBoxAdapter(
-                    child: Padding(
-                        padding: EdgeInsets.all(20),
-                        child: Center(child: Text('No items in this order.')))),
-              SliverList(
-                  delegate: SliverChildBuilderDelegate((context, index) {
-                final line = lines[index];
-                if (CoffeeStudioTheme.active(context)) {
+    return LayoutBuilder(builder: (context, box) {
+      final pin = box.maxHeight >= 460 &&
+          MediaQuery.textScalerOf(context).scale(14) <= 20;
+      return Column(
+        key: const ValueKey('open-order-summary-scroll'),
+        children: [
+          _OrderHeader(order: order),
+          const Divider(height: 1),
+          Expanded(
+            child: CustomScrollView(
+              slivers: [
+                if (lines.isEmpty)
+                  SliverToBoxAdapter(
+                      child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Center(
+                              child: Text(
+                                  context.tr('No items in this order.'))))),
+                SliverList(
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                  final line = lines[index];
                   final details = Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -957,18 +973,18 @@ class _OrderPanel extends StatelessWidget {
                           borderRadius: BorderRadius.circular(12)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         pos_ui.IconButton(
-                            tooltip: 'Decrease quantity',
+                            tooltip: context.tr('Decrease quantity'),
                             icon: const Icon(Icons.remove, size: 18),
                             onPressed: () => onDecrement(line.lineKey)),
                         Text('${line.quantity}'),
                         pos_ui.IconButton(
-                            tooltip: 'Increase quantity',
+                            tooltip: context.tr('Increase quantity'),
                             icon: const Icon(Icons.add, size: 18),
                             onPressed: () => onIncrement(line.lineKey)),
                       ]));
                   final end = Column(mainAxisSize: MainAxisSize.min, children: [
                     pos_ui.IconButton(
-                        tooltip: 'Remove item',
+                        tooltip: context.tr('Remove item'),
                         icon: Icon(Icons.delete_outline,
                             size: 20,
                             color: Theme.of(context).colorScheme.error),
@@ -1004,128 +1020,59 @@ class _OrderPanel extends StatelessWidget {
                           end
                         ]);
                       }));
-                }
-
-                return Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              line.productName,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.w600),
-                            ),
-                            if (line.variantName != null) ...[
-                              const SizedBox(height: 3),
-                              Text(line.variantName!),
-                            ],
-                            const SizedBox(height: 4),
-                            Text(
-                              currency.format(line.unitPrice),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurfaceVariant,
-                                  ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      pos_ui.IconButton(
-                        tooltip: 'Remove item',
-                        onPressed: () => onRemove(line.lineKey),
-                        icon: const Icon(Icons.delete_outline),
-                      ),
-                      Container(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.outlineVariant,
-                          ),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            pos_ui.IconButton(
-                              tooltip: 'Decrease quantity',
-                              visualDensity: VisualDensity.compact,
-                              onPressed: () => onDecrement(line.lineKey),
-                              icon: const Icon(Icons.remove),
-                            ),
-                            SizedBox(
-                              width: 28,
-                              child: Text(
-                                '${line.quantity}',
-                                textAlign: TextAlign.center,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.w700),
-                              ),
-                            ),
-                            pos_ui.IconButton(
-                              tooltip: 'Increase quantity',
-                              visualDensity: VisualDensity.compact,
-                              onPressed: () => onIncrement(line.lineKey),
-                              icon: const Icon(Icons.add),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      SizedBox(
-                        width: 78,
-                        child: Text(
-                          currency.format(line.lineTotal),
-                          textAlign: TextAlign.end,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }, childCount: lines.length)),
-              SliverLayoutBuilder(
-                  builder: (context, sliver) => SliverToBoxAdapter(
-                      child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                              minHeight: (sliver.viewportMainAxisExtent -
-                                      sliver.precedingScrollExtent)
-                                  .clamp(0.0, double.infinity)),
-                          child: Align(
-                              alignment: Alignment.bottomCenter,
-                              child: _OrderTotals(
-                                subtotal: subtotal,
-                                discount: discount,
-                                discountOffer: discountOffer,
-                                onDiscountChanged: onDiscountChanged,
-                                branchId: order.branch?.id,
-                                total: total,
-                                currency: currency,
-                                onSave: onSave,
-                                onDiscard: onDiscard,
-                                onCancel: onCancel,
-                                onPay: onPay,
-                              ))))),
-            ],
+                }, childCount: lines.length)),
+                SliverLayoutBuilder(
+                    builder: (context, sliver) => SliverToBoxAdapter(
+                        child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                                minHeight: (sliver.viewportMainAxisExtent -
+                                        sliver.precedingScrollExtent)
+                                    .clamp(0.0, double.infinity)),
+                            child: Align(
+                                alignment: Alignment.bottomCenter,
+                                child: _OrderTotals(
+                                  pin: pin,
+                                  subtotal: subtotal,
+                                  discount: discount,
+                                  discountOffer: discountOffer,
+                                  onDiscountChanged: onDiscountChanged,
+                                  branchId: order.branch?.id,
+                                  total: total,
+                                  currency: currency,
+                                  onSave: onSave,
+                                  onDiscard: onDiscard,
+                                  onCancel: onCancel,
+                                  onPay: onPay,
+                                ))))),
+              ],
+            ),
           ),
-        ),
-      ],
-    );
+          if (pin)
+            Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: _PaymentFooter(
+                    value: currency.format(total), onPay: onPay)),
+        ],
+      );
+    });
   }
+}
+
+class _PaymentFooter extends StatelessWidget {
+  const _PaymentFooter({required this.value, required this.onPay});
+  final String value;
+  final VoidCallback onPay;
+  @override
+  Widget build(BuildContext context) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _TotalRow(
+                label: context.tr('Total'), value: value, emphasized: true),
+            const SizedBox(height: 8),
+            pos_ui.PosActionButton(
+                onPressed: onPay, child: Text(context.tr('Review & Pay'))),
+          ]);
 }
 
 class _ProductCatalogPanel extends StatelessWidget {
@@ -1160,7 +1107,7 @@ class _ProductCatalogPanel extends StatelessWidget {
               children: [
                 const Icon(Icons.error_outline, size: 42),
                 const SizedBox(height: 16),
-                Text(message, textAlign: TextAlign.center),
+                Text(context.tr(message), textAlign: TextAlign.center),
               ],
             ),
           ),
@@ -1198,9 +1145,9 @@ class _ProductCatalogPanel extends StatelessWidget {
               ),
             ),
             if (visibleProducts.isEmpty)
-              const SliverFillRemaining(
+              SliverFillRemaining(
                 hasScrollBody: false,
-                child: Center(child: Text('No products found.')),
+                child: Center(child: Text(context.tr('No products found.'))),
               )
             else
               ProductGrid(
@@ -1237,7 +1184,7 @@ class _OrderHeader extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Order Summary',
+                  context.tr('Order Summary'),
                   style: theme.textTheme.titleMedium,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1264,7 +1211,9 @@ class _OrderHeader extends StatelessWidget {
 }
 
 class _OrderTotals extends StatelessWidget {
+  final bool pin;
   const _OrderTotals({
+    required this.pin,
     required this.subtotal,
     required this.discount,
     required this.discountOffer,
@@ -1293,129 +1242,50 @@ class _OrderTotals extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (CoffeeStudioTheme.active(context)) {
-      return Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              border: Border(
-                  top: BorderSide(
-                      color: Theme.of(context).colorScheme.outlineVariant))),
-          child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Material(
-                    color: Theme.of(context).colorScheme.surface,
-                    child: ExpansionTile(
-                        tilePadding: EdgeInsets.zero,
-                        title: const Text('Order details & discounts',
-                            style: TextStyle(fontSize: 13)),
-                        children: [
-                          _TotalRow(
-                              label: 'Subtotal',
-                              value: currency.format(subtotal)),
-                          OpenOrderDiscountControls(
-                            subtotal: subtotal,
-                            discountTotal: discount,
-                            selectedOffer: discountOffer,
-                            branchId: branchId,
-                            onChanged: onDiscountChanged,
-                          ),
-                          if (discount > 0)
-                            _TotalRow(
-                                label: 'Discount',
-                                value: '-${currency.format(discount)}'),
-                          Wrap(spacing: 8, runSpacing: 8, children: [
-                            pos_ui.OutlinedButton(
-                                onPressed: onSave, child: const Text('Save')),
-                            pos_ui.DangerButton.outlined(
-                                onPressed: onDiscard,
-                                child: const Text('Discard')),
-                            if (onCancel != null)
-                              pos_ui.DangerButton.outlined(
-                                  onPressed: onCancel,
-                                  child: const Text('Cancel Order')),
-                          ]),
-                        ])),
-                const SizedBox(height: 6),
-                _TotalRow(
-                    label: 'Total',
-                    value: currency.format(total),
-                    emphasized: true),
-                const SizedBox(height: 8),
-                pos_ui.PosActionButton(
-                    onPressed: onPay, child: const Text('Review & Pay')),
-              ]));
-    }
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerLow,
-        border: Border(
-          top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-        ),
-      ),
-      child: Column(
-        children: [
-          _TotalRow(label: 'Subtotal', value: currency.format(subtotal)),
-          OpenOrderDiscountControls(
-            subtotal: subtotal,
-            discountTotal: discount,
-            selectedOffer: discountOffer,
-            branchId: branchId,
-            onChanged: onDiscountChanged,
-          ),
-          if (discount > 0)
-            _TotalRow(
-              label: 'Discount',
-              value: '-${currency.format(discount)}',
-            ),
-          const SizedBox(height: 8),
-          _TotalRow(
-            label: 'Total',
-            value: currency.format(total),
-            emphasized: true,
-          ),
-          if (onCancel != null) ...[
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: pos_ui.DangerButton.outlined(
-                onPressed: onCancel,
-                child: const Text('Cancel Order'),
-              ),
-            ),
-          ],
-          const SizedBox(height: 12),
-          Row(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            border: Border(
+                top: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant))),
+        child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: pos_ui.DangerButton.outlined(
-                  onPressed: onDiscard,
-                  child: const Text('Discard'),
-                ),
+              _TotalRow(
+                  label: context.tr('Subtotal'),
+                  value: currency.format(subtotal)),
+              InlineDiscountControls(
+                subtotal: subtotal,
+                discountTotal: discount,
+                selectedOffer: discountOffer,
+                branchId: branchId,
+                onChanged: onDiscountChanged,
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: pos_ui.OutlinedButton(
-                  onPressed: onSave,
-                  child: const Text('Save'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: pos_ui.PosActionButton(
-              onPressed: onPay,
-              child: const Text('Review & Pay'),
-            ),
-          ),
-        ],
-      ),
-    );
+              Material(
+                  color: Theme.of(context).colorScheme.surface,
+                  child: ExpansionTile(
+                      tilePadding: EdgeInsets.zero,
+                      title: Text(context.tr('Order actions'),
+                          style: const TextStyle(fontSize: 13)),
+                      children: [
+                        Wrap(spacing: 8, runSpacing: 8, children: [
+                          pos_ui.OutlinedButton(
+                              onPressed: onSave,
+                              child: Text(context.tr('Save'))),
+                          pos_ui.DangerButton.outlined(
+                              onPressed: onDiscard,
+                              child: Text(context.tr('Discard'))),
+                          if (onCancel != null)
+                            pos_ui.DangerButton.outlined(
+                                onPressed: onCancel,
+                                child: Text(context.tr('Cancel Order'))),
+                        ]),
+                      ])),
+              if (!pin)
+                _PaymentFooter(value: currency.format(total), onPay: onPay),
+            ]));
   }
 }
 
@@ -1453,12 +1323,12 @@ class _ErrorView extends StatelessWidget {
         children: [
           const Icon(Icons.error_outline, size: 48),
           const SizedBox(height: 16),
-          Text(message),
+          Text(context.tr(message)),
           const SizedBox(height: 16),
           pos_ui.OutlinedButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh),
-            label: const Text('Try Again'),
+            label: Text(context.tr('Try Again')),
           ),
         ],
       ),

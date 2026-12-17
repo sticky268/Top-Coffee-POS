@@ -82,6 +82,64 @@ class MenuManagementTest extends TestCase
         $this->assertDatabaseCount('orders', 1);
     }
 
+    public function test_fixed_preset_round_trip_is_branch_specific_and_does_not_create_an_order(): void
+    {
+        $other = Branch::factory()->create(['business_id' => $this->branch->business_id]);
+        $this->user->branches()->attach($other->id, ['is_primary' => false]);
+        $branch = $this->branch->id;
+        $payload = [
+            'branch_id' => $branch, 'name' => 'Local offer', 'type' => 'fixed',
+            'value' => '0.50', 'is_active' => true, 'requires_manager' => false,
+            'all_branches' => false,
+        ];
+        $endpoint = '/api/v1/menu/discounts';
+        $id = $this->postJson($endpoint, $payload)->assertOk()->json('data.id');
+        $this->assertNotNull($id);
+        $this->getJson("/api/v1/menu?branch_id=$branch")->assertOk()
+            ->assertJsonPath('data.discounts.0.id', $id);
+        $this->getJson("$endpoint?branch_id=$branch")->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $id)
+            ->assertJsonPath('data.0.value', '0.50');
+        $this->getJson("$endpoint?branch_id={$other->id}")->assertOk()->assertJsonCount(0, 'data');
+        $this->assertSame(50, app(MenuSaleService::class)->discount($id, 350, $branch, 0));
+        $this->putJson("$endpoint/$id", [...$payload, 'is_active' => false])->assertOk();
+        $this->getJson("$endpoint?branch_id=$branch")->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson("/api/v1/menu?branch_id=$branch")->assertOk()
+            ->assertJsonPath('data.discounts.0.is_active', false);
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_preset_writes_respect_menu_and_branch_permissions(): void
+    {
+        $payload = [
+            'branch_id' => $this->branch->id, 'name' => 'Local offer', 'type' => 'fixed',
+            'value' => '0.50', 'is_active' => true, 'requires_manager' => false,
+            'all_branches' => true,
+        ];
+        $this->postJson('/api/v1/menu/discounts', $payload)->assertForbidden();
+        $this->user->revokePermissionTo('products.manage');
+        $this->postJson('/api/v1/menu/discounts', [...$payload, 'all_branches' => false])->assertForbidden();
+        $this->assertDatabaseCount('menu_discounts', 0);
+    }
+
+    public function test_manager_offer_rejects_cashier_then_applies_for_manager(): void
+    {
+        $id = $this->postJson('/api/v1/menu/discounts', [
+            'branch_id' => $this->branch->id, 'name' => 'Manager offer',
+            'type' => 'percent', 'value' => '10.00', 'is_active' => true,
+            'requires_manager' => true, 'all_branches' => false,
+        ])->assertOk()->json('data.id');
+        $payload = [
+            'order_type' => 'takeaway', 'branch_id' => $this->branch->id,
+            'items' => [['product_id' => $this->product->id, 'quantity' => 1]],
+            'menu_discount_id' => $id, 'payment' => ['method' => 'cash'],
+        ];
+        $this->postJson('/api/v1/orders', $payload)->assertForbidden();
+        $this->assertDatabaseCount('orders', 0);
+        $this->user->assignRole(\Spatie\Permission\Models\Role::findOrCreate('manager', 'web'));
+        $this->postJson('/api/v1/orders', $payload)->assertCreated()->assertJsonPath('data.total', 3.37);
+    }
+
     public function test_discounts_enforce_schedule_branch_scope_and_exact_percentage_rounding(): void
     {
         $this->travelTo(now('UTC')->setDate(2026, 10, 21)->setTime(18, 0)); // Oct 22 in branch.

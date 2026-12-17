@@ -52,6 +52,193 @@ class CafeOperationsTest extends TestCase
         return Ingredient::create(['branch_id' => ($branch ?? $this->branch)->id, 'unit_id' => $u->id, 'name' => $name, 'reorder_threshold' => 1, 'is_active' => true]);
     }
 
+    private function splitLatteSale(int $shift, int $milkStock = 1000): array
+    {
+        $category = Category::create(['name' => 'Coffee']);
+        $product = Product::create(['category_id' => $category->id, 'name' => 'Latte',
+            'base_price' => '3.50', 'is_active' => true]);
+        $product->branches()->attach($this->branch->id, ['is_available' => true]);
+        $beans = $this->ingredient('Beans', null, 'g');
+        $milk = $this->ingredient('Milk', null, 'ml');
+        foreach ([[$beans, 500, 18, 0.02], [$milk, $milkStock, 150, 0.002]] as [$ingredient, $stock, $usage, $cost]) {
+            app(StockMovementService::class)->record($ingredient, 'purchase', $stock, $this->actor->id, 'Opening stock', null, $cost);
+            RecipeItem::create(['branch_id' => $this->branch->id, 'product_id' => $product->id,
+                'ingredient_id' => $ingredient->id, 'quantity_used' => $usage]);
+        }
+        return [$beans, $milk, $this->payload([
+            'shift_id' => $shift, 'order_type' => 'takeaway',
+            'items' => [['product_id' => $product->id, 'quantity' => 2]],
+            'discount_total' => '0.50', 'expected_total' => '6.50',
+            'payment' => ['method' => 'split', 'payments' => [
+                ['method' => 'cash', 'amount' => '2.25', 'tendered' => '5.00'],
+                ['method' => 'qr', 'amount' => '4.25'],
+            ]],
+        ])];
+    }
+
+    public function test_shop_day_reconciles_sales_cancellation_loyalty_stock_and_cash(): void
+    {
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-15 01:00:00 UTC'));
+        $this->actor->givePermissionTo(Permission::firstOrCreate(['name' => 'orders.cancel', 'guard_name' => 'web']));
+        $shift = $this->open(20);
+        [$beans, $milk, $split] = $this->splitLatteSale($shift);
+        $customer = \App\Models\Customer::forceCreate([
+            'business_id' => $this->branch->business_id, 'branch_id' => $this->branch->id,
+            'name' => 'Sample guest', 'phone' => '012345678',
+        ]);
+        \App\Models\LoyaltySetting::create([
+            'branch_id' => $this->branch->id, 'is_enabled' => true, 'points_per_currency_unit' => 1,
+            'points_per_reward_currency_unit' => 100, 'minimum_redeem_points' => 100, 'redemption_enabled' => true,
+        ]);
+        $bill = ['order_type' => 'takeaway', 'items' => $split['items']];
+        $cash = $this->payload($bill + ['shift_id' => $shift, 'expected_total' => '7.00',
+            'payment' => ['method' => 'cash', 'tendered' => '10.00']]);
+        $cashId = $this->postJson('/api/v1/orders', $cash)->assertCreated()->json('data.id');
+        $this->travel(2)->hours();
+        $qr = $this->payload($bill + ['shift_id' => $shift, 'customer_id' => $customer->id,
+            'expected_total' => '7.00', 'payment' => ['method' => 'qr']]);
+        $qrId = $this->postJson('/api/v1/orders', $qr)->assertCreated()->json('data.id');
+        $this->postJson('/api/v1/orders', $qr)->assertCreated()->assertJsonPath('data.id', $qrId);
+        $this->travel(2)->hours();
+        $this->postJson('/api/v1/orders', $split)->assertCreated();
+        $table = \App\Models\RestaurantTable::create(['branch_id' => $this->branch->id,
+            'name' => 'Sample table', 'capacity' => 4, 'status' => 'available', 'is_active' => true]);
+        $held = $this->postJson('/api/v1/orders/hold', $this->payload([
+            'order_type' => 'dine_in', 'table_id' => $table->id, 'items' => $split['items'],
+        ]))->assertCreated()->json('data.id');
+        $this->postJson("/api/v1/orders/$held/cancel")->assertOk()->assertJsonPath('data.status', 'cancelled');
+        $this->assertSame('available', $table->fresh()->status);
+        $refund = $this->payload(['amount' => '1.00', 'reason' => 'Service correction', 'inventory_disposition' => 'consumed']);
+        foreach ([1, 2] as $attempt) {
+            $this->postJson("/api/v1/orders/$cashId/refund", $refund)->assertOk();
+        }
+        $this->travel(5)->hours();
+        $this->assertDatabaseCount('payment_refunds', 1);
+        $this->assertDatabaseCount('payments', 4);
+        $this->assertDatabaseCount('loyalty_transactions', 1);
+        $this->assertDatabaseHas('loyalty_transactions', ['customer_id' => $customer->id, 'order_id' => $qrId, 'points' => 7]);
+        $this->assertEquals(392, $beans->fresh()->current_stock);
+        $this->assertEquals(100, $milk->fresh()->current_stock);
+        $this->postJson("/api/v1/shifts/$shift/close", $this->payload(['counted_cash' => '28.25']))
+            ->assertOk()->assertJsonPath('data.cash_sales', 9.25)->assertJsonPath('data.difference', '0.00');
+        $url = "/api/v1/reports/sales?branch_id={$this->branch->id}&period=today";
+        $this->getJson($url)->assertOk()->assertJsonPath('data.summary.total_orders', 3)
+            ->assertJsonPath('data.summary.gross_sales', '21.00')->assertJsonPath('data.summary.discounts', '0.50')
+            ->assertJsonPath('data.summary.total_sales', '20.50')->assertJsonPath('data.summary.refunds', '1.00')
+            ->assertJsonPath('data.summary.net_sales', '19.50')->assertJsonPath('data.summary.payment_difference', '0.00');
+        $this->getJson($url.'&report=profit')->assertOk()->assertJsonPath('data.summary.cogs', '3.960000')
+            ->assertJsonPath('data.summary.gross_profit', '15.540000');
+    }
+
+    public function test_daily_sales_profit_and_expenses_reconcile_after_discount_and_consumed_refund(): void
+    {
+        // 00:15 in Phnom Penh on the 16th, still the 15th in UTC.
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-15 17:15:00 UTC'));
+        $this->actor->givePermissionTo(Permission::firstOrCreate(['name' => 'expenses.manage', 'guard_name' => 'web']));
+        $category = \App\Models\ExpenseCategory::forceCreate([
+            'business_id' => $this->branch->business_id, 'name' => 'Utilities',
+        ]);
+        $shift = $this->open();
+        [$beans, $milk, $sale] = $this->splitLatteSale($shift);
+        $id = $this->postJson('/api/v1/orders', $sale)->assertCreated()->json('data.id');
+        $refund = $this->payload(['amount' => '1.00', 'reason' => 'Service correction', 'inventory_disposition' => 'consumed']);
+        $this->postJson("/api/v1/orders/$id/refund", $refund)->assertOk();
+        $this->postJson("/api/v1/orders/$id/refund", $refund)->assertOk();
+        foreach (['2026-12-15' => '8.00', '2026-12-16' => '1.25'] as $date => $amount) {
+            $expense = $this->payload(['category_id' => $category->id, 'amount' => $amount, 'spent_at' => $date]);
+            $this->postJson('/api/v1/expenses', $expense)->assertCreated();
+            $this->postJson('/api/v1/expenses', $expense)->assertCreated();
+        }
+        $this->assertDatabaseCount('expenses', 2);
+        $this->assertDatabaseCount('payment_refunds', 1);
+        $this->assertEquals(464, $beans->fresh()->current_stock);
+        $this->assertEquals(700, $milk->fresh()->current_stock);
+        $url = "/api/v1/reports/sales?branch_id={$this->branch->id}&period=today";
+        $this->getJson($url)->assertOk()
+            ->assertJsonPath('data.summary.total_orders', 1)
+            ->assertJsonPath('data.summary.gross_sales', '7.00')
+            ->assertJsonPath('data.summary.discounts', '0.50')
+            ->assertJsonPath('data.summary.total_sales', '6.50')
+            ->assertJsonPath('data.summary.refunds', '1.00')
+            ->assertJsonPath('data.summary.net_sales', '5.50')
+            ->assertJsonPath('data.summary.payment_difference', '0.00');
+        $profit = $this->getJson($url.'&report=profit')->assertOk()
+            ->assertJsonPath('data.summary.revenue', '5.50')
+            ->assertJsonPath('data.summary.cogs', '1.320000')
+            ->assertJsonPath('data.summary.gross_profit', '4.180000')
+            ->assertJsonPath('data.summary.margin_percent', '76.00');
+        $expenses = $this->getJson("/api/v1/expenses/summary?branch_id={$this->branch->id}")
+            ->assertOk()->assertJsonPath('data.today', 1.25);
+        // Expenses are reported separately from gross profit.
+        $this->assertSame(293, (int) round(100 * $profit->json('data.summary.gross_profit'))
+            - (int) round(100 * $expenses->json('data.today')));
+    }
+
+    public function test_split_sale_and_later_shift_restock_reconcile_once_at_original_recipe_quantities(): void
+    {
+        $shift = $this->open(20);
+        [$beans, $milk, $sale] = $this->splitLatteSale($shift);
+        $id = $this->postJson('/api/v1/orders', $sale)->assertCreated()->json('data.id');
+        $this->postJson('/api/v1/orders', $sale)->assertCreated()->assertJsonPath('data.id', $id);
+        $this->assertDatabaseCount('payments', 2);
+        $this->assertDatabaseCount('stock_movements', 4);
+        $this->assertEquals(464, $beans->fresh()->current_stock);
+        $this->assertEquals(700, $milk->fresh()->current_stock);
+        $line = OrderItem::where('order_id', $id)->sole();
+        $this->assertEquals(1.32, $line->ingredient_cost);
+        $this->postJson("/api/v1/shifts/$shift/close", $this->payload(['counted_cash' => '22.25']))
+            ->assertOk()->assertJsonPath('data.cash_sales', 2.25)->assertJsonPath('data.difference', '0.00');
+
+        $next = $this->open(10);
+        RecipeItem::where('ingredient_id', $beans->id)->update(['quantity_used' => 20]);
+        $refund = $this->payload(['amount' => '6.50', 'reason' => 'Not prepared', 'inventory_disposition' => 'restock']);
+        for ($attempt = 0; $attempt < 2; $attempt++) {
+            $this->postJson("/api/v1/orders/$id/refund", $refund)->assertOk()->assertJsonPath('data.net_paid', 0);
+        }
+        $this->assertDatabaseCount('payment_refunds', 2);
+        $this->assertDatabaseCount('stock_movements', 6);
+        $this->assertEquals(500, $beans->fresh()->current_stock);
+        $this->assertEquals(1000, $milk->fresh()->current_stock);
+        $this->assertSame($line->recipe_usage_snapshot, $line->fresh()->recipe_usage_snapshot);
+        $this->postJson("/api/v1/shifts/$next/close", $this->payload(['counted_cash' => '7.75']))
+            ->assertOk()->assertJsonPath('data.cash_refunds', 2.25)->assertJsonPath('data.difference', '0.00');
+        $this->getJson("/api/v1/shifts?branch_id={$this->branch->id}&shift_id=$shift")
+            ->assertOk()->assertJsonPath('data.0.live_expected_cash', 22.25)->assertJsonPath('data.0.cash_refunds', 0);
+    }
+
+    public function test_insufficient_milk_rolls_back_the_entire_split_sale_and_drawer(): void
+    {
+        $shift = $this->open(20);
+        [$beans, $milk, $sale] = $this->splitLatteSale($shift, 299);
+        $this->postJson('/api/v1/orders', $sale)->assertUnprocessable()
+            ->assertJsonPath('message', 'Insufficient stock for Milk. Check the recipe or replenish stock before retrying.');
+        foreach (['orders', 'order_items', 'payments'] as $table) {
+            $this->assertDatabaseCount($table, 0);
+        }
+        $this->assertDatabaseCount('stock_movements', 2);
+        $this->assertEquals(500, $beans->fresh()->current_stock);
+        $this->assertEquals(299, $milk->fresh()->current_stock);
+        $this->postJson("/api/v1/shifts/$shift/close", $this->payload(['counted_cash' => 20]))
+            ->assertOk()->assertJsonPath('data.difference', '0.00');
+    }
+
+    public function test_retry_after_replenishment_accepts_the_original_sale_once_at_exact_stock(): void
+    {
+        $shift = $this->open(20);
+        [$beans, $milk, $sale] = $this->splitLatteSale($shift, 299);
+        $this->postJson('/api/v1/orders', $sale)->assertUnprocessable();
+        app(StockMovementService::class)->record($milk, 'purchase', 1, $this->actor->id, 'Replenishment', null, 0.002);
+        $id = $this->postJson('/api/v1/orders', $sale)->assertCreated()->json('data.id');
+        $this->postJson('/api/v1/orders', $sale)->assertCreated()->assertJsonPath('data.id', $id);
+        $this->assertDatabaseCount('orders', 1);
+        $this->assertDatabaseCount('payments', 2);
+        $this->assertDatabaseCount('stock_movements', 5);
+        $this->assertEquals(0, $milk->fresh()->current_stock);
+        $this->assertEquals(464, $beans->fresh()->current_stock);
+        $this->postJson("/api/v1/shifts/$shift/close", $this->payload(['counted_cash' => '22.25']))
+            ->assertOk()->assertJsonPath('data.difference', '0.00');
+    }
+
     public function test_open_is_idempotent_and_conflicting_payload_is_rejected(): void
     {
         $input = $this->payload(['opening_cash' => 20]);

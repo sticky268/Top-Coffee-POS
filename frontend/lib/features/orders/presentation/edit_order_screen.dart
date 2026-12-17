@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -32,7 +33,7 @@ class EditOrderScreen extends ConsumerWidget {
         : 'Adjust Completed Order';
 
     return Scaffold(
-      appBar: PageAppBar(title: Text(title)),
+      appBar: PageAppBar(title: Text(context.tr(title))),
       body: PageContent(
         maxWidth: 800,
         child: switch (orderState) {
@@ -225,7 +226,7 @@ class _EditCartPanel extends ConsumerWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text('Edited Order', style: theme.textTheme.titleMedium),
+                child: Text(context.tr('Edited Order'), style: theme.textTheme.titleMedium),
               ),
               if (!state.isEmpty)
                 pos_ui.DangerButton.outlinedIcon(
@@ -233,15 +234,15 @@ class _EditCartPanel extends ConsumerWidget {
                       ? null
                       : () => _confirmClear(context, controller),
                   icon: const Icon(Icons.delete_outline, size: 18),
-                  label: const Text('Clear'),
+                  label: Text(context.tr('Clear')),
                 ),
             ],
           ),
         ),
         Expanded(
           child: state.isEmpty
-              ? const Center(
-                  child: Text('Order must contain at least one item'),
+              ? Center(
+                  child: Text(context.tr('Order must contain at least one item')),
                 )
               : ListView.separated(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -263,7 +264,7 @@ class _EditCartPanel extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _SummaryLine(
-                label: 'Subtotal',
+                label: context.tr('Subtotal'),
                 value: currency.format(state.subtotal),
               ),
               _DiscountEditor(
@@ -275,7 +276,7 @@ class _EditCartPanel extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Total', style: theme.textTheme.titleMedium),
+                  Text(context.tr('Total'), style: theme.textTheme.titleMedium),
                   Text(
                     currency.format(state.total),
                     style: theme.textTheme.titleLarge?.copyWith(
@@ -299,7 +300,7 @@ class _EditCartPanel extends ConsumerWidget {
                       onPressed: state.isSaving
                           ? null
                           : () => Navigator.of(context).pop(),
-                      child: const Text('Cancel'),
+                      child: Text(context.tr('Cancel')),
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -314,7 +315,7 @@ class _EditCartPanel extends ConsumerWidget {
                               height: 18,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Save Changes'),
+                          : Text(context.tr('Save Changes')),
                     ),
                   ),
                 ],
@@ -333,16 +334,16 @@ class _EditCartPanel extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Clear edited order?'),
-        content: const Text('This removes all items from the edited order.'),
+        title: Text(context.tr('Clear edited order?')),
+        content: Text(context.tr('This removes all items from the edited order.')),
         actions: [
           pos_ui.SecondaryButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.tr('Cancel')),
           ),
           pos_ui.PrimaryButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Clear'),
+            child: Text(context.tr('Clear')),
           ),
         ],
       ),
@@ -478,7 +479,8 @@ class _DiscountEditorState extends State<_DiscountEditor> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Discount', style: theme.textTheme.bodyMedium),
+                  Text(context.tr('Discount'),
+                      style: theme.textTheme.bodyMedium),
                   if (widget.value > 0)
                     Text(
                       '- ${NumberFormat.currency(symbol: '\$').format(widget.value)}',
@@ -492,7 +494,7 @@ class _DiscountEditorState extends State<_DiscountEditor> {
               onPressed:
                   widget.enabled ? () => setState(() => _editing = true) : null,
               icon: const Icon(Icons.discount_outlined),
-              label: Text(widget.value > 0 ? 'Edit discount' : 'Add discount'),
+              label: Text(widget.value > 0 ? context.tr('Edit discount') : context.tr('Add discount')),
             ),
           ],
         ),
@@ -503,7 +505,7 @@ class _DiscountEditorState extends State<_DiscountEditor> {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          Text('Discount', style: theme.textTheme.bodyMedium),
+          Text(context.tr('Discount'), style: theme.textTheme.bodyMedium),
           const SizedBox(width: 16),
           Expanded(
             child: TextField(
@@ -578,12 +580,12 @@ class _ErrorView extends StatelessWidget {
             Icon(Icons.error_outline, size: 40, color: theme.colorScheme.error),
             const SizedBox(height: 16),
             Text(
-              'Could not load this order',
+              context.tr('Could not load this order'),
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: 4),
             Text(
-              message,
+              context.tr(message),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium,
             ),
@@ -591,7 +593,7 @@ class _ErrorView extends StatelessWidget {
             pos_ui.PrimaryButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(context.tr('Retry')),
             ),
           ],
         ),

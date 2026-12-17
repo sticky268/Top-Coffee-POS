@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -79,13 +80,12 @@ class _LoyaltySettingsScreenState extends ConsumerState<LoyaltySettingsScreen> {
         _isEnabled = settings.isEnabled;
         _redemptionEnabled = settings.redemptionEnabled;
 
-        _pointsPerCurrencyController.text = settings.pointsPerCurrencyUnit
-            .toString();
-        _pointsPerRewardCurrencyController.text = settings
-            .pointsPerRewardCurrencyUnit
-            .toString();
-        _minimumRedeemPointsController.text = settings.minimumRedeemPoints
-            .toString();
+        _pointsPerCurrencyController.text =
+            settings.pointsPerCurrencyUnit.toString();
+        _pointsPerRewardCurrencyController.text =
+            settings.pointsPerRewardCurrencyUnit.toString();
+        _minimumRedeemPointsController.text =
+            settings.minimumRedeemPoints.toString();
         _expirationMonthsController.text =
             settings.expirationMonths?.toString() ?? '';
         _isLoading = false;
@@ -106,8 +106,8 @@ class _LoyaltySettingsScreenState extends ConsumerState<LoyaltySettingsScreen> {
 
     if (branch == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Select a specific branch before saving.'),
+        SnackBar(
+          content: Text(context.tr('Select a specific branch before saving.')),
         ),
       );
       return;
@@ -124,9 +124,8 @@ class _LoyaltySettingsScreenState extends ConsumerState<LoyaltySettingsScreen> {
     );
 
     final expirationText = _expirationMonthsController.text.trim();
-    final expirationMonths = expirationText.isEmpty
-        ? null
-        : int.tryParse(expirationText);
+    final expirationMonths =
+        expirationText.isEmpty ? null : int.tryParse(expirationText);
 
     if (pointsPerCurrency == null ||
         pointsPerRewardCurrency == null ||
@@ -140,9 +139,7 @@ class _LoyaltySettingsScreenState extends ConsumerState<LoyaltySettingsScreen> {
     });
 
     try {
-      final settings = await ref
-          .read(loyaltyRepositoryProvider)
-          .updateSettings(
+      final settings = await ref.read(loyaltyRepositoryProvider).updateSettings(
             isEnabled: _isEnabled,
             pointsPerCurrencyUnit: pointsPerCurrency,
             pointsPerRewardCurrencyUnit: pointsPerRewardCurrency,
@@ -160,7 +157,8 @@ class _LoyaltySettingsScreenState extends ConsumerState<LoyaltySettingsScreen> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Loyalty settings saved successfully.')),
+        SnackBar(
+            content: Text(context.tr('Loyalty settings saved successfully.'))),
       );
     } catch (e) {
       if (!mounted) return;
@@ -170,7 +168,9 @@ class _LoyaltySettingsScreenState extends ConsumerState<LoyaltySettingsScreen> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Unable to save loyalty settings: $e')),
+        SnackBar(
+            content:
+                Text('${context.tr('Unable to save loyalty settings')}: $e')),
       );
     }
   }
@@ -181,7 +181,7 @@ class _LoyaltySettingsScreenState extends ConsumerState<LoyaltySettingsScreen> {
     final currentBranch = ref.watch(currentBranchProvider);
 
     return Scaffold(
-      appBar: const PageAppBar(title: Text('Loyalty Settings')),
+      appBar: PageAppBar(title: Text(context.tr('Loyalty Settings'))),
       body: PageContent(
         maxWidth: 800,
         child: _isLoading
@@ -196,7 +196,8 @@ class _LoyaltySettingsScreenState extends ConsumerState<LoyaltySettingsScreen> {
                         child: ListTile(
                           leading: const Icon(Icons.store_outlined),
                           title: Text(currentBranch.name),
-                          subtitle: Text('Branch ${currentBranch.code}'),
+                          subtitle: Text(
+                              '${context.tr('Branch')} ${currentBranch.code}'),
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -206,7 +207,7 @@ class _LoyaltySettingsScreenState extends ConsumerState<LoyaltySettingsScreen> {
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Text(
-                            _errorMessage!,
+                            context.tr(_errorMessage!),
                             style: TextStyle(color: theme.colorScheme.error),
                           ),
                         ),
@@ -220,7 +221,7 @@ class _LoyaltySettingsScreenState extends ConsumerState<LoyaltySettingsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Loyalty Program',
+                              context.tr('Loyalty Program'),
                               style: theme.textTheme.titleMedium,
                             ),
                             const SizedBox(height: 8),
@@ -228,9 +229,10 @@ class _LoyaltySettingsScreenState extends ConsumerState<LoyaltySettingsScreen> {
                               child: Column(
                                 children: [
                                   SwitchListTile(
-                                    title: const Text('Enable Loyalty'),
-                                    subtitle: const Text(
-                                      'Allow customers to earn and use loyalty points.',
+                                    title: Text(context.tr('Enable Loyalty')),
+                                    subtitle: Text(
+                                      context.tr(
+                                          'Allow customers to earn and use loyalty points.'),
                                     ),
                                     value: _isEnabled,
                                     onChanged: _isSaving
@@ -243,9 +245,11 @@ class _LoyaltySettingsScreenState extends ConsumerState<LoyaltySettingsScreen> {
                                   ),
                                   const Divider(height: 1),
                                   SwitchListTile(
-                                    title: const Text('Enable Redemption'),
-                                    subtitle: const Text(
-                                      'Allow customers to redeem points for rewards.',
+                                    title:
+                                        Text(context.tr('Enable Redemption')),
+                                    subtitle: Text(
+                                      context.tr(
+                                          'Allow customers to redeem points for rewards.'),
                                     ),
                                     value: _redemptionEnabled,
                                     onChanged: _isSaving
@@ -260,7 +264,8 @@ class _LoyaltySettingsScreenState extends ConsumerState<LoyaltySettingsScreen> {
                               ),
                             ),
                             const SizedBox(height: 16),
-                            Text('Points', style: theme.textTheme.titleMedium),
+                            Text(context.tr('Points'),
+                                style: theme.textTheme.titleMedium),
                             const SizedBox(height: 8),
                             Card(
                               child: Padding(
@@ -272,12 +277,13 @@ class _LoyaltySettingsScreenState extends ConsumerState<LoyaltySettingsScreen> {
                                       enabled: !_isSaving,
                                       keyboardType:
                                           const TextInputType.numberWithOptions(
-                                            decimal: true,
-                                          ),
-                                      decoration: const InputDecoration(
-                                        labelText: 'Points per currency unit',
+                                        decimal: true,
+                                      ),
+                                      decoration: InputDecoration(
+                                        labelText: context
+                                            .tr('Points per currency unit'),
                                         helperText:
-                                            'Example: 1 point for every currency unit spent.',
+                                            context.tr('Example: 1 point for every currency unit spent.'),
                                       ),
                                       validator: (value) {
                                         final number = double.tryParse(
@@ -296,13 +302,13 @@ class _LoyaltySettingsScreenState extends ConsumerState<LoyaltySettingsScreen> {
                                       enabled: !_isSaving,
                                       keyboardType:
                                           const TextInputType.numberWithOptions(
-                                            decimal: true,
-                                          ),
-                                      decoration: const InputDecoration(
+                                        decimal: true,
+                                      ),
+                                      decoration: InputDecoration(
                                         labelText:
-                                            'Points required per reward currency unit',
+                                            context.tr('Points required per reward currency unit'),
                                         helperText:
-                                            'Example: 100 points = 1 reward currency unit.',
+                                            context.tr('Example: 100 points = 1 reward currency unit.'),
                                       ),
                                       validator: (value) {
                                         final number = double.tryParse(
@@ -320,8 +326,9 @@ class _LoyaltySettingsScreenState extends ConsumerState<LoyaltySettingsScreen> {
                                           _minimumRedeemPointsController,
                                       enabled: !_isSaving,
                                       keyboardType: TextInputType.number,
-                                      decoration: const InputDecoration(
-                                        labelText: 'Minimum points to redeem',
+                                      decoration: InputDecoration(
+                                        labelText: context
+                                            .tr('Minimum points to redeem'),
                                       ),
                                       validator: (value) {
                                         final number = int.tryParse(
@@ -338,10 +345,11 @@ class _LoyaltySettingsScreenState extends ConsumerState<LoyaltySettingsScreen> {
                                       controller: _expirationMonthsController,
                                       enabled: !_isSaving,
                                       keyboardType: TextInputType.number,
-                                      decoration: const InputDecoration(
-                                        labelText: 'Point expiration (months)',
+                                      decoration: InputDecoration(
+                                        labelText: context
+                                            .tr('Point expiration (months)'),
                                         helperText:
-                                            'Leave empty if points never expire.',
+                                            context.tr('Leave empty if points never expire.'),
                                       ),
                                       validator: (value) {
                                         final text = value?.trim() ?? '';
@@ -366,7 +374,7 @@ class _LoyaltySettingsScreenState extends ConsumerState<LoyaltySettingsScreen> {
                                 isLoading: _isSaving,
                                 icon: const Icon(Icons.save_outlined),
                                 label: Text(
-                                  _isSaving ? 'Saving...' : 'Save Changes',
+                                  _isSaving ? context.tr('Saving...') : context.tr('Save Changes'),
                                 ),
                               ),
                             ),

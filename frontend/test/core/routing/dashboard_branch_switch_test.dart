@@ -79,7 +79,7 @@ void main() {
       expect(selectors, findsOneWidget);
       await tester.tap(selectors);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('BKK1 (PP-02)').last);
+      await tester.tap(find.text('BKK1').last);
       await tester.pumpAndSettle();
       expect(container.read(currentBranchProvider)?.id, 2);
 

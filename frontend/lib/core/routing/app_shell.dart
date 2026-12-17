@@ -6,7 +6,6 @@ import '../../features/pos/data/pos_repository.dart';
 import '../../features/dashboard/presentation/widgets/dashboard_navigation.dart';
 import '../widgets/page_app_bar.dart';
 import '../theme/app_colors.dart';
-import '../theme/coffee_studio_theme.dart';
 
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.child, required this.selectedRoute});
@@ -60,7 +59,6 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   Widget build(BuildContext context) {
     final home = widget.selectedRoute == '/home';
-    final studio = CoffeeStudioTheme.active(context);
     final counter = home;
     final usingCache = ref.watch(cachedCatalogProvider);
     final content = Column(
@@ -81,7 +79,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       builder: (context, constraints) {
         final isDesktop = constraints.maxWidth >= 900;
 
-        if (!isDesktop || (counter && !studio)) {
+        if (!isDesktop) {
           return Scaffold(
             key: _drawerKey,
             onDrawerChanged: _drawerChanged,
@@ -124,9 +122,8 @@ class _AppShellState extends ConsumerState<AppShell> {
             children: [
               DashboardNavigation(
                 selectedRoute: widget.selectedRoute,
-                compact: studio &&
-                    !home &&
-                    MediaQuery.textScalerOf(context).scale(14) <= 20,
+                compact:
+                    !home && MediaQuery.textScalerOf(context).scale(14) <= 20,
               ),
               Expanded(child: content),
             ],

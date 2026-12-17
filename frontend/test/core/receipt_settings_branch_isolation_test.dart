@@ -9,6 +9,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
 
     const branchA = ReceiptSettings(
+      bilingual: true,
       businessName: 'EZ POS',
       branchName: 'Riverside Receipt',
       logoPosition: 'Center',
@@ -74,6 +75,8 @@ void main() {
     final loadedA = await ReceiptSettings.load(branchKey: 'PP-01');
     final loadedB = await ReceiptSettings.load(branchKey: 'PP-02');
 
+    expect(loadedA.bilingual, isTrue);
+    expect(loadedB.bilingual, isFalse);
     expect(loadedA.branchName, 'Riverside Receipt');
     expect(loadedA.footer, 'Riverside footer');
     expect(loadedA.printerIpAddress, '192.168.1.111');

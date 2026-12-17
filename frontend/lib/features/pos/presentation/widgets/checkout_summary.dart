@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 /// Presentation only: callers provide the already calculated currency value.
@@ -8,10 +9,11 @@ class CheckoutAmountRow extends StatelessWidget {
     required this.value,
     this.emphasized = false,
     this.valueColor,
+    this.labelColor,
   });
   final String label, value;
   final bool emphasized;
-  final Color? valueColor;
+  final Color? valueColor, labelColor;
 
   @override
   Widget build(BuildContext context) {
@@ -19,25 +21,26 @@ class CheckoutAmountRow extends StatelessWidget {
     final labelText = Text(
       label,
       style: theme.textTheme.bodyMedium?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
+        color: labelColor ?? theme.colorScheme.onSurfaceVariant,
       ),
     );
     final valueText = Text(
       value,
       maxLines: 1,
       softWrap: false,
-      style:
-          (emphasized
-                  ? theme.textTheme.headlineSmall
-                  : theme.textTheme.bodyLarge)
-              ?.copyWith(fontWeight: FontWeight.w700, color: valueColor),
+      style: (emphasized
+              ? theme.textTheme.headlineSmall
+              : theme.textTheme.bodyLarge)
+          ?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: valueColor,
+              fontFeatures: const [FontFeature.tabularFigures()]),
     );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final stacked =
-              MediaQuery.textScalerOf(context).scale(14) > 20 ||
+          final stacked = MediaQuery.textScalerOf(context).scale(14) > 20 ||
               constraints.maxWidth < 240 ||
               (value.length > 10 && constraints.maxWidth < 420);
           if (stacked) {
@@ -86,20 +89,106 @@ class CheckoutTotalCard extends StatelessWidget {
   final String label, value;
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: theme.colorScheme.primaryContainer,
+        gradient: const LinearGradient(
+          colors: [Color(0xff245851), Color(0xff123633)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        border: Border.all(color: const Color(0x337ddfc2)),
         borderRadius: BorderRadius.circular(16),
       ),
       child: CheckoutAmountRow(
-        label: label,
+        label: context.tr(label),
         value: value,
         emphasized: true,
-        valueColor: theme.colorScheme.onPrimaryContainer,
+        labelColor: const Color(0xffd1ece4),
+        valueColor: Colors.white,
       ),
     );
+  }
+}
+
+class CheckoutChange extends StatelessWidget {
+  const CheckoutChange(
+      {super.key, required this.change, required this.format, this.equivalent});
+  final double? change;
+  final String Function(double) format;
+  final String? equivalent;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final short = (change ?? 0) < 0;
+    final accent = change == null
+        ? theme.colorScheme.onSurfaceVariant
+        : short
+            ? theme.colorScheme.error
+            : checkoutSavingsColor(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: .09),
+        border: Border.all(color: accent.withValues(alpha: .24)),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        CheckoutAmountRow(
+            label: context.tr(short ? 'Short by' : 'Change'),
+            value: change == null ? '—' : format(change!.abs()),
+            labelColor: accent,
+            valueColor: accent,
+            emphasized: true),
+        if (equivalent != null)
+          Text(equivalent!,
+              textAlign: TextAlign.end,
+              style: theme.textTheme.bodyMedium?.copyWith(color: accent)),
+      ]),
+    );
+  }
+}
+
+Color checkoutSavingsColor(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xff91e3c9)
+        : const Color(0xff095945);
+
+class TenderShortcuts extends StatelessWidget {
+  const TenderShortcuts(
+      {super.key,
+      required this.labels,
+      required this.onSelected,
+      this.compact = false});
+  final List<String> labels;
+  final ValueChanged<int>? onSelected;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    if (labels.isEmpty) return const SizedBox.shrink();
+    return LayoutBuilder(builder: (context, box) {
+      final minWidth =
+          MediaQuery.textScalerOf(context).scale(compact ? 120 : 155);
+      final count =
+          ((box.maxWidth + 8) / (minWidth + 8)).floor().clamp(1, labels.length);
+      return Wrap(spacing: 8, runSpacing: 8, children: [
+        for (var i = 0; i < labels.length; i++)
+          SizedBox(
+              width: (box.maxWidth - 8 * (count - 1)) / count,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(13))),
+                onPressed: onSelected == null ? null : () => onSelected!(i),
+                child: Text(labels[i], textAlign: TextAlign.center),
+              )),
+      ]);
+    });
   }
 }
 
@@ -128,11 +217,12 @@ class CheckoutChoiceSelector extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
-        final columns = largeText
+        if (choices.isEmpty) return const SizedBox.shrink();
+        final columns = largeText || choices.length == 1
             ? 1
             : constraints.maxWidth >= 600
-            ? choices.length
-            : 2;
+                ? choices.length
+                : 2;
         final width = (constraints.maxWidth - (columns - 1) * 8) / columns;
         return Wrap(
           spacing: 8,
@@ -154,20 +244,27 @@ class CheckoutChoiceSelector extends StatelessWidget {
                         horizontal: 12,
                         vertical: 12,
                       ),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15)),
                       backgroundColor: selected == choice.value
-                          ? theme.colorScheme.primaryContainer
-                          : theme.colorScheme.surface,
+                          ? checkoutSavingsColor(context).withValues(alpha: .12)
+                          : theme.colorScheme.surfaceContainerLow,
                       foregroundColor: selected == choice.value
-                          ? theme.colorScheme.onPrimaryContainer
+                          ? checkoutSavingsColor(context)
                           : theme.colorScheme.onSurface,
                       side: BorderSide(
                         color: selected == choice.value
-                            ? theme.colorScheme.primary
+                            ? checkoutSavingsColor(context)
                             : theme.colorScheme.outlineVariant,
                       ),
                     ),
-                    icon: Icon(choice.icon, size: 20),
-                    label: Text(choice.label, textAlign: TextAlign.center),
+                    icon: Icon(
+                        selected == choice.value
+                            ? Icons.check_circle_rounded
+                            : choice.icon,
+                        size: 20),
+                    label: Text(context.tr(choice.label),
+                        textAlign: TextAlign.center),
                   ),
                 ),
               ),

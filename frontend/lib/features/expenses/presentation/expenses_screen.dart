@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -55,9 +56,7 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
   }
 
   Future<void> _search() async {
-    await ref
-        .read(expensesListControllerProvider.notifier)
-        .applyFilters(
+    await ref.read(expensesListControllerProvider.notifier).applyFilters(
           search: _searchController.text.trim().isEmpty
               ? null
               : _searchController.text.trim(),
@@ -79,19 +78,19 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
 
     return Scaffold(
       appBar: PageAppBar(
-        title: const Text(
-          'Expenses',
-          style: TextStyle(fontWeight: FontWeight.w700),
+        title: Text(
+          context.tr('Expenses'),
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         actions: [
           pos_ui.IconButton(
             onPressed: _openAddExpense,
-            tooltip: 'Add Expense',
+            tooltip: context.tr('Add Expense'),
             icon: const Icon(Icons.add),
           ),
           const SizedBox(width: 8),
           pos_ui.IconButton(
-            tooltip: 'Refresh',
+            tooltip: context.tr('Refresh'),
             onPressed: _refreshExpenses,
             icon: const Icon(Icons.refresh),
           ),
@@ -102,40 +101,40 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
         maxWidth: 1000,
         child: switch (state) {
           ExpensesListLoading() => const Center(
-            child: CircularProgressIndicator(),
-          ),
+              child: CircularProgressIndicator(),
+            ),
           ExpensesListError(:final message) => _ExpensesErrorView(
-            message: message,
-            onRetry: _refreshExpenses,
-          ),
+              message: message,
+              onRetry: _refreshExpenses,
+            ),
           ExpensesListLoaded loaded => _ExpensesContent(
-            state: loaded,
-            summaryState: summaryState,
-            onRefresh: _refreshExpenses,
-            searchController: _searchController,
-            onSearch: _search,
-            categoryId: _categoryId,
-            dateFrom: _dateFrom,
-            dateTo: _dateTo,
-            onCategoryChanged: (value) {
-              setState(() {
-                _categoryId = value;
-              });
-            },
-            onDateRangeChanged: (from, to) {
-              setState(() {
-                _dateFrom = from;
-                _dateTo = to;
-              });
-            },
-            onClearFilters: () {
-              setState(() {
-                _categoryId = null;
-                _dateFrom = null;
-                _dateTo = null;
-              });
-            },
-          ),
+              state: loaded,
+              summaryState: summaryState,
+              onRefresh: _refreshExpenses,
+              searchController: _searchController,
+              onSearch: _search,
+              categoryId: _categoryId,
+              dateFrom: _dateFrom,
+              dateTo: _dateTo,
+              onCategoryChanged: (value) {
+                setState(() {
+                  _categoryId = value;
+                });
+              },
+              onDateRangeChanged: (from, to) {
+                setState(() {
+                  _dateFrom = from;
+                  _dateTo = to;
+                });
+              },
+              onClearFilters: () {
+                setState(() {
+                  _categoryId = null;
+                  _dateFrom = null;
+                  _dateTo = null;
+                });
+              },
+            ),
         },
       ),
     );
@@ -200,9 +199,7 @@ class _ExpensesContentState extends ConsumerState<_ExpensesContent> {
   }
 
   Future<void> _applyFilters() async {
-    await ref
-        .read(expensesListControllerProvider.notifier)
-        .applyFilters(
+    await ref.read(expensesListControllerProvider.notifier).applyFilters(
           categoryId: widget.categoryId,
           dateFrom: widget.dateFrom == null
               ? null
@@ -240,19 +237,19 @@ class _ExpensesContentState extends ConsumerState<_ExpensesContent> {
           child: ListView(
             shrinkWrap: true,
             children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(24, 8, 24, 16),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
                 child: Text(
-                  'Expense Category',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  context.tr('Expense Category'),
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.w700),
                 ),
               ),
               ListTile(
                 leading: const Icon(Icons.apps_outlined),
-                title: const Text('All categories'),
-                trailing: widget.categoryId == null
-                    ? const Icon(Icons.check)
-                    : null,
+                title: Text(context.tr('All categories')),
+                trailing:
+                    widget.categoryId == null ? const Icon(Icons.check) : null,
                 onTap: () => Navigator.pop(context, null),
               ),
               ...categoryState.categories.map(
@@ -319,7 +316,7 @@ class _ExpensesContentState extends ConsumerState<_ExpensesContent> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Delete expense?'),
+          title: Text(context.tr('Delete expense?')),
           content: Text(
             'Delete this ${expense.category?.name ?? 'expense'} '
             'for \$${expense.amount.toStringAsFixed(2)}?',
@@ -327,14 +324,14 @@ class _ExpensesContentState extends ConsumerState<_ExpensesContent> {
           actions: [
             pos_ui.SecondaryButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
+              child: Text(context.tr('Cancel')),
             ),
             pos_ui.DangerButton(
               style: FilledButton.styleFrom(
                 backgroundColor: Theme.of(context).colorScheme.error,
               ),
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Delete'),
+              child: Text(context.tr('Delete')),
             ),
           ],
         );
@@ -349,7 +346,7 @@ class _ExpensesContentState extends ConsumerState<_ExpensesContent> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Expense deleted successfully.')),
+        SnackBar(content: Text(context.tr('Expense deleted successfully.'))),
       );
 
       await widget.onRefresh();
@@ -357,7 +354,9 @@ class _ExpensesContentState extends ConsumerState<_ExpensesContent> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not delete expense: $error')),
+        SnackBar(
+            content: Text(context.tr(
+                'Could not confirm deletion. Refresh the expense list before retrying.'))),
       );
     }
   }
@@ -440,8 +439,7 @@ class _ExpensesContentState extends ConsumerState<_ExpensesContent> {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               sliver: SliverList.separated(
-                itemCount:
-                    widget.state.expenses.length +
+                itemCount: widget.state.expenses.length +
                     (widget.state.hasMore ? 1 : 0),
                 separatorBuilder: (_, __) => const SizedBox(height: 8),
                 itemBuilder: (context, index) {
@@ -505,11 +503,11 @@ class _ExpenseDashboard extends StatelessWidget {
       ExpenseSummaryLoading() => const _DashboardLoading(),
       ExpenseSummaryError(:final message) => _DashboardError(message: message),
       ExpenseSummaryLoaded(:final summary) => _DashboardLoaded(
-        summary: summary,
-        filteredTotal: filteredTotal,
-        filteredCount: filteredCount,
-        totalCount: totalCount,
-      ),
+          summary: summary,
+          filteredTotal: filteredTotal,
+          filteredCount: filteredCount,
+          totalCount: totalCount,
+        ),
     };
   }
 }
@@ -547,7 +545,9 @@ class _DashboardError extends StatelessWidget {
           children: [
             Icon(Icons.warning_amber_rounded, color: theme.colorScheme.error),
             const SizedBox(width: 16),
-            Expanded(child: Text(message, style: theme.textTheme.bodyMedium)),
+            Expanded(
+                child: Text(context.tr(message),
+                    style: theme.textTheme.bodyMedium)),
           ],
         ),
       ),
@@ -577,7 +577,7 @@ class _DashboardLoaded extends StatelessWidget {
         const SizedBox(height: 16),
         _DashboardComparisons(summary: summary),
         const SizedBox(height: 16),
-        _DashboardTrend(summary: summary),
+        ExpenseTrendChart(summary: summary),
         const SizedBox(height: 16),
         _DashboardCategories(summary: summary),
         if (filteredCount != totalCount) ...[
@@ -602,24 +602,23 @@ class _DashboardPeriodCards extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact =
-            constraints.maxWidth < 600 ||
+        final compact = constraints.maxWidth < 600 ||
             MediaQuery.textScalerOf(context).scale(14) > 20;
 
         final cards = [
           _PeriodCard(
             icon: Icons.today_outlined,
-            label: 'Today',
+            label: context.tr('Today'),
             amount: summary.today,
           ),
           _PeriodCard(
             icon: Icons.date_range_outlined,
-            label: 'This Week',
+            label: context.tr('This Week'),
             amount: summary.week,
           ),
           _PeriodCard(
             icon: Icons.calendar_month_outlined,
-            label: 'This Month',
+            label: context.tr('This Month'),
             amount: summary.month,
           ),
         ];
@@ -741,7 +740,7 @@ class _DashboardComparisons extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Spending comparison',
+              context.tr('Spending comparison'),
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -763,8 +762,8 @@ class _DashboardComparisons extends StatelessWidget {
   }
 }
 
-class _DashboardTrend extends StatelessWidget {
-  const _DashboardTrend({required this.summary});
+class ExpenseTrendChart extends StatelessWidget {
+  const ExpenseTrendChart({super.key, required this.summary});
 
   final ExpenseSummary summary;
 
@@ -789,7 +788,7 @@ class _DashboardTrend extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Spending trend',
+              context.tr('Spending trend'),
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -827,32 +826,39 @@ class _TrendBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final height = maxAmount <= 0
-        ? 4.0
-        : 12.0 + ((point.amount / maxAmount) * 88.0);
+    final height =
+        maxAmount <= 0 ? 4.0 : 12.0 + ((point.amount / maxAmount) * 88.0);
+    final amount = '\$${point.amount.toStringAsFixed(2)}';
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        Text(
-          point.amount == 0 ? '\$0' : '\$${point.amount.toStringAsFixed(0)}',
-          style: theme.textTheme.labelSmall,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        const SizedBox(height: 8),
-        Container(
-          height: height,
-          decoration: BoxDecoration(
-            color: theme.colorScheme.primary,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+        Tooltip(
+          message: '${point.day} $amount',
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(amount, style: theme.textTheme.labelSmall),
           ),
         ),
         const SizedBox(height: 8),
-        Text(
-          point.day,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        Flexible(
+          child: Container(
+            height: height,
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primary,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(6)),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            point.day,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       ],
@@ -876,7 +882,7 @@ class _DashboardCategories extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Text(
-            'No category spending recorded this month.',
+            context.tr('No category spending recorded this month.'),
             style: theme.textTheme.bodyMedium,
           ),
         ),
@@ -896,7 +902,7 @@ class _DashboardCategories extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Expense by category',
+              context.tr('Expense by category'),
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -926,9 +932,8 @@ class _CategoryExpenseRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final fraction = maxAmount <= 0
-        ? 0.0
-        : (category.amount / maxAmount).clamp(0.0, 1.0);
+    final fraction =
+        maxAmount <= 0 ? 0.0 : (category.amount / maxAmount).clamp(0.0, 1.0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -990,7 +995,7 @@ class _FilteredResultsCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Filtered results',
+                    context.tr('Filtered results'),
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -1095,11 +1100,11 @@ class _FilterSectionState extends State<_FilterSection> {
           textInputAction: TextInputAction.search,
           onSubmitted: (_) => widget.onSearch(),
           decoration: InputDecoration(
-            hintText: 'Search expenses...',
+            hintText: context.tr('Search expenses...'),
             prefixIcon: const Icon(Icons.search),
             suffixIcon: widget.searchController.text.isNotEmpty
                 ? pos_ui.IconButton(
-                    tooltip: 'Clear search',
+                    tooltip: context.tr('Clear search'),
                     onPressed: () {
                       widget.searchController.clear();
                       widget.onSearch();
@@ -1122,7 +1127,7 @@ class _FilterSectionState extends State<_FilterSection> {
             pos_ui.OutlinedButton.icon(
               onPressed: widget.onCategoryTap,
               icon: const Icon(Icons.category_outlined, size: 18),
-              label: Text(widget.categoryName ?? 'Category'),
+              label: Text(widget.categoryName ?? context.tr('Category')),
             ),
             pos_ui.OutlinedButton.icon(
               onPressed: widget.onDateTap,
@@ -1133,14 +1138,14 @@ class _FilterSectionState extends State<_FilterSection> {
               pos_ui.SecondaryButton.icon(
                 onPressed: widget.onClear,
                 icon: const Icon(Icons.clear_all, size: 18),
-                label: const Text('Clear filters'),
+                label: Text(context.tr('Clear filters')),
               ),
           ],
         ),
         const SizedBox(height: 4),
         if (widget.hasFilters)
           Text(
-            'Filters applied',
+            context.tr('Filters applied'),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.primary,
               fontWeight: FontWeight.w600,
@@ -1197,7 +1202,7 @@ class _ExpenseCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          expense.category?.name ?? 'Uncategorized',
+                          expense.category?.name ?? context.tr('Uncategorized'),
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -1250,13 +1255,13 @@ class _ExpenseCard extends StatelessWidget {
                       pos_ui.SecondaryButton.icon(
                         onPressed: onEdit,
                         icon: const Icon(Icons.edit_outlined, size: 18),
-                        label: const Text('Edit'),
+                        label: Text(context.tr('Edit')),
                       ),
                       const SizedBox(width: 4),
                       pos_ui.DangerButton.outlinedIcon(
                         onPressed: onDelete,
                         icon: const Icon(Icons.delete_outline, size: 18),
-                        label: const Text('Delete'),
+                        label: Text(context.tr('Delete')),
                       ),
                     ],
                   ),
@@ -1316,14 +1321,14 @@ class _EmptyExpenses extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'No expenses found',
+              context.tr('No expenses found'),
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'Try changing your filters or add a new expense.',
+              context.tr('Try changing your filters or add a new expense.'),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -1355,14 +1360,14 @@ class _ExpensesErrorView extends StatelessWidget {
             Icon(Icons.error_outline, size: 44, color: theme.colorScheme.error),
             const SizedBox(height: 16),
             Text(
-              'Could not load expenses',
+              context.tr('Could not load expenses'),
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              message,
+              context.tr(message),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -1372,7 +1377,7 @@ class _ExpensesErrorView extends StatelessWidget {
             pos_ui.PrimaryButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(context.tr('Retry')),
             ),
           ],
         ),

@@ -82,6 +82,10 @@ $reference instanceof \App\Models\Order && ($quantity > 0 || $type === 'wastage'
             $newBalance = round($currentStock + $quantity, 3);
 
             if ($newBalance < 0) {
+                // A rejected sale needs cashier review, not an automatic offline retry.
+                if ($type === 'sale_deduction' && $reference instanceof \App\Models\Order) {
+                    abort(422, "Insufficient stock for {$lockedIngredient->name}. Check the recipe or replenish stock before retrying.");
+                }
                 throw new InvalidArgumentException(
                     'Stock cannot be reduced below zero.'
                 );

@@ -28,7 +28,10 @@ def recipients(path):
     values = [line.strip() for line in path.read_text().splitlines()
               if line.strip() and not line.lstrip().startswith('#')]
     # No passphrases, plugins, SSH keys or private identities on backup hosts.
-    if not values or any(not re.fullmatch(r'age1[023456789acdefghjklmnpqrstuvwxyz]+', value) for value in values):
+    # Native X25519 and hybrid ML-KEM-768 + X25519. age checks the checksum.
+    alphabet = r'[023456789acdefghjklmnpqrstuvwxyz]'
+    native = re.compile(r'age1(?:' + alphabet + r'{58}|pq1' + alphabet + r'{1952})')
+    if not values or any(not native.fullmatch(value) for value in values):
         raise ValueError('Supply native age public recipients only; never a private identity.')
     return values
 

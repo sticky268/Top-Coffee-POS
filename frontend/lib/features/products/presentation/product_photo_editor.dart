@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -183,7 +184,7 @@ class _ProductPhotoEditorState extends State<ProductPhotoEditor> {
   Widget build(BuildContext context) => PopScope(
         canPop: !_saving,
         child: Scaffold(
-          appBar: AppBar(title: const Text('Adjust product photo')),
+          appBar: AppBar(title: Text(context.tr('Adjust product photo'))),
           bottomNavigationBar: SafeArea(
             minimum: const EdgeInsets.all(16),
             child: Wrap(
@@ -194,20 +195,20 @@ class _ProductPhotoEditorState extends State<ProductPhotoEditor> {
                   TextButton(
                       onPressed:
                           _saving ? null : () => Navigator.of(context).pop(),
-                      child: const Text('Cancel')),
+                      child: Text(context.tr('Cancel'))),
                   FilledButton(
                       onPressed: _image == null || _saving ? null : _save,
-                      child: Text(_saving ? 'Preparing photo…' : 'Use Photo')),
+                      child: Text(_saving ? context.tr('Preparing photo…') : context.tr('Use Photo'))),
                 ]),
           ),
           body: Center(
               child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: ListView(padding: const EdgeInsets.all(16), children: [
-              const Text('Move and scale your picture until the product fits.'),
+              Text(context.tr('Move and scale your picture until the product fits.')),
               const SizedBox(height: 8),
-              const Text(
-                  'Drag to reposition. Pinch to zoom, or use the slider.'),
+              Text(
+                  context.tr('Drag to reposition. Pinch to zoom, or use the slider.')),
               const SizedBox(height: 16),
               if (_image == null && _error == null)
                 const Center(child: CircularProgressIndicator()),
@@ -222,7 +223,7 @@ class _ProductPhotoEditorState extends State<ProductPhotoEditor> {
                             child: LayoutBuilder(builder: (_, bounds) {
                               final side = bounds.maxWidth;
                               return Semantics(
-                                label: 'Product photo preview',
+                                label: context.tr('Product photo preview'),
                                 image: true,
                                 child: ClipRect(
                                     child: GestureDetector(
@@ -262,7 +263,7 @@ class _ProductPhotoEditorState extends State<ProductPhotoEditor> {
                 const SizedBox(height: 12),
                 Text('Zoom ${(_zoom * 100).round()}%'),
                 Semantics(
-                    label: 'Photo zoom',
+                    label: context.tr('Photo zoom'),
                     child: Slider(
                       min: _minZoom,
                       max: 4,
@@ -274,21 +275,21 @@ class _ProductPhotoEditorState extends State<ProductPhotoEditor> {
                   OutlinedButton(
                       onPressed:
                           _saving ? null : () => _setZoom(_fit, center: true),
-                      child: const Text('Fit whole photo')),
+                      child: Text(context.tr('Fit whole photo'))),
                   OutlinedButton(
                       onPressed:
                           _saving ? null : () => _setZoom(1, center: true),
-                      child: const Text('Fill frame')),
+                      child: Text(context.tr('Fill frame'))),
                   TextButton(
                       onPressed:
                           _saving ? null : () => _setZoom(1, center: true),
-                      child: const Text('Reset')),
+                      child: Text(context.tr('Reset'))),
                 ]),
               ],
               if (_error != null)
                 Padding(
                     padding: const EdgeInsets.only(top: 16),
-                    child: Text(_error!,
+                    child: Text(context.tr(_error!),
                         style: TextStyle(
                             color: Theme.of(context).colorScheme.error))),
             ]),

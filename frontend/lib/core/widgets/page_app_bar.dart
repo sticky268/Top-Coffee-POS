@@ -1,6 +1,6 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../branch/current_branch_provider.dart';
-import '../theme/coffee_studio_theme.dart';
 import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/application/auth_state.dart';
 import 'package:flutter/material.dart';
@@ -54,7 +54,6 @@ class PageAppBar extends ConsumerWidget implements PreferredSizeWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final navigation = PageNavigation.maybeOf(context);
     final canPop = ModalRoute.of(context)?.canPop ?? false;
-    final studio = CoffeeStudioTheme.active(context);
     final base = Theme.of(context);
     final toolbarTheme = base.copyWith(
       colorScheme: base.colorScheme.copyWith(
@@ -73,13 +72,12 @@ class PageAppBar extends ConsumerWidget implements PreferredSizeWidget {
                       : Colors.white))),
     );
     Widget toolbarControl(Widget control) =>
-        studio ? Theme(data: toolbarTheme, child: control) : control;
+        Theme(data: toolbarTheme, child: control);
     return AppBar(
       title: title,
       actions: [
         for (final action in actions ?? <Widget>[]) toolbarControl(action),
-        if (CoffeeStudioTheme.active(context) &&
-            MediaQuery.sizeOf(context).width >= 900 &&
+        if (MediaQuery.sizeOf(context).width >= 900 &&
             MediaQuery.textScalerOf(context).scale(14) <= 20) ...[
           Builder(builder: (context) {
             final branch = ref.watch(currentBranchProvider);
@@ -90,7 +88,7 @@ class PageAppBar extends ConsumerWidget implements PreferredSizeWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Icons.location_on_outlined, size: 17),
                 const SizedBox(width: 6),
-                Text(branch?.name ?? 'Select branch',
+                Text(branch?.name ?? context.tr('Select branch'),
                     style: const TextStyle(fontSize: 13)),
                 if (name.isNotEmpty) ...[
                   const SizedBox(width: 24),
@@ -122,7 +120,7 @@ class PageAppBar extends ConsumerWidget implements PreferredSizeWidget {
                 )
               : null),
       automaticallyImplyLeading: automaticallyImplyLeading,
-      bottom: studio && bottom != null
+      bottom: bottom != null
           ? PreferredSize(
               preferredSize: bottom!.preferredSize,
               child: toolbarControl(bottom!))

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/l10n/messages.dart';
 import '../../../../core/theme/coffee_studio_theme.dart';
 
 import '../../domain/pos_models.dart';
@@ -22,17 +23,15 @@ class CategorySelector extends StatelessWidget {
     Widget chip(String name, int? id) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: ChoiceChip(
-            avatar: CoffeeStudioTheme.active(context)
-                ? Icon(
-                    name.toLowerCase().contains('coffee')
-                        ? Icons.local_cafe_outlined
-                        : name.toLowerCase().contains('tea')
-                            ? Icons.emoji_food_beverage_outlined
-                            : name.toLowerCase().contains('bake')
-                                ? Icons.bakery_dining_outlined
-                                : Icons.grid_view_rounded,
-                    size: 18)
-                : null,
+            avatar: Icon(
+                name.toLowerCase().contains('coffee')
+                    ? Icons.local_cafe_outlined
+                    : name.toLowerCase().contains('tea')
+                        ? Icons.emoji_food_beverage_outlined
+                        : name.toLowerCase().contains('bake')
+                            ? Icons.bakery_dining_outlined
+                            : Icons.grid_view_rounded,
+                size: 18),
             label: Text(name),
             selected: selectedCategoryId == id,
             onSelected: (_) => onSelected(id),
@@ -45,9 +44,7 @@ class CategorySelector extends StatelessWidget {
                   selectedCategoryId == id ? FontWeight.w700 : FontWeight.w500,
             ),
             selectedColor: theme.colorScheme.primaryContainer,
-            backgroundColor: CoffeeStudioTheme.active(context)
-                ? CoffeeStudioTheme.accentSurface(context, id ?? 4)
-                : theme.colorScheme.surface,
+            backgroundColor: CoffeeStudioTheme.accentSurface(context, id ?? 4),
             side: BorderSide(
                 color: selectedCategoryId == id
                     ? theme.colorScheme.primary
@@ -63,7 +60,7 @@ class CategorySelector extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         children: [
-          chip('All', null),
+          chip(context.tr('All'), null),
           for (final category in categories) ...[
             const SizedBox(width: 8),
             chip(category.name, category.id),

@@ -316,6 +316,7 @@ void main() {
               'id': 11,
               'name': 'Coffee Bean with a long supplier description',
               'current_stock': 49.978,
+              'is_low_stock': true,
               'unit': {'abbreviation': 'kg'},
             },
           ],
@@ -325,6 +326,8 @@ void main() {
               'available_servings': 10,
               'ingredient_cost': 1.2,
             },
+            {'name': 'Espresso', 'available_servings': 0},
+            {'name': 'New drink', 'available_servings': null},
           ],
         '/reports/operations' => {
             'gross_sales': 25,
@@ -349,16 +352,43 @@ void main() {
       preview: preview,
     );
     for (final section in ['Stock counts', 'Availability', 'Owner report']) {
-      await tester.ensureVisible(find.widgetWithText(ChoiceChip, section));
+      await tester.ensureVisible(find.widgetWithText(TextButton, section));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, section));
+      await tester.tap(find.widgetWithText(TextButton, section));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+      if (section == 'Stock counts') {
+        await tester.enterText(find.byType(TextFormField), 'missing');
+        await tester.pumpAndSettle();
+        expect(find.text('No matching records.'), findsOneWidget);
+        await tester.enterText(find.byType(TextFormField), ' BEAN ');
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Coffee Bean'), findsOneWidget);
+        expect(find.text('Low Stock'), findsOneWidget);
+        expect(find.text('49.978 kg'), findsOneWidget);
+        expect(find.text('Count stock'), findsOneWidget);
+        expect(find.text('Transfer to branch'), findsOneWidget);
+      } else if (section == 'Availability') {
+        expect(find.textContaining('Iced Caramel Coffee'), findsOneWidget);
+        expect(find.text('10'), findsOneWidget);
+        expect(find.text('0'), findsOneWidget);
+        expect(find.text('Recipe not configured'), findsOneWidget);
+      }
     }
-    await tester.scrollUntilVisible(find.text('Gross receipts'), 300);
+    final vertical = find.byWidgetPredicate(
+      (widget) =>
+          widget is Scrollable && widget.axisDirection == AxisDirection.down,
+    );
+    await tester.scrollUntilVisible(find.text('Gross receipts'), 300,
+        scrollable: vertical);
     await tester.pumpAndSettle();
+    expect(find.text('Unavailable'), findsNWidgets(2));
+    expect(find.text('Incomplete costing'), findsNWidgets(3));
+    expect(find.text('Net receipts'), findsOneWidget);
+    expect(find.text('Needs attention'), findsOneWidget);
     await savePreview(tester, preview, 'daily-operations-large-text');
-    await tester.scrollUntilVisible(find.text('Retry original action'), 300);
+    await tester.scrollUntilVisible(find.text('Retry original action'), 300,
+        scrollable: vertical);
     await tester.pumpAndSettle();
     expect(find.text('Retry original action').hitTestable(), findsOneWidget);
     await tester.tap(find.text('Retry original action'));

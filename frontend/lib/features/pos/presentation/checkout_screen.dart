@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,6 +48,8 @@ class _SplitPaymentLine {
         tenderedController = TextEditingController(text: tendered);
 
   String method;
+  int? get amountCents => TillCurrency.usdCents(amountController.text);
+  int? get receivedCents => TillCurrency.usdCents(tenderedController.text);
   final TextEditingController amountController;
   final TextEditingController tenderedController;
 
@@ -56,13 +59,12 @@ class _SplitPaymentLine {
   }
 
   Map<String, dynamic> toJson() {
-    final amount = double.tryParse(amountController.text) ?? 0;
+    final amount = amountCents!;
 
     return {
       'method': method,
-      'amount': amount,
-      if (method == 'cash')
-        'tendered': double.tryParse(tenderedController.text) ?? amount,
+      'amount': amount / 100,
+      if (method == 'cash') 'tendered': (receivedCents ?? amount) / 100,
     };
   }
 }
@@ -120,26 +122,28 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     });
   }
 
-  double? get _tenderedAmount => double.tryParse(_tenderedController.text);
+  double? get _tenderedAmount {
+    final cents = TillCurrency.usdCents(_tenderedController.text);
+    return cents == null ? null : cents / 100;
+  }
 
   Future<bool> _confirmSeparateSale(String uuid) async {
     final answer = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Matching sale awaiting confirmation'),
+        title: Text(context.tr('Matching sale awaiting confirmation')),
         content: Text(
-          'A matching order is already saved on this device. Check it before '
-          'collecting payment again. Continue only for a separate sale.\n\n'
-          'Reference: $uuid',
+          '${context.tr('A matching order is already saved on this device. Check it before collecting payment again. Continue only for a separate sale.')}\n\n'
+          '${context.tr('Reference')}: $uuid',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop('review'),
-            child: const Text('View Pending Orders'),
+            child: Text(context.tr('View Pending Orders')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop('separate'),
-            child: const Text('Confirm Separate Sale'),
+            child: Text(context.tr('Confirm Separate Sale')),
           ),
         ],
       ),
@@ -153,20 +157,17 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Start another order?'),
-        content: const Text(
-          'This payment is still awaiting server confirmation. Starting an '
-          'identical order may charge the customer twice. Only continue when '
-          'this is a separate sale.',
-        ),
+        title: Text(context.tr('Start another order?')),
+        content: Text(context.tr(
+            'This payment is still awaiting server confirmation. Starting an identical order may charge the customer twice. Only continue when this is a separate sale.')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Check Pending Order'),
+            child: Text(context.tr('Check Pending Order')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Start Separate Sale'),
+            child: Text(context.tr('Start Separate Sale')),
           ),
         ],
       ),
@@ -256,7 +257,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         context.go('/home');
       },
       child: Scaffold(
-        appBar: const PageAppBar(title: Text('Review Order')),
+        appBar: PageAppBar(title: Text(context.tr('Review Order'))),
         body: switch (checkoutState) {
           CheckoutQueued(:final uuid) => Center(
               child: SingleChildScrollView(
@@ -266,22 +267,24 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   children: [
                     const Icon(Icons.cloud_upload_outlined, size: 48),
                     const SizedBox(height: 16),
-                    const Text('Order saved on this device'),
+                    Text(context.tr('Order saved on this device')),
                     const SizedBox(height: 8),
-                    const Text(
-                      'Waiting for server confirmation. Check Pending Orders before collecting another payment for this sale.',
+                    Text(
+                      context.tr(
+                          'Waiting for server confirmation. Check Pending Orders before collecting another payment for this sale.'),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
-                    Text('Reference: $uuid', textAlign: TextAlign.center),
+                    Text('${context.tr('Reference')}: $uuid',
+                        textAlign: TextAlign.center),
                     const SizedBox(height: 16),
                     pos_ui.PrimaryButton(
                       onPressed: () => context.go('/pending-orders'),
-                      child: const Text('View Pending Orders'),
+                      child: Text(context.tr('View Pending Orders')),
                     ),
                     pos_ui.SecondaryButton(
                       onPressed: _startAnotherOrderAfterQueue,
-                      child: const Text('Start Another Order'),
+                      child: Text(context.tr('Start Another Order')),
                     ),
                   ],
                 ),
@@ -429,56 +432,57 @@ class _CheckoutForm extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final currency = NumberFormat.currency(symbol: '\$');
-    final change = (paymentMethod == 'cash' &&
-            tenderedAmount != null &&
-            tenderedAmount!.isFinite)
-        ? tenderedAmount! - cart.total
+    final dueCents = (cart.total * 100).round();
+    final notes = cashQuickAmounts(cart.total);
+    final rielNotes = TillCurrency.rielQuickAmounts(cart.total);
+    void selectTender(double amount) {
+      tenderedController.text = amount.toStringAsFixed(2);
+      onTenderedChanged();
+    }
+
+    final change = paymentMethod == 'cash' && tenderedAmount != null
+        ? ((tenderedAmount! * 100).round() - dueCents) / 100
         : null;
-    final splitTotal = splitPayments.fold<double>(
+    final splitCents = splitPayments.fold<int>(
       0,
-      (sum, payment) =>
-          sum + (double.tryParse(payment.amountController.text) ?? 0),
+      (sum, payment) => sum + (payment.amountCents ?? 0),
     );
 
     final splitValid = splitPayments.length >= 2 &&
         splitPayments.every((payment) {
           if (!allowedPaymentMethods.contains(payment.method)) return false;
-          final amount = double.tryParse(payment.amountController.text) ?? 0;
-          if (!amount.isFinite || amount <= 0) return false;
+          final amount = payment.amountCents;
+          if (amount == null || amount <= 0) return false;
 
           if (payment.method == 'cash') {
             if (payment.tenderedController.text.trim().isEmpty) return true;
-            final tendered = double.tryParse(payment.tenderedController.text);
-            return tendered != null && tendered.isFinite && tendered >= amount;
+            final tendered = payment.receivedCents;
+            return tendered != null && tendered >= amount;
           }
 
           return true;
         }) &&
-        splitTotal.isFinite &&
-        (splitTotal - cart.total).abs() < 0.01;
+        splitCents == dueCents;
 
     // Read-only preview: allocated amounts are not cash received.
     final cashPortions =
         splitPayments.where((payment) => payment.method == 'cash').toList();
     final cashChangeReady = cashPortions.isNotEmpty &&
         cashPortions.every((payment) {
-          final amount = double.tryParse(payment.amountController.text);
-          final received = double.tryParse(payment.tenderedController.text);
+          final amount = payment.amountCents;
+          final received = payment.receivedCents;
           return amount != null &&
-              amount.isFinite &&
               amount > 0 &&
               received != null &&
-              received.isFinite &&
               received >= amount;
         });
     final splitCashChange = cashChangeReady
-        ? cashPortions.fold<double>(
-            0,
-            (sum, payment) =>
-                sum +
-                double.parse(payment.tenderedController.text) -
-                double.parse(payment.amountController.text),
-          )
+        ? cashPortions.fold<int>(
+              0,
+              (sum, payment) =>
+                  sum + payment.receivedCents! - payment.amountCents!,
+            ) /
+            100
         : null;
 
     final canConfirm = !isSubmitting &&
@@ -491,9 +495,7 @@ class _CheckoutForm extends StatelessWidget {
             ? splitValid
             : paymentMethod != 'cash' ||
                 tenderedController.text.trim().isEmpty ||
-                (tenderedAmount != null &&
-                    tenderedAmount!.isFinite &&
-                    tenderedAmount! >= cart.total));
+                (change != null && change >= 0));
 
     final customerBill = CustomerBill(
       orderType: orderType,
@@ -535,37 +537,7 @@ class _CheckoutForm extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     children: [
                       Text(
-                        'Review Order',
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.5,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      if (orderType == 'dine_in' && selectedTable != null)
-                        Text(
-                          'Dine-in order',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        )
-                      else if (orderType == 'takeaway')
-                        Text(
-                          'Takeaway order',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        )
-                      else
-                        Text(
-                          'Dine-in order',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      const SizedBox(height: 24),
-                      Text(
-                        'Order Type',
+                        context.tr('Order Type'),
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -595,14 +567,14 @@ class _CheckoutForm extends StatelessWidget {
                           icon: const Icon(Icons.table_restaurant),
                           label: Text(
                             selectedTable == null
-                                ? 'Select Table'
+                                ? context.tr('Select Table')
                                 : 'Change ${selectedTable!.name}',
                           ),
                         ),
                       ],
                       const SizedBox(height: 24),
                       Text(
-                        'Customer',
+                        context.tr('Customer'),
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -640,7 +612,7 @@ class _CheckoutForm extends StatelessWidget {
                                   children: [
                                     Text(
                                       selectedCustomer?.name ??
-                                          'Walk-in Customer',
+                                          context.tr('Walk-in Customer'),
                                       style:
                                           theme.textTheme.titleSmall?.copyWith(
                                         fontWeight: FontWeight.w700,
@@ -661,7 +633,7 @@ class _CheckoutForm extends StatelessWidget {
                                     ] else if (selectedCustomer == null) ...[
                                       const SizedBox(height: 2),
                                       Text(
-                                        'No customer selected',
+                                        context.tr('No customer selected'),
                                         style:
                                             theme.textTheme.bodySmall?.copyWith(
                                           color: theme
@@ -682,7 +654,7 @@ class _CheckoutForm extends StatelessWidget {
                       ),
                       const SizedBox(height: 24),
                       Text(
-                        'ORDER',
+                        context.tr('Order summary'),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w700,
@@ -700,7 +672,7 @@ class _CheckoutForm extends StatelessWidget {
                           ),
                         ),
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                           child: Column(
                             children: [
                               for (final item in cart.items)
@@ -717,12 +689,16 @@ class _CheckoutForm extends StatelessWidget {
                               Divider(color: theme.colorScheme.outlineVariant),
                               const SizedBox(height: 16),
                               _SummaryRow(
-                                label: 'Subtotal',
+                                label: context.tr('Subtotal'),
                                 value: currency.format(cart.subtotal),
                               ),
                               if (cart.discountTotal > 0)
-                                _SummaryRow(
-                                  label: 'Discount',
+                                CheckoutAmountRow(
+                                  label: cart.menuDiscount?['name'] == null
+                                      ? context.tr('Discount')
+                                      : "${context.tr('Discount')} · ${cart.menuDiscount!['name']}",
+                                  labelColor: checkoutSavingsColor(context),
+                                  valueColor: checkoutSavingsColor(context),
                                   value:
                                       '- ${currency.format(cart.discountTotal)}',
                                 ),
@@ -734,29 +710,25 @@ class _CheckoutForm extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 12),
                       Card(
-                        elevation: 1,
-                        color: theme.colorScheme.surface,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          side: BorderSide(
-                            color: theme.colorScheme.outlineVariant,
-                          ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(20),
-                          child: BillActionButtons(
-                            bill: customerBill,
-                            showHeading: true,
-                          ),
+                        elevation: 0,
+                        child: ExpansionTile(
+                          key: const PageStorageKey('checkout-unpaid-bill'),
+                          maintainState: true,
+                          leading: const Icon(Icons.receipt_long_outlined),
+                          title: Text(context.tr('Customer bill')),
+                          subtitle: Text(context.tr('Draft / Unpaid')),
+                          childrenPadding:
+                              const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                          children: [BillActionButtons(bill: customerBill)],
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 8),
                       if (orderType == 'dine_in' && selectedTable != null) ...[
                         const SizedBox(height: 8),
                         Text(
-                          'TABLE',
+                          context.tr('TABLE'),
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.w700,
@@ -808,7 +780,7 @@ class _CheckoutForm extends StatelessWidget {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        'Dine-in · ${selectedTable!.capacity} seats',
+                                        '${context.tr('Dine-in')} · ${selectedTable!.capacity} ${context.tr('seats')}',
                                         style:
                                             theme.textTheme.bodySmall?.copyWith(
                                           color: theme
@@ -825,7 +797,7 @@ class _CheckoutForm extends StatelessWidget {
                       ],
                       const SizedBox(height: 32),
                       Text(
-                        'PAYMENT',
+                        context.tr('Payment method'),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w700,
@@ -834,7 +806,7 @@ class _CheckoutForm extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Choose how the customer is paying',
+                        context.tr('Choose how the customer is paying'),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -888,14 +860,15 @@ class _CheckoutForm extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Split payment',
+                                  context.tr('Split payment'),
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'Divide the total across multiple payment methods.',
+                                  context.tr(
+                                      'Divide the total across multiple payment methods.'),
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: theme.colorScheme.onSurfaceVariant,
                                   ),
@@ -923,7 +896,7 @@ class _CheckoutForm extends StatelessWidget {
                                                       splitPayments[index]
                                                           .method,
                                                   decoration: InputDecoration(
-                                                    labelText: 'Method',
+                                                    labelText: context.tr('Method'),
                                                     filled: true,
                                                     fillColor: theme.colorScheme
                                                         .surfaceContainerLowest,
@@ -939,15 +912,17 @@ class _CheckoutForm extends StatelessWidget {
                                                   items: [
                                                     if (allowedPaymentMethods
                                                         .contains('cash'))
-                                                      const DropdownMenuItem(
+                                                      DropdownMenuItem(
                                                         value: 'cash',
-                                                        child: Text('Cash'),
+                                                        child: Text(
+                                                            context.tr('Cash')),
                                                       ),
                                                     if (allowedPaymentMethods
                                                         .contains('card'))
-                                                      const DropdownMenuItem(
+                                                      DropdownMenuItem(
                                                         value: 'card',
-                                                        child: Text('Card'),
+                                                        child: Text(
+                                                            context.tr('Card')),
                                                       ),
                                                     if (allowedPaymentMethods
                                                         .contains('qr'))
@@ -971,7 +946,7 @@ class _CheckoutForm extends StatelessWidget {
                                               if (splitPayments.length > 2) ...[
                                                 const SizedBox(width: 8),
                                                 pos_ui.IconButton(
-                                                  tooltip: 'Remove payment',
+                                                  tooltip: context.tr('Remove payment'),
                                                   onPressed: isSubmitting
                                                       ? null
                                                       : () {
@@ -998,7 +973,19 @@ class _CheckoutForm extends StatelessWidget {
                                               decimal: true,
                                             ),
                                             decoration: InputDecoration(
-                                              labelText: 'Amount',
+                                              labelText: context.tr('Amount'),
+                                              errorText: splitPayments[index]
+                                                          .amountController
+                                                          .text
+                                                          .trim()
+                                                          .isNotEmpty &&
+                                                      splitPayments[index]
+                                                              .amountCents ==
+                                                          null
+                                                  ? context.tr(
+                                                      'Use USD with up to two decimals.')
+                                                  : null,
+                                              errorMaxLines: 3,
                                               prefixText: '\$ ',
                                               filled: true,
                                               fillColor: theme.colorScheme
@@ -1024,7 +1011,20 @@ class _CheckoutForm extends StatelessWidget {
                                                 decimal: true,
                                               ),
                                               decoration: InputDecoration(
-                                                labelText: 'Cash received',
+                                                labelText:
+                                                    context.tr('Cash received'),
+                                                errorText: splitPayments[index]
+                                                            .tenderedController
+                                                            .text
+                                                            .trim()
+                                                            .isNotEmpty &&
+                                                        splitPayments[index]
+                                                                .receivedCents ==
+                                                            null
+                                                    ? context.tr(
+                                                        'Use USD with up to two decimals.')
+                                                    : null,
+                                                errorMaxLines: 3,
                                                 prefixText: '\$ ',
                                                 filled: true,
                                                 fillColor: theme.colorScheme
@@ -1056,7 +1056,7 @@ class _CheckoutForm extends StatelessWidget {
                                           onTenderedChanged();
                                         },
                                   icon: const Icon(Icons.add),
-                                  label: const Text('Add payment method'),
+                                  label: Text(context.tr('Add payment method')),
                                   style: OutlinedButton.styleFrom(
                                     minimumSize: const Size.fromHeight(48),
                                     shape: RoundedRectangleBorder(
@@ -1066,22 +1066,20 @@ class _CheckoutForm extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 16),
                                 _SummaryRow(
-                                  label: 'Allocated',
-                                  value: currency.format(splitTotal),
+                                  label: context.tr('Allocated'),
+                                  value: currency.format(splitCents / 100),
                                 ),
                                 _SummaryRow(
-                                  label: splitTotal > cart.total
-                                      ? 'Overallocated'
-                                      : 'Remaining',
+                                  label: splitCents > dueCents
+                                      ? context.tr('Overallocated')
+                                      : context.tr('Remaining'),
                                   value: currency.format(
-                                    splitTotal >= cart.total
-                                        ? splitTotal - cart.total
-                                        : cart.total - splitTotal,
+                                    (splitCents - dueCents).abs() / 100,
                                   ),
                                 ),
                                 if (cashPortions.isNotEmpty)
                                   _SummaryRow(
-                                    label: 'Cash change',
+                                    label: context.tr('Cash change'),
                                     value: splitCashChange == null
                                         ? '—'
                                         : currency.format(splitCashChange),
@@ -1107,7 +1105,7 @@ class _CheckoutForm extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Cash',
+                                  context.tr('Cash'),
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -1121,18 +1119,20 @@ class _CheckoutForm extends StatelessWidget {
                                     decimal: true,
                                   ),
                                   decoration: InputDecoration(
-                                    labelText: 'Amount received',
-                                    helperText:
-                                        'Enter cash received to calculate change.',
+                                    labelText: context.tr('Amount received'),
+                                    helperText: context.tr(
+                                        'Enter cash received to calculate change.'),
                                     helperMaxLines: 3,
                                     errorText: tenderedController.text
                                                 .trim()
                                                 .isNotEmpty &&
                                             (tenderedAmount == null ||
                                                 !tenderedAmount!.isFinite)
-                                        ? 'Enter a valid cash amount.'
+                                        ? context
+                                            .tr('Enter a valid cash amount.')
                                         : change != null && change < 0
-                                            ? 'Cash received is below the total.'
+                                            ? context.tr(
+                                                'Cash received is below the total.')
                                             : null,
                                     errorMaxLines: 3,
                                     prefixText: '\$ ',
@@ -1147,105 +1147,50 @@ class _CheckoutForm extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 14),
                                 Text(
-                                  'Quick amounts',
+                                  context.tr('Quick amounts'),
                                   style: theme.textTheme.labelLarge?.copyWith(
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
                                 const SizedBox(height: 8),
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 8,
-                                  children: [
-                                    for (final amount in cashQuickAmounts(
-                                      cart.total,
-                                    ))
-                                      pos_ui.OutlinedButton(
-                                        onPressed: isSubmitting
-                                            ? null
-                                            : () {
-                                                tenderedController.text =
-                                                    amount.toStringAsFixed(2);
-                                                onTenderedChanged();
-                                              },
-                                        style: OutlinedButton.styleFrom(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 16,
-                                            vertical: 16,
-                                          ),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                          ),
-                                        ),
-                                        child: Text(
-                                          amount == cart.total
-                                              ? 'Exact ${currency.format(amount)}'
-                                              : currency.format(amount),
-                                        ),
-                                      ),
+                                TenderShortcuts(
+                                  compact: true,
+                                  labels: [
+                                    for (final amount in notes)
+                                      amount == cart.total
+                                          ? '${context.tr('Exact')} ${currency.format(amount)}'
+                                          : currency.format(amount)
                                   ],
+                                  onSelected: isSubmitting
+                                      ? null
+                                      : (i) => selectTender(notes[i]),
                                 ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  'Riel cash · ${NumberFormat.decimalPattern('en').format(TillCurrency.rielPerDollar)}៛ = US\$1',
-                                  style: theme.textTheme.labelLarge,
-                                ),
-                                const SizedBox(height: 8),
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 8,
-                                  children: [
-                                    for (final riel
-                                        in TillCurrency.rielQuickAmounts(
-                                      cart.total,
-                                    ))
-                                      pos_ui.OutlinedButton(
-                                        onPressed: isSubmitting
-                                            ? null
-                                            : () {
-                                                tenderedController.text =
-                                                    TillCurrency.usdForRielNote(
-                                                  riel,
-                                                ).toStringAsFixed(2);
-                                                onTenderedChanged();
-                                              },
-                                        child: Text(
-                                          '${NumberFormat.decimalPattern('en').format(riel)}៛ / ${currency.format(TillCurrency.usdForRielNote(riel))}',
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                                if (change != null && change >= 0) ...[
-                                  const SizedBox(height: 8),
+                                if (rielNotes.isNotEmpty) ...[
+                                  const SizedBox(height: 12),
                                   Text(
-                                    'Change equivalent: ${NumberFormat.decimalPattern('en').format(TillCurrency.rielForUsd(change))}៛',
+                                    '${context.tr('Riel cash')} · ${NumberFormat.decimalPattern('en').format(TillCurrency.rielPerDollar)}៛ = US\$1',
+                                    style: theme.textTheme.labelLarge,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  TenderShortcuts(
+                                    labels: [
+                                      for (final riel in rielNotes)
+                                        '${NumberFormat.decimalPattern('en').format(riel)}៛ / ${currency.format(TillCurrency.usdForRielNote(riel))}'
+                                    ],
+                                    onSelected: isSubmitting
+                                        ? null
+                                        : (i) => selectTender(
+                                            TillCurrency.usdForRielNote(
+                                                rielNotes[i])),
                                   ),
                                 ],
                                 const SizedBox(height: 16),
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 14,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: theme.colorScheme.surface,
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                  child: CheckoutAmountRow(
-                                    label: change != null && change < 0
-                                        ? 'Short by'
-                                        : 'Change',
-                                    value: change == null
-                                        ? '—'
-                                        : currency.format(change.abs()),
-                                    emphasized: true,
-                                    valueColor: change != null && change < 0
-                                        ? theme.colorScheme.error
-                                        : theme.colorScheme.onSurface,
-                                  ),
+                                CheckoutChange(
+                                  change: change,
+                                  format: currency.format,
+                                  equivalent: change != null && change >= 0
+                                      ? '${context.tr('Change equivalent')}: ${NumberFormat.decimalPattern('en').format(TillCurrency.rielForUsd(change))}៛'
+                                      : null,
                                 ),
                               ],
                             ),
@@ -1258,6 +1203,14 @@ class _CheckoutForm extends StatelessWidget {
                         const SizedBox(height: 16),
                       ],
                       CheckoutActions(
+                        qrCents: switch (paymentMethod) {
+                          'qr' => dueCents,
+                          'split' => splitPayments
+                              .where((line) => line.method == 'qr')
+                              .fold<int>(0,
+                                  (sum, line) => sum + (line.amountCents ?? 0)),
+                          _ => 0,
+                        },
                         onSave: canSaveOrder ? onHold : null,
                         inline: true,
                         totalLabel: currency.format(cart.total),
@@ -1269,7 +1222,8 @@ class _CheckoutForm extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        'Complete Sale saves payment without printing a receipt. Cash payments open the drawer with either choice.',
+                        context.tr(
+                            'Complete Sale saves payment without printing a receipt. Cash payments open the drawer with either choice.'),
                         style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant),
                       ),
@@ -1321,7 +1275,7 @@ class _ErrorBanner extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              message,
+              context.tr(message),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onErrorContainer,
               ),
@@ -1384,7 +1338,7 @@ class _AddCustomerDialogState extends State<_AddCustomerDialog> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not create customer.')),
+        SnackBar(content: Text(context.tr('Could not create customer.'))),
       );
     }
   }
@@ -1392,7 +1346,7 @@ class _AddCustomerDialogState extends State<_AddCustomerDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Add Customer'),
+      title: Text(context.tr('Add Customer')),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1401,9 +1355,9 @@ class _AddCustomerDialogState extends State<_AddCustomerDialog> {
             autofocus: true,
             enabled: !_isSaving,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Name',
-              hintText: 'Customer name',
+            decoration: InputDecoration(
+              labelText: context.tr('Name'),
+              hintText: context.tr('Customer name'),
             ),
           ),
           const SizedBox(height: 16),
@@ -1413,9 +1367,9 @@ class _AddCustomerDialogState extends State<_AddCustomerDialog> {
             keyboardType: TextInputType.phone,
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _save(),
-            decoration: const InputDecoration(
-              labelText: 'Phone',
-              hintText: 'Phone number',
+            decoration: InputDecoration(
+              labelText: context.tr('Phone'),
+              hintText: context.tr('Phone number'),
             ),
           ),
         ],
@@ -1423,12 +1377,12 @@ class _AddCustomerDialogState extends State<_AddCustomerDialog> {
       actions: [
         pos_ui.SecondaryButton(
           onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.tr('Cancel')),
         ),
         pos_ui.PrimaryButton(
           onPressed: _isSaving ? null : _save,
           isLoading: _isSaving,
-          child: const Text('Save'),
+          child: Text(context.tr('Save')),
         ),
       ],
     );
@@ -1534,7 +1488,7 @@ class _CustomerPickerSheetState extends State<_CustomerPickerSheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Select Customer',
+                      context.tr('Select Customer'),
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -1552,7 +1506,7 @@ class _CustomerPickerSheetState extends State<_CustomerPickerSheet> {
                 textInputAction: TextInputAction.search,
                 onSubmitted: (_) => _loadCustomers(),
                 decoration: InputDecoration(
-                  hintText: 'Search name or phone',
+                  hintText: context.tr('Search name or phone'),
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: pos_ui.IconButton(
                     onPressed: _loadCustomers,
@@ -1568,7 +1522,7 @@ class _CustomerPickerSheetState extends State<_CustomerPickerSheet> {
                 child: pos_ui.OutlinedButton.icon(
                   onPressed: _addCustomer,
                   icon: const Icon(Icons.person_add),
-                  label: const Text('Add Customer'),
+                  label: Text(context.tr('Add Customer')),
                 ),
               ),
               const SizedBox(height: 8),
@@ -1578,11 +1532,11 @@ class _CustomerPickerSheetState extends State<_CustomerPickerSheet> {
                   backgroundColor: theme.colorScheme.surfaceContainerHighest,
                   child: const Icon(Icons.person_outline),
                 ),
-                title: const Text(
-                  'Walk-in Customer',
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                title: Text(
+                  context.tr('Walk-in Customer'),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                subtitle: const Text('No customer selected'),
+                subtitle: Text(context.tr('No customer selected')),
                 trailing: widget.selectedCustomer == null
                     ? Icon(Icons.check_circle, color: theme.colorScheme.primary)
                     : null,
@@ -1593,7 +1547,7 @@ class _CustomerPickerSheetState extends State<_CustomerPickerSheet> {
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Text(
-                    _errorMessage!,
+                    context.tr(_errorMessage!),
                     style: TextStyle(color: theme.colorScheme.error),
                   ),
                 ),
@@ -1603,7 +1557,7 @@ class _CustomerPickerSheetState extends State<_CustomerPickerSheet> {
                     : _customers.isEmpty
                         ? Center(
                             child: Text(
-                              'No customers found.',
+                              context.tr('No customers found.'),
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),

@@ -101,6 +101,18 @@ class SubscriptionEnforcementTest extends TestCase
             ->assertJsonPath('code', 'SUBSCRIPTION_EXPIRED');
     }
 
+    public function test_explicitly_expired_business_without_expiry_date_is_read_only(): void
+    {
+        $business = $this->createBusiness(['status' => 'expired', 'expires_at' => null]);
+        $this->actingAs($this->createUserForBusiness($business));
+
+        $this->getJson('/api/v1/subscription')->assertOk()
+            ->assertJsonPath('data.subscription.status', 'expired')
+            ->assertJsonPath('data.subscription.can_modify', false);
+        $this->postJson('/api/v1/orders')->assertForbidden()
+            ->assertJsonPath('code', 'SUBSCRIPTION_EXPIRED');
+    }
+
     public function test_expired_business_cannot_create_product(): void
     {
         $business = $this->createBusiness([

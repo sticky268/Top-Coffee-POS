@@ -148,11 +148,11 @@ void main() {
               dark: dark,
               preview: key,
             );
-            expect(find.text('The coffee shop, in focus'), findsOneWidget);
+            expect(find.text('Sales & revenue'), findsOneWidget);
             verifyNever(() => repository.load(any(), any()));
             expect(tester.takeException(), isNull);
             await savePreview(tester, key, 'reports-menu-$width-$scale-$dark');
-            final history = find.text('Sale Reports');
+            final history = find.text('Sales Reports');
             await tester.scrollUntilVisible(
               history,
               150,
@@ -353,7 +353,7 @@ void main() {
         expect(query.dateTo, '2026-10-19');
         await tester.pageBack();
         await tester.pumpAndSettle();
-        expect(find.text('Sale Reports'), findsOneWidget);
+        expect(find.text('Sales Reports'), findsOneWidget);
       }
       expect(tester.takeException(), isNull);
     },
@@ -378,7 +378,7 @@ void main() {
       clearInteractions(repository);
       await tester.tap(find.text('December 2026'));
       await tester.pumpAndSettle();
-      expect(find.text('Sale Reports'), findsOneWidget);
+      expect(find.text('Sales Reports'), findsOneWidget);
       expect(find.text('Sales summary'), findsNothing);
       verifyNever(() => repository.load(any(), any()));
       expect(tester.takeException(), isNull);

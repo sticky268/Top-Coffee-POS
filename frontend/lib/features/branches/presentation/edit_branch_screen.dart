@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -98,7 +99,7 @@ class _EditBranchScreenState extends ConsumerState<EditBranchScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Branch updated successfully')),
+        SnackBar(content: Text(context.tr('Branch updated successfully'))),
       );
 
       Navigator.of(context).pop(true);
@@ -120,18 +121,18 @@ class _EditBranchScreenState extends ConsumerState<EditBranchScreen> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Delete branch?'),
+          title: Text(context.tr('Delete branch?')),
           content: Text(
             'This will delete "${branch.name}". This action cannot be undone.',
           ),
           actions: [
             pos_ui.SecondaryButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancel'),
+              child: Text(context.tr('Cancel')),
             ),
             pos_ui.DangerButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Delete'),
+              child: Text(context.tr('Delete')),
             ),
           ],
         );
@@ -151,7 +152,7 @@ class _EditBranchScreenState extends ConsumerState<EditBranchScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Branch deleted successfully')),
+        SnackBar(content: Text(context.tr('Branch deleted successfully'))),
       );
 
       Navigator.of(context).pop(true);
@@ -176,9 +177,9 @@ class _EditBranchScreenState extends ConsumerState<EditBranchScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        appBar: PageAppBar(title: Text('Edit Branch')),
-        body: PageContent(
+      return Scaffold(
+        appBar: PageAppBar(title: Text(context.tr('Edit Branch'))),
+        body: const PageContent(
           form: true,
           maxWidth: 800,
           child: Center(child: CircularProgressIndicator()),
@@ -188,10 +189,10 @@ class _EditBranchScreenState extends ConsumerState<EditBranchScreen> {
 
     return Scaffold(
       appBar: PageAppBar(
-        title: const Text('Edit Branch'),
+        title: Text(context.tr('Edit Branch')),
         actions: [
           pos_ui.IconButton(
-            tooltip: 'Delete branch',
+            tooltip: context.tr('Delete branch'),
             onPressed: _isSaving || _isDeleting ? null : _delete,
             isLoading: _isDeleting,
             icon: const Icon(Icons.delete_outline),
@@ -214,15 +215,15 @@ class _EditBranchScreenState extends ConsumerState<EditBranchScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Branch Information',
+                          context.tr('Branch Information'),
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _nameController,
-                          decoration: const InputDecoration(
-                            labelText: 'Branch Name',
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            labelText: context.tr('Branch Name'),
+                            border: const OutlineInputBorder(),
                           ),
                           textInputAction: TextInputAction.next,
                           validator: (value) {
@@ -235,9 +236,9 @@ class _EditBranchScreenState extends ConsumerState<EditBranchScreen> {
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _codeController,
-                          decoration: const InputDecoration(
-                            labelText: 'Branch Code',
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            labelText: context.tr('Branch Code'),
+                            border: const OutlineInputBorder(),
                           ),
                           textInputAction: TextInputAction.next,
                           validator: (value) {
@@ -250,9 +251,9 @@ class _EditBranchScreenState extends ConsumerState<EditBranchScreen> {
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _addressController,
-                          decoration: const InputDecoration(
-                            labelText: 'Address',
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            labelText: context.tr('Address'),
+                            border: const OutlineInputBorder(),
                           ),
                           textInputAction: TextInputAction.next,
                           maxLines: 2,
@@ -260,9 +261,9 @@ class _EditBranchScreenState extends ConsumerState<EditBranchScreen> {
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _phoneController,
-                          decoration: const InputDecoration(
-                            labelText: 'Phone',
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            labelText: context.tr('Phone'),
+                            border: const OutlineInputBorder(),
                           ),
                           keyboardType: TextInputType.phone,
                           textInputAction: TextInputAction.next,
@@ -270,9 +271,9 @@ class _EditBranchScreenState extends ConsumerState<EditBranchScreen> {
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _timezoneController,
-                          decoration: const InputDecoration(
-                            labelText: 'Timezone',
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            labelText: context.tr('Timezone'),
+                            border: const OutlineInputBorder(),
                           ),
                           textInputAction: TextInputAction.done,
                           validator: (value) {
@@ -289,9 +290,9 @@ class _EditBranchScreenState extends ConsumerState<EditBranchScreen> {
                 const SizedBox(height: 16),
                 Card(
                   child: SwitchListTile(
-                    title: const Text('Active'),
-                    subtitle: const Text(
-                      'Allow this branch to be used in the system',
+                    title: Text(context.tr('Active')),
+                    subtitle: Text(
+                      context.tr('Allow this branch to be used in the system'),
                     ),
                     value: _isActive,
                     onChanged: _isSaving || _isDeleting
@@ -310,7 +311,7 @@ class _EditBranchScreenState extends ConsumerState<EditBranchScreen> {
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(
-                        _errorMessage!,
+                        context.tr(_errorMessage!),
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onErrorContainer,
                         ),
@@ -324,7 +325,7 @@ class _EditBranchScreenState extends ConsumerState<EditBranchScreen> {
                   child: pos_ui.PrimaryButton(
                     onPressed: _isSaving || _isDeleting ? null : _save,
                     isLoading: _isSaving,
-                    child: const Text('Save Changes'),
+                    child: Text(context.tr('Save Changes')),
                   ),
                 ),
               ],

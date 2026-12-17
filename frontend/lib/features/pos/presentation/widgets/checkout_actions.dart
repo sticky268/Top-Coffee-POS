@@ -1,14 +1,17 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/app_buttons.dart' as pos_ui;
+import 'checkout_summary.dart';
 
 /// Payment summary and actions fit the review page as one bordered panel.
 /// Checkout pages use inline mode so this panel scrolls with the order.
-class CheckoutActions extends StatelessWidget {
+class CheckoutActions extends StatefulWidget {
   const CheckoutActions({
     super.key,
     required this.totalLabel,
     this.secondaryTotalLabel,
+    this.qrCents = 0,
     this.maxHeight,
     this.inline = false,
     required this.enabled,
@@ -19,12 +22,70 @@ class CheckoutActions extends StatelessWidget {
 
   final String totalLabel;
   final String? secondaryTotalLabel;
+  final int qrCents;
   final double? maxHeight;
   final bool inline;
   final bool enabled;
   final bool isSubmitting;
   final ValueChanged<bool> onComplete;
   final VoidCallback? onSave;
+
+  @override
+  State<CheckoutActions> createState() => _CheckoutActionsState();
+}
+
+class _CheckoutActionsState extends State<CheckoutActions> {
+  bool _checking = false;
+
+  String get _qrAmount => '\$${(widget.qrCents / 100).toStringAsFixed(2)}';
+
+  Future<void> _complete(bool printReceipt) async {
+    if (_checking || !widget.enabled || widget.isSubmitting) return;
+    final cents = widget.qrCents;
+    final total = widget.totalLabel;
+    if (cents > 0) {
+      final amount = _qrAmount;
+      _checking = true;
+      try {
+        final received = await showDialog<bool>(
+          context: context,
+          builder: (dialog) => AlertDialog(
+            scrollable: true,
+            title: Text(context.tr('Confirm QR payment')),
+            content: Text(context
+                .tr('Check the merchant account for {amount} in QR payments for this sale. Only continue if the money has arrived. A customer screenshot is not proof of payment.')
+                .replaceAll('{amount}', amount)),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(dialog, false),
+                  child: Text(context.tr('Go back'))),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialog, true),
+                child: Text(printReceipt
+                    ? context
+                        .tr('Received {amount} · Print')
+                        .replaceAll('{amount}', amount)
+                    : context
+                        .tr('Received {amount} · Complete')
+                        .replaceAll('{amount}', amount)),
+              ),
+            ],
+          ),
+        );
+        if (!mounted ||
+            received != true ||
+            widget.qrCents != cents ||
+            widget.totalLabel != total ||
+            !widget.enabled ||
+            widget.isSubmitting) {
+          return;
+        }
+      } finally {
+        _checking = false;
+      }
+    }
+    widget.onComplete(printReceipt);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,14 +100,20 @@ class CheckoutActions extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Total due',
-                style: theme.textTheme.labelLarge
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-            Text(totalLabel,
-                style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800, letterSpacing: -0.5)),
-            if (secondaryTotalLabel != null)
-              Text(secondaryTotalLabel!, style: theme.textTheme.bodySmall),
+            CheckoutTotalCard(label: context.tr('Total due'), value: widget.totalLabel),
+            if (widget.secondaryTotalLabel != null)
+              Align(
+                  alignment: Alignment.centerRight,
+                  child: Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(widget.secondaryTotalLabel!,
+                          style: theme.textTheme.labelLarge))),
+            if (widget.qrCents > 0 && widget.enabled)
+              Text(
+                  context
+                      .tr('QR to confirm · {amount}')
+                      .replaceAll('{amount}', _qrAmount),
+                  style: theme.textTheme.titleSmall),
           ],
         );
         final buttonStyle = wide
@@ -55,24 +122,28 @@ class CheckoutActions extends StatelessWidget {
             : null;
         final print = pos_ui.PrimaryButton.icon(
           style: buttonStyle,
-          onPressed: enabled && !isSubmitting ? () => onComplete(true) : null,
-          isLoading: isSubmitting,
+          onPressed: widget.enabled && !widget.isSubmitting
+              ? () => _complete(true)
+              : null,
+          isLoading: widget.isSubmitting,
           icon: const Icon(Icons.receipt_long_outlined, size: 20),
-          label: const Text('Complete & Print'),
+          label: Text(context.tr('Complete & Print')),
         );
         final complete = pos_ui.OutlinedButton.icon(
           style: buttonStyle,
-          onPressed: enabled && !isSubmitting ? () => onComplete(false) : null,
+          onPressed: widget.enabled && !widget.isSubmitting
+              ? () => _complete(false)
+              : null,
           icon: const Icon(Icons.check_circle_outline_rounded, size: 20),
-          label: const Text('Complete Sale'),
+          label: Text(context.tr('Complete Sale')),
         );
-        final save = onSave == null
+        final save = widget.onSave == null
             ? null
             : pos_ui.OutlinedButton.icon(
                 style: buttonStyle,
-                onPressed: isSubmitting ? null : onSave,
+                onPressed: widget.isSubmitting ? null : widget.onSave,
                 icon: const Icon(Icons.save_outlined),
-                label: const Text('Save Order'),
+                label: Text(context.tr('Save Order')),
               );
         final content = Material(
           color: theme.colorScheme.surface,
@@ -100,9 +171,10 @@ class CheckoutActions extends StatelessWidget {
             ),
           ),
         );
-        if (inline) return content;
+        if (widget.inline) return content;
         return ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxHeight ?? height * 0.48),
+          constraints:
+              BoxConstraints(maxHeight: widget.maxHeight ?? height * 0.48),
           child: SingleChildScrollView(child: content),
         );
       },

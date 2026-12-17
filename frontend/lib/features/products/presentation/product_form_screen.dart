@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 
 import 'package:flutter/material.dart';
@@ -117,8 +118,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Could not select a photo. Please try again.')),
+          SnackBar(
+              content: Text(context.tr('Could not select a photo. Please try again.'))),
         );
       }
     } finally {
@@ -136,7 +137,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     if (_selectedCategoryId == null) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Select a category')));
+      ).showSnackBar(SnackBar(content: Text(context.tr('Select a category'))));
       return;
     }
 
@@ -212,7 +213,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(_isEditing ? 'Product updated' : 'Product created'),
+            content: Text(_isEditing ? context.tr('Product updated') : context.tr('Product created')),
           ),
         );
         Navigator.of(context).pop();
@@ -221,7 +222,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
     return Scaffold(
       appBar:
-          PageAppBar(title: Text(_isEditing ? 'Edit Product' : 'Add Product')),
+          PageAppBar(title: Text(_isEditing ? context.tr('Edit Product') : context.tr('Add Product'))),
       body: PageContent(
         form: true,
         maxWidth: 800,
@@ -239,9 +240,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                 TextFormField(
                   controller: _nameController,
                   enabled: !isSaving,
-                  decoration: const InputDecoration(
-                    labelText: 'Product name',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.tr('Product name'),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) => (value == null || value.trim().isEmpty)
                       ? 'Enter a product name'
@@ -252,9 +253,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                 TextFormField(
                   controller: _skuController,
                   enabled: !isSaving,
-                  decoration: const InputDecoration(
-                    labelText: 'SKU (optional)',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.tr('SKU (optional)'),
+                    border: const OutlineInputBorder(),
                   ),
                   textInputAction: TextInputAction.next,
                 ),
@@ -263,9 +264,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   controller: _descriptionController,
                   enabled: !isSaving,
                   maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'Description (optional)',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.tr('Description (optional)'),
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -275,10 +276,10 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  decoration: const InputDecoration(
-                    labelText: 'Base price',
+                  decoration: InputDecoration(
+                    labelText: context.tr('Base price'),
                     prefixText: '\$ ',
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     final parsed = double.tryParse((value ?? '').trim());
@@ -291,7 +292,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Product Photo', style: theme.textTheme.titleMedium),
+                    Text(context.tr('Product Photo'), style: theme.textTheme.titleMedium),
                     const SizedBox(height: 8),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
@@ -321,15 +322,15 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                       pos_ui.OutlinedButton.icon(
                         onPressed: isSaving ? null : () => _editPhoto(),
                         icon: const Icon(Icons.crop),
-                        label: const Text('Adjust Photo'),
+                        label: Text(context.tr('Adjust Photo')),
                       ),
                     pos_ui.OutlinedButton.icon(
                       onPressed: isSaving ? null : _pickImage,
                       icon: const Icon(Icons.photo_library_outlined),
                       label: Text(
                         _selectedImage == null
-                            ? 'Choose Photo'
-                            : 'Change Photo',
+                            ? context.tr('Choose Photo')
+                            : context.tr('Change Photo'),
                       ),
                     ),
                   ],
@@ -337,9 +338,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                 const SizedBox(height: 16),
                 DropdownButtonFormField<int>(
                   initialValue: _selectedCategoryId,
-                  decoration: const InputDecoration(
-                    labelText: 'Category',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.tr('Category'),
+                    border: const OutlineInputBorder(),
                   ),
                   items: [
                     for (final category in widget.args.categories)
@@ -357,8 +358,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                 const SizedBox(height: 8),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Active'),
-                  subtitle: const Text('Visible in the catalog when on'),
+                  title: Text(context.tr('Active')),
+                  subtitle: Text(context.tr('Visible in the catalog when on')),
                   value: _isActive,
                   onChanged: isSaving
                       ? null
@@ -368,11 +369,12 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Variants', style: theme.textTheme.titleMedium),
+                    Text(context.tr('Variants'),
+                        style: theme.textTheme.titleMedium),
                     pos_ui.SecondaryButton.icon(
                       onPressed: isSaving ? null : _addVariant,
                       icon: const Icon(Icons.add),
-                      label: const Text('Add Variant'),
+                      label: Text(context.tr('Add Variant')),
                     ),
                   ],
                 ),
@@ -380,7 +382,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Text(
-                      'No variants — this product has a single price',
+                      context.tr('No variants — this product has a single price'),
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -395,7 +397,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                             title: Text(variant.name),
                             subtitle: variant.isActive
                                 ? null
-                                : const Text('Disabled'),
+                                : Text(context.tr('Disabled')),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -405,7 +407,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                                 ),
                                 pos_ui.IconButton(
                                   icon: const Icon(Icons.edit_outlined),
-                                  tooltip: 'Edit variant',
+                                  tooltip: context.tr('Edit variant'),
                                   onPressed: isSaving
                                       ? null
                                       : () => _editVariant(variant),
@@ -431,7 +433,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                             );
                           },
                     icon: const Icon(Icons.restaurant_menu_outlined),
-                    label: const Text('Manage Recipe'),
+                    label: Text(context.tr('Manage Recipe')),
                   ),
                 ],
                 const SizedBox(height: 24),
@@ -441,7 +443,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
                   isLoading: isSaving,
-                  child: Text(_isEditing ? 'Save Changes' : 'Create Product'),
+                  child: Text(_isEditing ? context.tr('Save Changes') : context.tr('Create Product')),
                 ),
               ],
             ),
@@ -476,7 +478,7 @@ class _ErrorBanner extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              message,
+              context.tr(message),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onErrorContainer,
               ),

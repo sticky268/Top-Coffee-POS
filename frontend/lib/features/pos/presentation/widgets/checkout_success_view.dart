@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -73,7 +74,7 @@ class _CheckoutSuccessViewState extends ConsumerState<CheckoutSuccessView> {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'Payment Successful',
+                  context.tr('Payment Successful'),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.w700,
@@ -90,7 +91,7 @@ class _CheckoutSuccessViewState extends ConsumerState<CheckoutSuccessView> {
                 const SizedBox(height: 32),
                 CashDrawerStatus(result: widget.confirmation.cashDrawerResult),
                 CheckoutTotalCard(
-                  label: 'Total paid',
+                  label: context.tr('Total paid'),
                   value: currency.format(widget.confirmation.total),
                 ),
                 const SizedBox(height: 16),
@@ -105,7 +106,7 @@ class _CheckoutSuccessViewState extends ConsumerState<CheckoutSuccessView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'PAYMENT',
+                        context.tr('Payment'),
                         style: theme.textTheme.labelMedium?.copyWith(
                           letterSpacing: 1.1,
                           fontWeight: FontWeight.w700,
@@ -123,7 +124,7 @@ class _CheckoutSuccessViewState extends ConsumerState<CheckoutSuccessView> {
                               payment.tendered != null) ...[
                             const SizedBox(height: 4),
                             CheckoutAmountRow(
-                              label: 'Cash received',
+                              label: context.tr('Cash received'),
                               value: currency.format(payment.tendered),
                             ),
                           ],
@@ -131,7 +132,7 @@ class _CheckoutSuccessViewState extends ConsumerState<CheckoutSuccessView> {
                               payment.changeDue! > 0) ...[
                             const SizedBox(height: 4),
                             CheckoutAmountRow(
-                              label: 'Change',
+                              label: context.tr('Change'),
                               value: currency.format(payment.changeDue),
                             ),
                           ],
@@ -151,7 +152,7 @@ class _CheckoutSuccessViewState extends ConsumerState<CheckoutSuccessView> {
                         if (widget.confirmation.tendered != null) ...[
                           const SizedBox(height: 8),
                           CheckoutAmountRow(
-                            label: 'Cash received',
+                            label: context.tr('Cash received'),
                             value: currency.format(
                               widget.confirmation.tendered,
                             ),
@@ -161,7 +162,7 @@ class _CheckoutSuccessViewState extends ConsumerState<CheckoutSuccessView> {
                             widget.confirmation.changeDue! > 0) ...[
                           const SizedBox(height: 8),
                           CheckoutAmountRow(
-                            label: 'Change',
+                            label: context.tr('Change'),
                             value: currency.format(
                               widget.confirmation.changeDue,
                             ),
@@ -185,9 +186,9 @@ class _CheckoutSuccessViewState extends ConsumerState<CheckoutSuccessView> {
                       borderRadius: BorderRadius.circular(18),
                     ),
                   ),
-                  child: const Text(
-                    'New Order',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                  child: Text(
+                    context.tr('New Order'),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -196,7 +197,7 @@ class _CheckoutSuccessViewState extends ConsumerState<CheckoutSuccessView> {
                   style: TextButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
                   ),
-                  child: const Text('Back to Dashboard'),
+                  child: Text(context.tr('Back to Dashboard')),
                 ),
                 const SizedBox(height: 16),
               ],

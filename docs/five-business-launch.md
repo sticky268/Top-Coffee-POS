@@ -6,7 +6,7 @@ Business records, staff assignments and branch scopes already existed before thi
 
 New per-business controls require an open cashier shift for cash payments, including split cash. Server checks preserve the saved original shift; a queued payment never silently moves to a later shift. Card/QR remain cashier-recorded payments, not provider-verified transactions. Held orders may be saved without payment; their cash payment requires the shift.
 
-Manager/admin sign-in approves refunds, additional charges and discounts **above 10%** of subtotal. The percentage is configurable from 0 to 100. Cashiers can apply smaller discounts. Approval records identify the manager through the signed-in actor, with amount and reason for refunds. This is a manager-performed workflow, not a second-person approval or a password/PIN override inside another cashier's session. Managers need their own account and their own shift for cash. Do not share owner credentials.
+The strict pilot requires manager or admin sign-in for every nonzero discount. Onboarding currently initializes a 10% threshold. Set it to 0% before pilot acceptance using the reviewed procedure below. Managers perform refunds and additional charges under their own accounts and need their own shift for cash. Do not share owner credentials.
 
 A rejected checkout leaves its outbox request available for reconciliation. Correct a discount in the cart or have a manager recreate the transaction after checking that the original request was rejected; do not replay another cashier's saved UUID under a different account. Preserve attempted offline cash lacking a shift for manual reconciliation. Never delete pending requests merely to hide a problem. New cash requests with no saved shift are blocked before queueing when the client knows the policy; the server remains authoritative.
 
@@ -24,18 +24,22 @@ New independent business setup, from the backend directory:
 php artisan pos:onboard-business "Business name" --owner="Owner name" --email="owner@example.com" --branch="Main" --timezone="Asia/Phnom_Penh"
 ```
 
+To assign an existing plan during setup, add `--plan=1-branch` or use the slug of another active plan. The plan sets the branch limit during the trial. A shop without an assigned plan can use its first branch and needs a plan to add locations.
+
 The command prompts for a hidden password twice, creates a separate business/branch/owner in one transaction, starts a 30-day trial, enables both controls and writes an onboarding audit entry. It creates no catalog, sales or shared staff. Review the subscription/plan before trial expiry; this command does not set up billing. The owner signs in, adds only their staff, products/recipes and printer settings. Repeat once per independent business; branches represent locations within that business, not unrelated customers.
 
-For an existing business after reconciliation:
+For each new or existing pilot business, reconcile pending orders and obtain approval for the policy change first. The first command inspects the settings. The second changes the policy and writes an audit entry.
 
 ```bash
 php artisan pos:checkout-controls BUSINESS_ID
-php artisan pos:checkout-controls BUSINESS_ID --enable --discount-percent=10
+php artisan pos:checkout-controls BUSINESS_ID --enable --discount-percent=0
+php artisan pos:checkout-controls BUSINESS_ID
+php artisan pos:business-settings-check --json
 php artisan pos:tenancy-check --json
 php artisan pos:production-check --json
 ```
 
-The first command is inspection-only; the second changes policy and audits it. Refresh/sign in again on cashier devices to load the policy. Review cash float and open the shift through Daily Operations before cash checkout. An old cached client cannot bypass server enforcement.
+Run the checks after enrolling managers and configuring all active businesses for the cash-only pilot. Resolve every failed check before taking payments. Refresh or sign in again on cashier devices, verify a cashier cannot discount a sale, then open the shift through Daily Operations.
 
 ## Backup and restore evidence
 

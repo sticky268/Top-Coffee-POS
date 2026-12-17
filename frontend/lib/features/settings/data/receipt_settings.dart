@@ -1,5 +1,27 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/l10n/catalog.dart';
+
+/// Freeze labels in the queued job so later preference changes cannot alter it.
+final bilingualReceiptLabels = <String, String>{
+  for (final key in [
+    'Subtotal',
+    'Discount',
+    'Total',
+    'Payment',
+    'Tendered',
+    'Change',
+    'Additional charge',
+    'Additional paid',
+    'Refunded',
+    'Net paid'
+  ])
+    key: '$key / ${messages[key]!}',
+  'TOTAL': 'TOTAL / ${messages['Total']!}',
+  'NET PAID': 'NET PAID / ${messages['Net paid']!}',
+  'PAYMENT': 'PAYMENT / ${messages['Payment']!}',
+};
+
 class ReceiptSettings {
   const ReceiptSettings({
     required this.businessName,
@@ -22,6 +44,7 @@ class ReceiptSettings {
     required this.showQuantity,
     required this.showUnitPrice,
     required this.showLineTotal,
+    this.bilingual = false,
     required this.showPaymentMethod,
     required this.showTendered,
     required this.showChange,
@@ -56,6 +79,7 @@ class ReceiptSettings {
   final bool showQuantity;
   final bool showUnitPrice;
   final bool showLineTotal;
+  final bool bilingual;
 
   final bool showPaymentMethod;
   final bool showTendered;
@@ -127,6 +151,7 @@ class ReceiptSettings {
           prefs.getBool(_key('receipt_show_quantity', branchKey)) ?? true,
       showUnitPrice:
           prefs.getBool(_key('receipt_show_unit_price', branchKey)) ?? true,
+      bilingual: prefs.getBool(_key('receipt_bilingual', branchKey)) ?? false,
       showLineTotal:
           prefs.getBool(_key('receipt_show_line_total', branchKey)) ?? true,
       showPaymentMethod:
@@ -230,6 +255,7 @@ class ReceiptSettings {
       _key('receipt_show_unit_price', branchKey),
       showUnitPrice,
     );
+    await prefs.setBool(_key('receipt_bilingual', branchKey), bilingual);
     await prefs.setBool(
       _key('receipt_show_line_total', branchKey),
       showLineTotal,

@@ -125,13 +125,204 @@ Future<void> _approve(WidgetTester tester, String pin) async {
   await _tap(tester, find.text('Approve'));
 }
 
+Future<void> _roleChecks(WidgetTester tester) async {
+  expect(Env.apiBaseUrl, 'http://127.0.0.1:18294/api/v1');
+  await app.main();
+  await tester.pump();
+  final container = ProviderScope.containerOf(
+      tester.element(find.byType(TopCoffeeApp)),
+      listen: false);
+  await _login(tester, container, 'approval-cashier@ci.invalid');
+  final branch = container.read(currentBranchProvider)!;
+  expect(branch.name, 'CI Manager Branch');
+  final api = container.read(apiClientProvider).dio;
+  final query = {'branch_id': branch.id};
+  Map<String, dynamic> intent() => {...query, 'uuid': const Uuid().v4()};
+  Future<void> denied(Future<Response<dynamic>> request) async {
+    try {
+      final response = await request;
+      fail('Unexpected access to ${response.requestOptions.path}');
+    } on DioException catch (e) {
+      expect(e.response?.statusCode, 403, reason: e.requestOptions.path);
+    }
+  }
+
+  Future<void> operations(bool manager) async {
+    container.read(appRouterProvider).go('/operations');
+    await waitFor(tester, find.text('Shifts'));
+    expect(find.text('Stock counts'), findsWidgets);
+    expect(find.text('Owner report'), manager ? findsWidgets : findsNothing);
+  }
+
+  await operations(false);
+  for (final path in [
+    '/users',
+    '/audit-logs',
+    '/reports/sales',
+    '/auth/manager-pin'
+  ]) {
+    await denied(api.get(path, queryParameters: query));
+  }
+  final milk = ((await api.get('/ingredients', queryParameters: query))
+          .data['data'] as List)
+      .single;
+  await denied(api.post('/ingredients/${milk['id']}/movements', data: {
+    ...intent(),
+    'type': 'adjustment',
+    'quantity': 1,
+    'reason': 'Role check',
+  }));
+  final shift =
+      (await api.post('/shifts', data: {...intent(), 'opening_cash': 20}))
+          .data['data']['id'];
+  final product = ((await api.get('/products', queryParameters: query))
+          .data['data'] as List)
+      .single;
+  final order = (await api.post('/orders', data: {
+    ...intent(),
+    'order_type': 'takeaway',
+    'items': [
+      {'product_id': product['id'], 'quantity': 1}
+    ],
+    'payment': {'method': 'cash', 'tendered': 5},
+  }))
+      .data['data']['id'];
+  await denied(api.post('/orders/$order/refund', data: {
+    ...intent(),
+    'amount': 3.5,
+    'inventory_disposition': 'restock',
+    'reason': 'Role check',
+  }));
+  await api
+      .post('/shifts/$shift/close', data: {...intent(), 'counted_cash': 23.50});
+  final review = '/shifts/$shift/review';
+  await denied(api.post(review, data: intent()));
+  await _login(tester, container, 'manager@ci.invalid');
+  expect(container.read(currentBranchProvider)!.id, branch.id);
+  await operations(true);
+  final manager =
+      (container.read(authControllerProvider) as AuthAuthenticated).user;
+  expect(manager.hasRole('manager'), isTrue);
+  final approved = await api.post(review, data: intent());
+  expect(approved.data['data']['reviewed_by'], manager.id);
+  expect(double.parse(approved.data['data']['difference'].toString()), 0);
+  await _login(tester, container, 'approval-cashier@ci.invalid');
+  await operations(false);
+  await denied(api.get('/audit-logs', queryParameters: query));
+}
+
+Future<void> _branchChecks(WidgetTester tester) async {
+  expect(Env.apiBaseUrl, 'http://127.0.0.1:18294/api/v1');
+  await app.main();
+  await tester.pump();
+  final container = ProviderScope.containerOf(
+      tester.element(find.byType(TopCoffeeApp)),
+      listen: false);
+  await _login(tester, container, 'branch-both@ci.invalid');
+  final api = container.read(apiClientProvider).dio;
+  final branches = (container.read(authControllerProvider) as AuthAuthenticated)
+      .user
+      .branches;
+  final a = branches.singleWhere((b) => b.name == 'CI Offline A');
+  final b = branches.singleWhere((b) => b.name == 'CI Offline B');
+  final current = container.read(currentBranchProvider.notifier);
+  int selected() => container.read(currentBranchProvider)!.id;
+  Map<String, dynamic> intent() => {
+        'branch_id': selected(),
+        'uuid': const Uuid().v4(),
+      };
+  Future<dynamic> read(String path) async =>
+      (await api.get(path, queryParameters: {'branch_id': selected()}))
+          .data['data'];
+  Future<int> sell(int count) async {
+    final products = await read('/products') as List;
+    final latte =
+        products.singleWhere((p) => p['name'] == 'CI Offline Stable Latte');
+    final shift =
+        (await api.post('/shifts', data: {...intent(), 'opening_cash': 20}))
+            .data['data']['id'];
+    final sale = await api.post('/orders', data: {
+      ...intent(),
+      'order_type': 'takeaway',
+      'shift_id': shift,
+      'items': [
+        {'product_id': latte['id'], 'quantity': count}
+      ],
+      'payment': {'method': 'cash', 'tendered': 10},
+    });
+    await api.post('/shifts/$shift/close', data: {
+      ...intent(),
+      'counted_cash': 20 + count * 3.5,
+    });
+    return sale.data['data']['id'] as int;
+  }
+
+  Future<void> verifyBranch(int order, double stock, String net) async {
+    await tester.pump();
+    await waitFor(
+        tester, find.text(container.read(currentBranchProvider)!.name));
+    expect((await read('/orders') as List).single['id'], order);
+    final milk = (await read('/ingredients') as List).single;
+    expect(double.parse(milk['current_stock'].toString()), stock);
+    final summary = (await read('/reports/sales'))['summary'];
+    expect(summary['total_orders'], 1);
+    expect(summary['net_sales'], net);
+  }
+
+  current.selectBranch(a);
+  container.read(appRouterProvider).go('/operations');
+  await waitFor(tester, find.text('Daily Operations'));
+  final first = await sell(1);
+  current.selectBranch(b);
+  expect(await read('/orders'), isEmpty);
+  final second = await sell(2);
+  await verifyBranch(second, 19.5, '7.00');
+  current.selectBranch(a);
+  await verifyBranch(first, 19.75, '3.50');
+  current.selectBranch(b);
+  await verifyBranch(second, 19.5, '7.00');
+
+  await _login(tester, container, 'branch-a@ci.invalid');
+  expect(selected(), a.id);
+  container.read(appRouterProvider).go('/operations');
+  await verifyBranch(first, 19.75, '3.50');
+  for (final path in ['/orders', '/ingredients', '/reports/sales', '/shifts']) {
+    final result = await api.get(path,
+        queryParameters: {'branch_id': b.id},
+        options: Options(validateStatus: (_) => true));
+    expect(result.statusCode, 403, reason: path);
+  }
+  final hidden = await api.get('/orders/$second',
+      options: Options(validateStatus: (_) => true));
+  expect(hidden.statusCode, 404);
+  final combined = (await api.get('/reports/sales')).data['data']['summary'];
+  expect(combined['net_sales'], '3.50');
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  if (const bool.fromEnvironment('TEST_BRANCHES')) {
+    testWidgets(
+        'branch isolation after switching branches and users', _branchChecks);
+    return;
+  }
+  if (const bool.fromEnvironment('TEST_ROLES')) {
+    testWidgets(
+        'cashier and manager permissions across account changes', _roleChecks);
+    return;
+  }
+  const restock = bool.fromEnvironment('TEST_MANAGER_RESTOCK');
   testWidgets(
-      'manager enrolls, refunds, cancels both ways and cannot bypass account lockout',
+      restock
+          ? 'manager approves a full refund with restock and reconciles cash'
+          : 'manager enrolls, refunds, cancels both ways and cannot bypass account lockout',
       (tester) async {
     // Mutating integration acceptance must never target a shop/staging/live URL.
-    expect(Env.apiBaseUrl, 'http://10.0.2.2:8000/api/v1');
+    expect(
+        Env.apiBaseUrl,
+        restock
+            ? 'http://127.0.0.1:18294/api/v1'
+            : 'http://10.0.2.2:8000/api/v1');
     await app.main();
     await tester.pump();
     final container = ProviderScope.containerOf(
@@ -177,7 +368,7 @@ void main() {
         await api.get('/tables', queryParameters: {'branch_id': branch});
     final table = (tables.data['data'] as List)
         .singleWhere((dynamic t) => t['name'] == 'CI Approval Table')['id'];
-    await api.post('/shifts', data: {
+    final opened = await api.post('/shifts', data: {
       'uuid': const Uuid().v4(),
       'branch_id': branch,
       'opening_cash': 20
@@ -200,7 +391,13 @@ void main() {
 
     container.read(appRouterProvider).go('/orders/$saleId/financials');
     await _tap(tester, find.widgetWithText(OutlinedButton, 'Refund'));
-    await _fill(tester, 'Amount', '1');
+    await _fill(tester, 'Amount', restock ? '3.50' : '1');
+    if (restock) {
+      await _tap(tester, find.byType(DropdownButtonFormField<String>));
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('Return ingredients to stock').last);
+      await tester.pumpAndSettle();
+    }
     await _fill(tester, 'Reason', 'CI manager approval correction');
     await _tap(tester, find.text('Confirm'));
     await waitFor(tester, find.byKey(const ValueKey('manager-pin-input')));
@@ -215,9 +412,11 @@ void main() {
     expect((await financials())['refunded'], 0);
     await _tap(tester, find.text('Confirm'));
     await _approve(tester, _pin);
-    await waitFor(tester, find.text('Refunded: \$1.00'));
+    await waitFor(
+        tester, find.text(restock ? r'Refunded: $3.50' : r'Refunded: $1.00'));
     final completed = await financials();
-    expect(completed['refunded'], 1);
+    const amount = restock ? 3.5 : 1;
+    expect(completed['refunded'], amount);
     expect(((completed['payments'] as List).single['refunds'] as List),
         hasLength(1));
     final pending = jsonEncode(
@@ -229,15 +428,25 @@ void main() {
     // fresh PIN. A stored result must not create a second refund.
     await api.post('/orders/$saleId/refund',
         data: {
-          'amount': 1,
-          'inventory_disposition': 'consumed',
+          'amount': amount,
+          'inventory_disposition': restock ? 'restock' : 'consumed',
           'reason': 'CI manager approval correction',
           'branch_id': branch,
           'expected_user_id': auth.user.id,
           'uuid': refundUuids.last,
         },
         options: Options(headers: {'X-Manager-Pin': _pin}));
-    expect((await financials())['refunded'], 1);
+    expect((await financials())['refunded'], amount);
+    if (restock) {
+      final shiftId = opened.data['data']['id'];
+      final closed = await api.post('/shifts/$shiftId/close', data: {
+        'uuid': const Uuid().v4(),
+        'branch_id': branch,
+        'counted_cash': 20,
+      });
+      expect(double.parse(closed.data['data']['difference'].toString()), 0);
+      return;
+    }
 
     Future<int> held() async {
       final response = await api.post('/orders/hold', data: {

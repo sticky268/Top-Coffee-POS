@@ -42,6 +42,11 @@ class IntegrationFixtureSeeder extends Seeder
         $managedProduct = Product::forceCreate(['business_id' => $managed->id, 'category_id' => $managedCategory->id,
             'name' => 'CI Approval Latte', 'base_price' => 3.5, 'is_active' => true]);
         $managedProduct->branches()->attach($managedBranch->id, ['is_available' => true]);
+        $cashier = User::factory()->create(['business_id' => $managed->id,
+            'name' => 'CI Approval Cashier', 'email' => 'approval-cashier@ci.invalid',
+            'password' => 'ci-disposable-password']);
+        $cashier->assignRole('cashier');
+        $cashier->branches()->attach($managedBranch->id, ['is_primary' => true]);
         RestaurantTable::create(['branch_id' => $managedBranch->id, 'name' => 'CI Approval Table',
             'capacity' => 2, 'is_active' => true, 'status' => 'available']);
         // Independent offline fixture: two operators, two branches, two recipes.
@@ -78,6 +83,15 @@ class IntegrationFixtureSeeder extends Seeder
             $offlineProducts[] = $offlineProduct;
         }
         $unit = Unit::create(['name' => 'CI Offline litre', 'abbreviation' => 'CI-L']);
+        $milk = Ingredient::create(['branch_id' => $managedBranch->id,
+            'unit_id' => $unit->id, 'name' => 'CI Approval Milk',
+            'reorder_threshold' => 1, 'is_active' => true]);
+        app(StockMovementService::class)->record($milk, 'adjustment', 20,
+            User::where('email', 'manager@ci.invalid')->firstOrFail()->id,
+            'Disposable manager opening stock', unitCost: 1);
+        RecipeItem::create(['branch_id' => $managedBranch->id,
+            'product_id' => $managedProduct->id, 'ingredient_id' => $milk->id,
+            'quantity_used' => 0.25]);
         foreach ($offlineBranches as $offlineBranch) {
             $ingredient = Ingredient::create(['branch_id' => $offlineBranch->id,
                 'unit_id' => $unit->id, 'name' => 'CI Offline Milk',
@@ -88,6 +102,15 @@ class IntegrationFixtureSeeder extends Seeder
                 RecipeItem::create(['branch_id' => $offlineBranch->id,
                     'product_id' => $offlineProduct->id, 'ingredient_id' => $ingredient->id,
                     'quantity_used' => 0.25]);
+            }
+        }
+        foreach (['both' => $offlineBranches, 'a' => [$offlineBranches[0]]] as $scope => $assigned) {
+            $manager = User::factory()->create(['business_id' => $offline->id,
+                'name' => 'CI Branch Manager', 'email' => "branch-$scope@ci.invalid",
+                'password' => 'ci-disposable-password']);
+            $manager->assignRole('manager');
+            foreach ($assigned as $index => $branch) {
+                $manager->branches()->attach($branch->id, ['is_primary' => $index === 0]);
             }
         }
     }

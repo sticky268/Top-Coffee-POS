@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/widgets/page_app_bar.dart';
@@ -47,7 +48,7 @@ class _SalesReportDetailsScreenState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: const PageAppBar(title: Text('Report source records')),
+        appBar: PageAppBar(title: Text(context.tr('Report source records'))),
         body: FutureBuilder<Map<String, dynamic>>(
             future: request,
             builder: (context, snapshot) {
@@ -57,8 +58,9 @@ class _SalesReportDetailsScreenState
               if (snapshot.hasError) {
                 return Center(
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  const Text('Could not load source records.'),
-                  TextButton(onPressed: refresh, child: const Text('Retry')),
+                  Text(context.tr('Could not load source records.')),
+                  TextButton(
+                      onPressed: refresh, child: Text(context.tr('Retry'))),
                 ]));
               }
               final data = snapshot.requireData;
@@ -66,12 +68,12 @@ class _SalesReportDetailsScreenState
               final total = data['total'] as int;
               return ListView(padding: const EdgeInsets.all(16), children: [
                 Text('$total source record(s) · page $page'),
-                const Text(
-                    'Amounts below match the selected metric or transaction. Average order shows its source order totals. Expand a record to review the breakdown.'),
+                Text(
+                    context.tr('Amounts below match the selected metric or transaction. Average order shows its source order totals. Expand a record to review the breakdown.')),
                 if (rows.isEmpty)
-                  const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Text('No matching records.')),
+                  Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(context.tr('No matching records.'))),
                 for (final row in rows)
                   ExpansionTile(
                       title: Text(
@@ -104,7 +106,7 @@ class _SalesReportDetailsScreenState
                               refresh();
                             }
                           : null,
-                      child: const Text('Previous')),
+                      child: Text(context.tr('Previous'))),
                   OutlinedButton(
                       onPressed: page * 50 < total
                           ? () {
@@ -112,7 +114,7 @@ class _SalesReportDetailsScreenState
                               refresh();
                             }
                           : null,
-                      child: const Text('Next')),
+                      child: Text(context.tr('Next'))),
                 ]),
               ]);
             }),

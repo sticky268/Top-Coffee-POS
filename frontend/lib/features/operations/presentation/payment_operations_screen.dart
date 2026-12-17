@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -58,7 +59,7 @@ class _PaymentOperationsScreenState
     final branch = ref.read(currentBranchProvider)?.id;
     await showOperationForm(
       context,
-      title: refund ? 'Refund payment' : 'Additional charge',
+      title: refund ? context.tr('Refund payment') : context.tr('Additional charge'),
       explanation: refund
           ? 'Consumed keeps stock unchanged. Restock or wastage applies only to a first, full-sale refund. Cash refunds require your open shift. This records the refund; any card/QR provider refund must also be completed separately.'
           : 'Record a charge correction with a reason. For extra products, create a new sale so their stock usage is recorded. Card/QR payment is recorded by the cashier, not verified by a bank.',
@@ -134,19 +135,19 @@ class _PaymentOperationsScreenState
     final money = NumberFormat.currency(symbol: '\$');
     return Scaffold(
       appBar: PageAppBar(
-        title: const Text('Payment History'),
+        title: Text(context.tr('Payment History')),
         actions: [
           IconButton(
             onPressed: _load,
             icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh',
+            tooltip: context.tr('Refresh'),
           ),
         ],
       ),
       body: PageContent(
         maxWidth: 1000,
         child: _error != null
-            ? Center(child: Text(_error!))
+            ? Center(child: Text(context.tr(_error!)))
             : _data == null
                 ? const Center(child: CircularProgressIndicator())
                 : ListView(
@@ -158,11 +159,12 @@ class _PaymentOperationsScreenState
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Text('Paid: ${money.format(_data!['paid'])}'),
                               Text(
-                                  'Refunded: ${money.format(_data!['refunded'])}'),
+                                  '${context.tr('Paid')}: ${money.format(_data!['paid'])}'),
                               Text(
-                                  'Net paid: ${money.format(_data!['net_paid'])}'),
+                                  '${context.tr('Refunded')}: ${money.format(_data!['refunded'])}'),
+                              Text(
+                                  '${context.tr('Net paid')}: ${money.format(_data!['net_paid'])}'),
                               const SizedBox(height: 12),
                               if (canAdjust)
                                 Wrap(
@@ -171,11 +173,12 @@ class _PaymentOperationsScreenState
                                   children: [
                                     OutlinedButton(
                                       onPressed: () => _action(true),
-                                      child: const Text('Refund'),
+                                      child: Text(context.tr('Refund')),
                                     ),
                                     FilledButton(
                                       onPressed: () => _action(false),
-                                      child: const Text('Additional charge'),
+                                      child:
+                                          Text(context.tr('Additional charge')),
                                     ),
                                   ],
                                 ),
@@ -204,8 +207,9 @@ class _PaymentOperationsScreenState
                             ),
                           ),
                         ),
-                      const Text(
-                        'A manager must sign in and use their own PIN for protected refunds. Pending corrections are retained in Daily Operations if confirmation is interrupted.',
+                      Text(
+                        context.tr(
+                            'A manager must sign in and use their own PIN for protected refunds. Pending corrections are retained in Daily Operations if confirmation is interrupted.'),
                       ),
                     ],
                   ),

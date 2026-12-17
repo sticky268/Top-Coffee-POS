@@ -27,7 +27,7 @@ android {
     defaultConfig {
         // Set the permanent ID in private Gradle configuration before release.
         applicationId = providers.gradleProperty("POS_APPLICATION_ID").orElse("com.example.top_coffee_pos").get()
-        if (releaseRequested && applicationId == "com.example.top_coffee_pos") {
+        if (releaseRequested && (applicationId == "com.example" || applicationId?.startsWith("com.example.") == true)) {
             throw GradleException("Set a permanent POS_APPLICATION_ID before publishing a release.")
         }
         // You can update the following values to match your application needs.

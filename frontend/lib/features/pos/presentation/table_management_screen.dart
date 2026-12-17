@@ -1,9 +1,11 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/branch/current_branch_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_buttons.dart' as pos_ui;
+import '../../../core/widgets/page_app_bar.dart';
 import '../data/pos_repository.dart';
 import '../domain/pos_models.dart';
 
@@ -38,12 +40,14 @@ class _TableManagementScreenState extends ConsumerState<TableManagementScreen> {
     });
 
     try {
-      final tables = await ref.read(posRepositoryProvider).getTables(branchId: branchId);
+      final tables =
+          await ref.read(posRepositoryProvider).getTables(branchId: branchId);
 
-      if (!mounted || loadVersion != _loadVersion || branchId != _branchId) return;
+      if (!mounted || loadVersion != _loadVersion || branchId != _branchId) {
+        return;
+      }
 
-      final sortedTables = [...tables]
-        ..sort((a, b) {
+      final sortedTables = [...tables]..sort((a, b) {
           final aNumber =
               int.tryParse(a.name.replaceFirst(RegExp(r'^\D+'), '')) ?? 0;
           final bNumber =
@@ -56,7 +60,9 @@ class _TableManagementScreenState extends ConsumerState<TableManagementScreen> {
         _isLoading = false;
       });
     } catch (e) {
-      if (!mounted || loadVersion != _loadVersion || branchId != _branchId) return;
+      if (!mounted || loadVersion != _loadVersion || branchId != _branchId) {
+        return;
+      }
 
       setState(() {
         _error = 'Unable to load tables.';
@@ -103,6 +109,30 @@ class _TableManagementScreenState extends ConsumerState<TableManagementScreen> {
       _loadTables();
     });
 
+    if (MediaQuery.sizeOf(context).width < 600 ||
+        MediaQuery.textScalerOf(context).scale(16) >= 24) {
+      return Scaffold(
+        appBar: PageAppBar(
+          title: Text(context.tr('Tables')),
+          actions: [
+            pos_ui.IconButton(
+              tooltip: context.tr('Refresh'),
+              onPressed: _isLoading ? null : _loadTables,
+              icon: const Icon(Icons.refresh),
+            ),
+            pos_ui.IconButton(
+              tooltip: context.tr('Add Table'),
+              onPressed: _showAddTableDialog,
+              icon: const Icon(Icons.add),
+            ),
+          ],
+        ),
+        body: SafeArea(
+          child: Padding(
+              padding: const EdgeInsets.all(16), child: _buildContent()),
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
@@ -117,16 +147,17 @@ class _TableManagementScreenState extends ConsumerState<TableManagementScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Table Management',
-                          style: TextStyle(
+                        Text(
+                          context.tr('Table Management'),
+                          style: const TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Manage restaurant tables and their current status.',
+                          context.tr(
+                              'Manage restaurant tables and their current status.'),
                           style: TextStyle(
                             fontSize: 14,
                             color: AppColors.semantic(context, AppColors.muted),
@@ -136,7 +167,7 @@ class _TableManagementScreenState extends ConsumerState<TableManagementScreen> {
                     ),
                   ),
                   pos_ui.IconButton(
-                    tooltip: 'Refresh',
+                    tooltip: context.tr('Refresh'),
                     onPressed: _isLoading ? null : _loadTables,
                     icon: const Icon(Icons.refresh),
                   ),
@@ -144,7 +175,7 @@ class _TableManagementScreenState extends ConsumerState<TableManagementScreen> {
                   pos_ui.PrimaryButton.icon(
                     onPressed: _showAddTableDialog,
                     icon: const Icon(Icons.add),
-                    label: const Text('Add Table'),
+                    label: Text(context.tr('Add Table')),
                   ),
                 ],
               ),
@@ -184,9 +215,7 @@ class _TableManagementScreenState extends ConsumerState<TableManagementScreen> {
         return _AddTableDialog(
           initialName: _nextTableName(),
           onCreate: (name, capacity, section, shape, color, isActive) async {
-            await ref
-                .read(posRepositoryProvider)
-                .createTable(
+            await ref.read(posRepositoryProvider).createTable(
                   name: name,
                   capacity: capacity,
                   section: section,
@@ -212,18 +241,18 @@ class _TableManagementScreenState extends ConsumerState<TableManagementScreen> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Delete Table'),
+          title: Text(context.tr('Delete Table')),
           content: Text(
             'Are you sure you want to delete ${table.name}? This action cannot be undone.',
           ),
           actions: [
             pos_ui.SecondaryButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(context.tr('Cancel')),
             ),
             pos_ui.DangerButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Delete'),
+              child: Text(context.tr('Delete')),
             ),
           ],
         );
@@ -235,7 +264,9 @@ class _TableManagementScreenState extends ConsumerState<TableManagementScreen> {
     }
 
     try {
-      await ref.read(posRepositoryProvider).deleteTable(tableId: table.id, branchId: _branchId);
+      await ref
+          .read(posRepositoryProvider)
+          .deleteTable(tableId: table.id, branchId: _branchId);
 
       if (!mounted) return;
 
@@ -243,8 +274,9 @@ class _TableManagementScreenState extends ConsumerState<TableManagementScreen> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Unable to delete table: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(context.tr(
+              'Could not confirm deletion. Refresh the table list before retrying.'))));
     }
   }
 
@@ -256,20 +288,18 @@ class _TableManagementScreenState extends ConsumerState<TableManagementScreen> {
           table: table,
           onSave:
               (name, capacity, status, section, shape, color, isActive) async {
-                await ref
-                    .read(posRepositoryProvider)
-                    .updateTable(
-                      tableId: table.id,
-                      name: name,
-                      capacity: capacity,
-                      status: status,
-                      section: section,
-                      shape: shape,
-                      color: color,
-                      isActive: isActive,
-                      branchId: _branchId,
-                    );
-              },
+            await ref.read(posRepositoryProvider).updateTable(
+                  tableId: table.id,
+                  name: name,
+                  capacity: capacity,
+                  status: status,
+                  section: section,
+                  shape: shape,
+                  color: color,
+                  isActive: isActive,
+                  branchId: _branchId,
+                );
+          },
         );
       },
     );
@@ -297,12 +327,12 @@ class _TableManagementScreenState extends ConsumerState<TableManagementScreen> {
               color: AppColors.semantic(context, AppColors.error),
             ),
             const SizedBox(height: 16),
-            Text(_error!),
+            Text(context.tr(_error!)),
             const SizedBox(height: 16),
             pos_ui.OutlinedButton.icon(
               onPressed: _loadTables,
               icon: const Icon(Icons.refresh),
-              label: const Text('Try Again'),
+              label: Text(context.tr('Try Again')),
             ),
           ],
         ),
@@ -310,44 +340,38 @@ class _TableManagementScreenState extends ConsumerState<TableManagementScreen> {
     }
 
     if (_tables.isEmpty) {
-      return const Center(child: Text('No tables found.'));
+      return Center(child: Text(context.tr('No tables found.')));
     }
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
 
-        final crossAxisCount = width >= 1200
-            ? 5
-            : width >= 900
-            ? 4
-            : width >= 600
-            ? 3
-            : 2;
-
-        return GridView.builder(
-          padding: const EdgeInsets.only(bottom: 24),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: crossAxisCount,
-            crossAxisSpacing: 16,
-            mainAxisSpacing: 16,
-            childAspectRatio: 1.10,
-          ),
-          itemCount: _tables.length,
-          itemBuilder: (context, index) {
-            final table = _tables[index];
-            return _TableCard(
+        final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+        final columns = (width / (220 * scale.clamp(1, 2))).floor().clamp(1, 5);
+        Widget card(PosTable table) => _TableCard(
               table: table,
               statusColor: _statusColor(table.status),
-              statusLabel: _statusLabel(table.status),
-              onEdit: () {
-                _showEditTableDialog(table);
-              },
-              onDelete: () {
-                _showDeleteTableDialog(table);
-              },
+              statusLabel: context.tr(_statusLabel(table.status)),
+              onEdit: () => _showEditTableDialog(table),
+              onDelete: () => _showDeleteTableDialog(table),
             );
-          },
+        return ListView.separated(
+          padding: const EdgeInsets.only(bottom: 24),
+          itemCount: (_tables.length / columns).ceil(),
+          separatorBuilder: (_, __) => const SizedBox(height: 16),
+          itemBuilder: (context, row) => Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var col = 0; col < columns; col++) ...[
+                if (col > 0) const SizedBox(width: 16),
+                Expanded(
+                    child: row * columns + col < _tables.length
+                        ? card(_tables[row * columns + col])
+                        : const SizedBox.shrink()),
+              ],
+            ],
+          ),
         );
       },
     );
@@ -366,8 +390,7 @@ class _AddTableDialog extends StatefulWidget {
     String shape,
     String? color,
     bool isActive,
-  )
-  onCreate;
+  ) onCreate;
 
   @override
   State<_AddTableDialog> createState() => _AddTableDialogState();
@@ -453,7 +476,7 @@ class _AddTableDialogState extends State<_AddTableDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Add Table'),
+      title: Text(context.tr('Add Table')),
       content: SizedBox(
         width: 400,
         child: SingleChildScrollView(
@@ -463,9 +486,9 @@ class _AddTableDialogState extends State<_AddTableDialog> {
               TextField(
                 controller: _nameController,
                 enabled: !_isSaving,
-                decoration: const InputDecoration(
-                  labelText: 'Table name',
-                  hintText: 'Example: T9',
+                decoration: InputDecoration(
+                  labelText: context.tr('Table name'),
+                  hintText: context.tr('Example: T9'),
                 ),
                 textCapitalization: TextCapitalization.characters,
                 onChanged: (_) {
@@ -480,9 +503,9 @@ class _AddTableDialogState extends State<_AddTableDialog> {
               TextField(
                 controller: _capacityController,
                 enabled: !_isSaving,
-                decoration: const InputDecoration(
-                  labelText: 'Capacity',
-                  hintText: 'Number of seats',
+                decoration: InputDecoration(
+                  labelText: context.tr('Capacity'),
+                  hintText: context.tr('Number of seats'),
                 ),
                 keyboardType: TextInputType.number,
                 onChanged: (_) {
@@ -496,12 +519,12 @@ class _AddTableDialogState extends State<_AddTableDialog> {
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _section,
-                decoration: const InputDecoration(labelText: 'Section'),
-                items: const [
-                  DropdownMenuItem(value: null, child: Text('No section')),
-                  DropdownMenuItem(value: 'Indoor', child: Text('Indoor')),
-                  DropdownMenuItem(value: 'Outdoor', child: Text('Outdoor')),
-                  DropdownMenuItem(value: 'VIP', child: Text('VIP')),
+                decoration: InputDecoration(labelText: context.tr('Section')),
+                items: [
+                  DropdownMenuItem(value: null, child: Text(context.tr('No section'))),
+                  DropdownMenuItem(value: 'Indoor', child: Text(context.tr('Indoor'))),
+                  DropdownMenuItem(value: 'Outdoor', child: Text(context.tr('Outdoor'))),
+                  const DropdownMenuItem(value: 'VIP', child: Text('VIP')),
                 ],
                 onChanged: _isSaving
                     ? null
@@ -515,14 +538,14 @@ class _AddTableDialogState extends State<_AddTableDialog> {
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _shape,
-                decoration: const InputDecoration(labelText: 'Shape'),
-                items: const [
-                  DropdownMenuItem(value: 'square', child: Text('Square')),
+                decoration: InputDecoration(labelText: context.tr('Shape')),
+                items: [
+                  DropdownMenuItem(value: 'square', child: Text(context.tr('Square'))),
                   DropdownMenuItem(
                     value: 'rectangle',
-                    child: Text('Rectangle'),
+                    child: Text(context.tr('Rectangle')),
                   ),
-                  DropdownMenuItem(value: 'round', child: Text('Round')),
+                  DropdownMenuItem(value: 'round', child: Text(context.tr('Round'))),
                 ],
                 onChanged: _isSaving
                     ? null
@@ -538,13 +561,16 @@ class _AddTableDialogState extends State<_AddTableDialog> {
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _color,
-                decoration: const InputDecoration(labelText: 'Color'),
-                items: const [
-                  DropdownMenuItem(value: null, child: Text('Default')),
-                  DropdownMenuItem(value: 'blue', child: Text('Blue')),
-                  DropdownMenuItem(value: 'green', child: Text('Green')),
-                  DropdownMenuItem(value: 'orange', child: Text('Orange')),
-                  DropdownMenuItem(value: 'purple', child: Text('Purple')),
+                decoration: InputDecoration(labelText: context.tr('Color')),
+                items: [
+                  DropdownMenuItem(
+                      value: null, child: Text(context.tr('Default'))),
+                  DropdownMenuItem(value: 'blue', child: Text(context.tr('Blue'))),
+                  DropdownMenuItem(value: 'green', child: Text(context.tr('Green'))),
+                  DropdownMenuItem(
+                      value: 'orange', child: Text(context.tr('Orange'))),
+                  DropdownMenuItem(
+                      value: 'purple', child: Text(context.tr('Purple'))),
                 ],
                 onChanged: _isSaving
                     ? null
@@ -558,8 +584,8 @@ class _AddTableDialogState extends State<_AddTableDialog> {
               const SizedBox(height: 8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Active'),
-                subtitle: const Text('Show this table for new orders'),
+                title: Text(context.tr('Active')),
+                subtitle: Text(context.tr('Show this table for new orders')),
                 value: _isActive,
                 onChanged: _isSaving
                     ? null
@@ -574,7 +600,7 @@ class _AddTableDialogState extends State<_AddTableDialog> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    _error!,
+                    context.tr(_error!),
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
                       fontSize: 13,
@@ -594,12 +620,12 @@ class _AddTableDialogState extends State<_AddTableDialog> {
                   FocusScope.of(context).unfocus();
                   Navigator.of(context).pop(false);
                 },
-          child: const Text('Cancel'),
+          child: Text(context.tr('Cancel')),
         ),
         pos_ui.PrimaryButton(
           onPressed: _isSaving ? null : _create,
           isLoading: _isSaving,
-          child: const Text('Create'),
+          child: Text(context.tr('Create')),
         ),
       ],
     );
@@ -618,8 +644,7 @@ class _EditTableDialog extends StatefulWidget {
     String shape,
     String? color,
     bool isActive,
-  )
-  onSave;
+  ) onSave;
 
   @override
   State<_EditTableDialog> createState() => _EditTableDialogState();
@@ -710,7 +735,7 @@ class _EditTableDialogState extends State<_EditTableDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Edit Table'),
+      title: Text(context.tr('Edit Table')),
       content: SizedBox(
         width: 400,
         child: SingleChildScrollView(
@@ -720,9 +745,9 @@ class _EditTableDialogState extends State<_EditTableDialog> {
               TextField(
                 controller: _nameController,
                 enabled: !_isSaving,
-                decoration: const InputDecoration(
-                  labelText: 'Table name',
-                  hintText: 'Example: T9',
+                decoration: InputDecoration(
+                  labelText: context.tr('Table name'),
+                  hintText: context.tr('Example: T9'),
                 ),
                 textCapitalization: TextCapitalization.characters,
                 onChanged: (_) {
@@ -737,9 +762,9 @@ class _EditTableDialogState extends State<_EditTableDialog> {
               TextField(
                 controller: _capacityController,
                 enabled: !_isSaving,
-                decoration: const InputDecoration(
-                  labelText: 'Capacity',
-                  hintText: 'Number of seats',
+                decoration: InputDecoration(
+                  labelText: context.tr('Capacity'),
+                  hintText: context.tr('Number of seats'),
                 ),
                 keyboardType: TextInputType.number,
                 onChanged: (_) {
@@ -753,12 +778,12 @@ class _EditTableDialogState extends State<_EditTableDialog> {
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _section,
-                decoration: const InputDecoration(labelText: 'Section'),
-                items: const [
-                  DropdownMenuItem(value: null, child: Text('No section')),
-                  DropdownMenuItem(value: 'Indoor', child: Text('Indoor')),
-                  DropdownMenuItem(value: 'Outdoor', child: Text('Outdoor')),
-                  DropdownMenuItem(value: 'VIP', child: Text('VIP')),
+                decoration: InputDecoration(labelText: context.tr('Section')),
+                items: [
+                  DropdownMenuItem(value: null, child: Text(context.tr('No section'))),
+                  DropdownMenuItem(value: 'Indoor', child: Text(context.tr('Indoor'))),
+                  DropdownMenuItem(value: 'Outdoor', child: Text(context.tr('Outdoor'))),
+                  const DropdownMenuItem(value: 'VIP', child: Text('VIP')),
                 ],
                 onChanged: _isSaving
                     ? null
@@ -772,14 +797,14 @@ class _EditTableDialogState extends State<_EditTableDialog> {
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _shape,
-                decoration: const InputDecoration(labelText: 'Shape'),
-                items: const [
-                  DropdownMenuItem(value: 'square', child: Text('Square')),
+                decoration: InputDecoration(labelText: context.tr('Shape')),
+                items: [
+                  DropdownMenuItem(value: 'square', child: Text(context.tr('Square'))),
                   DropdownMenuItem(
                     value: 'rectangle',
-                    child: Text('Rectangle'),
+                    child: Text(context.tr('Rectangle')),
                   ),
-                  DropdownMenuItem(value: 'round', child: Text('Round')),
+                  DropdownMenuItem(value: 'round', child: Text(context.tr('Round'))),
                 ],
                 onChanged: _isSaving
                     ? null
@@ -795,13 +820,16 @@ class _EditTableDialogState extends State<_EditTableDialog> {
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _color,
-                decoration: const InputDecoration(labelText: 'Color'),
-                items: const [
-                  DropdownMenuItem(value: null, child: Text('Default')),
-                  DropdownMenuItem(value: 'blue', child: Text('Blue')),
-                  DropdownMenuItem(value: 'green', child: Text('Green')),
-                  DropdownMenuItem(value: 'orange', child: Text('Orange')),
-                  DropdownMenuItem(value: 'purple', child: Text('Purple')),
+                decoration: InputDecoration(labelText: context.tr('Color')),
+                items: [
+                  DropdownMenuItem(
+                      value: null, child: Text(context.tr('Default'))),
+                  DropdownMenuItem(value: 'blue', child: Text(context.tr('Blue'))),
+                  DropdownMenuItem(value: 'green', child: Text(context.tr('Green'))),
+                  DropdownMenuItem(
+                      value: 'orange', child: Text(context.tr('Orange'))),
+                  DropdownMenuItem(
+                      value: 'purple', child: Text(context.tr('Purple'))),
                 ],
                 onChanged: _isSaving
                     ? null
@@ -815,14 +843,16 @@ class _EditTableDialogState extends State<_EditTableDialog> {
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _status,
-                decoration: const InputDecoration(labelText: 'Status'),
-                items: const [
+                decoration: InputDecoration(labelText: context.tr('Status')),
+                items: [
                   DropdownMenuItem(
                     value: 'available',
-                    child: Text('Available'),
+                    child: Text(context.tr('Available')),
                   ),
-                  DropdownMenuItem(value: 'occupied', child: Text('Occupied')),
-                  DropdownMenuItem(value: 'reserved', child: Text('Reserved')),
+                  DropdownMenuItem(
+                      value: 'occupied', child: Text(context.tr('Occupied'))),
+                  DropdownMenuItem(
+                      value: 'reserved', child: Text(context.tr('Reserved'))),
                 ],
                 onChanged: _isSaving
                     ? null
@@ -838,8 +868,8 @@ class _EditTableDialogState extends State<_EditTableDialog> {
               const SizedBox(height: 8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Active'),
-                subtitle: const Text('Show this table for new orders'),
+                title: Text(context.tr('Active')),
+                subtitle: Text(context.tr('Show this table for new orders')),
                 value: _isActive,
                 onChanged: _isSaving
                     ? null
@@ -854,7 +884,7 @@ class _EditTableDialogState extends State<_EditTableDialog> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    _error!,
+                    context.tr(_error!),
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
                       fontSize: 13,
@@ -874,12 +904,12 @@ class _EditTableDialogState extends State<_EditTableDialog> {
                   FocusScope.of(context).unfocus();
                   Navigator.of(context).pop(false);
                 },
-          child: const Text('Cancel'),
+          child: Text(context.tr('Cancel')),
         ),
         pos_ui.PrimaryButton(
           onPressed: _isSaving ? null : _save,
           isLoading: _isSaving,
-          child: const Text('Save'),
+          child: Text(context.tr('Save')),
         ),
       ],
     );
@@ -975,8 +1005,8 @@ class _TableCard extends StatelessWidget {
                     table.shape == 'round'
                         ? Icons.circle_outlined
                         : table.shape == 'rectangle'
-                        ? Icons.crop_16_9
-                        : Icons.square_outlined,
+                            ? Icons.crop_16_9
+                            : Icons.square_outlined,
                     color: accentColor,
                   ),
                 ),
@@ -989,21 +1019,23 @@ class _TableCard extends StatelessWidget {
                       onDelete();
                     }
                   },
-                  itemBuilder: (context) => const [
-                    PopupMenuItem(value: 'edit', child: Text('Edit')),
-                    PopupMenuItem(value: 'delete', child: Text('Delete')),
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                        value: 'edit', child: Text(context.tr('Edit'))),
+                    PopupMenuItem(
+                        value: 'delete', child: Text(context.tr('Delete'))),
                   ],
                 ),
               ],
             ),
-            const Spacer(),
+            const SizedBox(height: 12),
             Text(
               table.name,
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             Text(
-              '${table.capacity} seats',
+              '${table.capacity} ${context.tr('seats')}',
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 14,

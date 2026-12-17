@@ -23,7 +23,6 @@ class ProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final currency = NumberFormat.currency(symbol: '\$');
-    final studio = CoffeeStudioTheme.active(context);
     final priceLabel = product.hasVariants
         ? 'From ${currency.format(product.variants.map((v) => v.price).reduce((a, b) => a < b ? a : b))}'
         : currency.format(product.price);
@@ -32,9 +31,7 @@ class ProductCard extends StatelessWidget {
     return Tooltip(
       message: '${product.name} · $priceLabel',
       child: Material(
-        color: studio
-            ? CoffeeStudioTheme.accentSurface(context, product.id)
-            : theme.colorScheme.surface,
+        color: CoffeeStudioTheme.accentSurface(context, product.id),
         shape: RoundedRectangleBorder(
           borderRadius: radius,
           side: BorderSide(

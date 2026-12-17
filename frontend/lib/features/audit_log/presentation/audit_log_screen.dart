@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -68,10 +69,10 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
 
     return Scaffold(
       appBar: PageAppBar(
-        title: const Text('Audit Log'),
+        title: Text(context.tr('Audit Log')),
         actions: [
           pos_ui.IconButton(
-            tooltip: 'Refresh',
+            tooltip: context.tr('Refresh'),
             onPressed: _refresh,
             icon: const Icon(Icons.refresh),
           ),
@@ -97,12 +98,12 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
         textInputAction: TextInputAction.search,
         onSubmitted: (_) => _search(),
         decoration: InputDecoration(
-          hintText: 'Search audit logs...',
+          hintText: context.tr('Search audit logs...'),
           prefixIcon: const Icon(Icons.search),
           suffixIcon: _searchController.text.isEmpty
               ? null
               : pos_ui.IconButton(
-                  tooltip: 'Clear',
+                  tooltip: context.tr('Clear'),
                   onPressed: _clearSearch,
                   icon: const Icon(Icons.clear),
                 ),
@@ -169,14 +170,14 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
           children: [
             const Icon(Icons.error_outline, size: 48),
             const SizedBox(height: 16),
-            Text(message, textAlign: TextAlign.center),
+            Text(context.tr(message), textAlign: TextAlign.center),
             const SizedBox(height: 16),
             pos_ui.PrimaryButton.icon(
               onPressed: () {
                 ref.read(auditLogListControllerProvider.notifier).load();
               },
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(context.tr('Retry')),
             ),
           ],
         ),
@@ -189,14 +190,14 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
       onRefresh: _refresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        children: const [
-          SizedBox(height: 120),
+        children: [
+          const SizedBox(height: 120),
           Center(
             child: Column(
               children: [
-                Icon(Icons.history_outlined, size: 56),
-                SizedBox(height: 16),
-                Text('No audit logs found'),
+                const Icon(Icons.history_outlined, size: 56),
+                const SizedBox(height: 16),
+                Text(context.tr('No audit logs found')),
               ],
             ),
           ),
@@ -249,7 +250,7 @@ class _AuditLogCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        log.user?.name ?? 'System',
+                        log.user?.name ?? context.tr('System'),
                         style: theme.textTheme.bodyMedium,
                       ),
                     ],

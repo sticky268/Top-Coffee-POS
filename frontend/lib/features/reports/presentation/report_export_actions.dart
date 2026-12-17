@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -31,8 +32,8 @@ class _ReportExportActionsState extends State<ReportExportActions> {
       ));
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Could not export this report. Please try again.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(context.tr('Could not export this report. Please try again.'))));
       }
     } finally {
       if (mounted) setState(() => _busy = false);

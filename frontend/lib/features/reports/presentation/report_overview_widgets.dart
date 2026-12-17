@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
@@ -68,7 +69,7 @@ class ReportHeader extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
                     'Cashier: ${meta['cashier_name'] ?? 'All'} · Category: ${meta['category_name'] ?? 'All'}')),
-          ReportSection(title: 'Report scope & comparison', children: [
+          ReportSection(title: context.tr('Report scope & comparison'), children: [
             Text(
                 'Previous period: ${date(meta['previous_from'])} – ${date(meta['previous_to'])}'),
             Text(

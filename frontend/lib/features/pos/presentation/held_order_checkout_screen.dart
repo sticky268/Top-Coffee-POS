@@ -1,6 +1,8 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/network/api_exceptions.dart';
+import '../../../core/config/till_currency.dart';
 import '../../../core/receipt/customer_bill.dart';
 import '../../../core/widgets/page_app_bar.dart';
 import '../../../core/widgets/receipt_action_buttons.dart';
@@ -72,48 +74,55 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
     super.dispose();
   }
 
-  double? get _tendered {
-    final value = double.tryParse(_tenderedController.text.trim());
-    return value;
-  }
+  int get _dueCents => (widget.total * 100).round();
+  int? get _firstCents => TillCurrency.usdCents(_firstAmount.text);
+  int? get _receivedCents => TillCurrency.usdCents(_tenderedController.text);
+  int? get _splitCashCents => TillCurrency.usdCents(_splitTendered.text);
 
-  double get _changeDue {
-    final tendered = _tendered ?? 0;
-    return tendered >= widget.total ? tendered - widget.total : 0;
+  double? get _tendered {
+    final cents = _receivedCents;
+    return cents == null ? null : cents / 100;
   }
 
   bool get _canConfirm {
     if (_method == 'split') {
-      final first = double.tryParse(_firstAmount.text);
-      if (first == null || !first.isFinite) return false;
-      final firstCents = (first * 100).round();
-      final totalCents = (widget.total * 100).round();
+      final firstCents = _firstCents;
+      if (firstCents == null) return false;
+      final totalCents = _dueCents;
       if (firstCents <= 0 || firstCents >= totalCents) return false;
       if (!widget.allowedMethods.contains(_firstMethod) ||
           !widget.allowedMethods.contains(_secondMethod)) {
         return false;
       }
       final cash = _firstMethod == 'cash'
-          ? firstCents / 100
-          : (_secondMethod == 'cash' ? (totalCents - firstCents) / 100 : 0.0);
-      final tendered = double.tryParse(_splitTendered.text);
+          ? firstCents
+          : (_secondMethod == 'cash' ? totalCents - firstCents : 0);
+      final tendered = _splitCashCents;
       return cash == 0 ||
           _splitTendered.text.trim().isEmpty ||
-          (tendered != null && tendered.isFinite && tendered >= cash);
+          (tendered != null && tendered >= cash);
     }
     if (!widget.allowedMethods.contains(_method)) return false;
     if (_method != 'cash') {
       return true;
     }
 
-    final tendered = _tendered;
+    final tendered = _receivedCents;
 
     // An empty cash field means exact payment.
     if (_tenderedController.text.trim().isEmpty) {
       return true;
     }
 
-    return tendered != null && tendered.isFinite && tendered >= widget.total;
+    return tendered != null && tendered >= _dueCents;
+  }
+
+  int get _qrCents {
+    if (_method == 'qr') return _dueCents;
+    if (_method != 'split' || !_canConfirm) return 0;
+    final first = _firstCents!;
+    return (_firstMethod == 'qr' ? first : 0) +
+        (_secondMethod == 'qr' ? _dueCents - first : 0);
   }
 
   String _formatMoney(double value) {
@@ -152,22 +161,22 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
   }
 
   List<Map<String, dynamic>> _splitPayload() {
-    final first = (double.parse(_firstAmount.text) * 100).round();
-    final second = (widget.total * 100).round() - first;
+    final first = _firstCents!;
+    final second = _dueCents - first;
     return [
       for (final portion in [(_firstMethod, first), (_secondMethod, second)])
         {
           'method': portion.$1,
           'amount': portion.$2 / 100,
           if (portion.$1 == 'cash')
-            'tendered':
-                double.tryParse(_splitTendered.text) ?? portion.$2 / 100,
+            'tendered': (_splitCashCents ?? portion.$2) / 100,
         },
     ];
   }
 
   @override
   Widget build(BuildContext context) {
+    final notes = cashQuickAmounts(widget.total);
     final isCash = _method == 'cash';
 
     final confirmation = _confirmation;
@@ -180,10 +189,10 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
       },
       child: Scaffold(
         appBar: PageAppBar(
-          title: Text(
-              confirmation == null ? 'Review Order' : 'Payment Successful'),
+          title: Text(context.tr(
+              confirmation == null ? 'Review Order' : 'Payment Successful')),
           leading: IconButton(
-            tooltip: 'Back',
+            tooltip: context.tr('Back'),
             onPressed: _submitting
                 ? null
                 : () => Navigator.of(context).pop(confirmation != null),
@@ -211,7 +220,7 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
                                   if (_error != null) ...[
                                     Semantics(
                                         liveRegion: true,
-                                        child: Text(_error!,
+                                        child: Text(context.tr(_error!),
                                             style: TextStyle(
                                                 color: Theme.of(context)
                                                     .colorScheme
@@ -220,8 +229,8 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
                                   ],
                                   _ReviewSection(
                                     title: widget.bill.tableName == null
-                                        ? 'Order summary'
-                                        : 'Order summary · ${widget.bill.tableName}',
+                                        ? context.tr('Order summary')
+                                        : '${context.tr('Order summary')} · ${widget.bill.tableName}',
                                     child: Column(
                                       children: [
                                         for (final item in widget.bill.items)
@@ -236,26 +245,30 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
                                           ),
                                         const Divider(),
                                         CheckoutAmountRow(
-                                            label: 'Subtotal',
+                                            label: context.tr('Subtotal'),
                                             value: _formatMoney(
                                                 widget.bill.subtotal)),
                                         if (widget.bill.discountTotal != 0)
                                           CheckoutAmountRow(
-                                              label: 'Discount',
-                                              value: _formatMoney(
-                                                  widget.bill.discountTotal)),
+                                              label: context.tr('Discount'),
+                                              valueColor:
+                                                  checkoutSavingsColor(context),
+                                              labelColor:
+                                                  checkoutSavingsColor(context),
+                                              value:
+                                                  '- ${_formatMoney(widget.bill.discountTotal.abs())}'),
                                       ],
                                     ),
                                   ),
                                   const SizedBox(height: 20),
-                                  Text('Payment method',
+                                  Text(context.tr('Payment method'),
                                       style: Theme.of(context)
                                           .textTheme
                                           .titleMedium),
                                   const SizedBox(height: 12),
                                   if (widget.allowedMethods.isEmpty)
-                                    const Text(
-                                        'No payment methods are enabled for this business.'),
+                                    Text(
+                                        context.tr('No payment methods are enabled for this business.')),
                                   if (widget.allowedMethods.isNotEmpty)
                                     CheckoutChoiceSelector(
                                       choices: [
@@ -289,8 +302,8 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
                                     DropdownButtonFormField<String>(
                                       key: ValueKey('first-$_firstMethod'),
                                       initialValue: _firstMethod,
-                                      decoration: const InputDecoration(
-                                        labelText: 'First payment method',
+                                      decoration: InputDecoration(
+                                        labelText: context.tr('First payment method'),
                                       ),
                                       items: [
                                         for (final method
@@ -316,8 +329,15 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
                                           const TextInputType.numberWithOptions(
                                         decimal: true,
                                       ),
-                                      decoration: const InputDecoration(
-                                        labelText: 'First payment amount',
+                                      decoration: InputDecoration(
+                                        labelText: context.tr('First payment amount'),
+                                        errorText: _firstAmount.text
+                                                    .trim()
+                                                    .isNotEmpty &&
+                                                _firstCents == null
+                                            ? context.tr('Use USD with up to two decimals.')
+                                            : null,
+                                        errorMaxLines: 3,
                                         prefixText: '\$ ',
                                       ),
                                       onChanged: (_) => setState(() {}),
@@ -325,8 +345,8 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
                                     DropdownButtonFormField<String>(
                                       key: ValueKey('second-$_secondMethod'),
                                       initialValue: _secondMethod,
-                                      decoration: const InputDecoration(
-                                        labelText: 'Remaining payment method',
+                                      decoration: InputDecoration(
+                                        labelText: context.tr('Remaining payment method'),
                                       ),
                                       items: [
                                         for (final method
@@ -342,7 +362,7 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
                                           () => _secondMethod = value!),
                                     ),
                                     Text(
-                                      'Remaining: ${_formatMoney(widget.total - (double.tryParse(_firstAmount.text) ?? 0))}',
+                                      'Remaining: ${_formatMoney((_dueCents - (_firstCents ?? 0)) / 100)}',
                                     ),
                                     if (_firstMethod == 'cash' ||
                                         _secondMethod == 'cash')
@@ -352,111 +372,78 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
                                             .numberWithOptions(
                                           decimal: true,
                                         ),
-                                        decoration: const InputDecoration(
+                                        decoration: InputDecoration(
                                           labelText:
-                                              'Cash received for cash portion',
+                                              context.tr('Cash received for cash portion'),
+                                          errorText: _splitTendered.text
+                                                      .trim()
+                                                      .isNotEmpty &&
+                                                  _splitCashCents == null
+                                              ? context.tr('Use USD with up to two decimals.')
+                                              : null,
+                                          errorMaxLines: 3,
                                           hintText:
-                                              'Leave blank for exact amount',
+                                              context.tr('Leave blank for exact amount'),
                                         ),
                                         onChanged: (_) => setState(() {}),
                                       ),
                                   ],
                                   if (isCash) ...[
                                     const SizedBox(height: 24),
-                                    Wrap(
-                                      spacing: 8,
-                                      children: [
-                                        for (final amount
-                                            in cashQuickAmounts(widget.total))
-                                          OutlinedButton(
-                                            onPressed: () => setState(
-                                              () => _tenderedController.text =
-                                                  amount.toStringAsFixed(2),
-                                            ),
-                                            child: Text(
-                                              amount == widget.total
-                                                  ? 'Exact'
-                                                  : _formatMoney(amount),
-                                            ),
-                                          ),
+                                    TenderShortcuts(
+                                      compact: true,
+                                      labels: [
+                                        for (final amount in notes)
+                                          amount == widget.total
+                                              ? context.tr('Exact')
+                                              : _formatMoney(amount)
                                       ],
+                                      onSelected: _submitting
+                                          ? null
+                                          : (i) => setState(() =>
+                                              _tenderedController.text =
+                                                  notes[i].toStringAsFixed(2)),
                                     ),
+                                    const SizedBox(height: 12),
                                     TextField(
                                       controller: _tenderedController,
+                                      enabled: !_submitting,
                                       autofocus: false,
                                       keyboardType:
                                           const TextInputType.numberWithOptions(
                                         decimal: true,
                                       ),
-                                      decoration: const InputDecoration(
-                                        labelText: 'Cash received',
+                                      decoration: InputDecoration(
+                                        labelText: context.tr('Cash received'),
+                                        errorText: _tenderedController.text
+                                                    .trim()
+                                                    .isNotEmpty &&
+                                                _receivedCents == null
+                                            ? context.tr(
+                                                'Use USD with up to two decimals.')
+                                            : null,
+                                        errorMaxLines: 3,
                                         prefixText: '\$ ',
-                                        border: OutlineInputBorder(),
+                                        border: const OutlineInputBorder(),
                                       ),
                                       onChanged: (_) => setState(() {}),
                                     ),
                                     const SizedBox(height: 16),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 14,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(12),
-                                        color: _canConfirm
-                                            ? Theme.of(context)
-                                                .colorScheme
-                                                .surfaceContainerHighest
-                                            : Theme.of(context)
-                                                .colorScheme
-                                                .errorContainer,
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text(
-                                            _canConfirm
-                                                ? 'Change'
-                                                : 'Remaining',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleMedium,
-                                          ),
-                                          Text(
-                                            _formatMoney(
-                                              _tenderedController.text
-                                                      .trim()
-                                                      .isEmpty
-                                                  ? 0
-                                                  : (_canConfirm
-                                                      ? _changeDue
-                                                      : widget.total -
-                                                          (_tendered ?? 0)),
-                                            ),
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleLarge
-                                                ?.copyWith(
-                                                  fontWeight: FontWeight.bold,
-                                                  color: _canConfirm
-                                                      ? null
-                                                      : Theme.of(context)
-                                                          .colorScheme
-                                                          .error,
-                                                ),
-                                          ),
-                                        ],
-                                      ),
+                                    CheckoutChange(
+                                      change: _receivedCents == null
+                                          ? null
+                                          : (_receivedCents! - _dueCents) / 100,
+                                      format: _formatMoney,
                                     ),
                                   ],
                                   const SizedBox(height: 24),
                                   _ReviewSection(
-                                    title: 'Customer bill',
+                                    title: context.tr('Customer bill'),
                                     child: BillActionButtons(bill: widget.bill),
                                   ),
                                   const SizedBox(height: 20),
                                   CheckoutActions(
+                                    qrCents: _qrCents,
                                     inline: true,
                                     totalLabel: _formatMoney(widget.total),
                                     enabled: _canConfirm,

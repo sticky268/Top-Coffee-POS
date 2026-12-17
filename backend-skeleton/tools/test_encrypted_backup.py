@@ -8,12 +8,24 @@ import tarfile
 import tempfile
 import unittest
 
-from encrypted_backup import extract_bundle, opened_bundle, seal
+from encrypted_backup import extract_bundle, opened_bundle, recipients, seal
 from mysql_backup import sha, validate_bundle
 from runtime_grants import statements
 
 
 class BundleValidationTest(unittest.TestCase):
+    def test_only_native_classic_and_hybrid_recipient_shapes_are_accepted(self):
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / 'public'
+            for prefix, length in [('age1', 58), ('age1pq1', 1952)]:
+                key = prefix + 'q' * length
+                path.write_text(key)
+                self.assertEqual(recipients(path), [key])
+                for invalid in [key[:-1], key + 'q', 'AGE-SECRET-KEY-1INVALID', 'age1plugin1qqqq']:
+                    path.write_text(key + '\n' + invalid)
+                    with self.assertRaises(ValueError):
+                        recipients(path)
+
     def test_manifest_cannot_skip_one_payload_checksum(self):
         with tempfile.TemporaryDirectory() as work:
             root = Path(work)

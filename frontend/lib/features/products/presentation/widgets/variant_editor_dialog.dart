@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/app_buttons.dart' as pos_ui;
@@ -80,7 +81,7 @@ class _VariantEditorDialogState extends State<_VariantEditorDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.initial == null ? 'Add Variant' : 'Edit Variant'),
+      title: Text(widget.initial == null ? context.tr('Add Variant') : context.tr('Edit Variant')),
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -90,7 +91,7 @@ class _VariantEditorDialogState extends State<_VariantEditorDialog> {
               TextFormField(
                 controller: _nameController,
                 autofocus: true,
-                decoration: const InputDecoration(labelText: 'Name'),
+                decoration: InputDecoration(labelText: context.tr('Name')),
                 validator: (value) => (value == null || value.trim().isEmpty)
                     ? 'Enter a name'
                     : null,
@@ -99,7 +100,7 @@ class _VariantEditorDialogState extends State<_VariantEditorDialog> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: _skuController,
-                decoration: const InputDecoration(labelText: 'SKU (optional)'),
+                decoration: InputDecoration(labelText: context.tr('SKU (optional)')),
                 textInputAction: TextInputAction.next,
               ),
               const SizedBox(height: 16),
@@ -109,14 +110,14 @@ class _VariantEditorDialogState extends State<_VariantEditorDialog> {
                   decimal: true,
                   signed: true,
                 ),
-                decoration: const InputDecoration(
-                  labelText: 'Price adjustment',
-                  helperText: 'Added to the base price — e.g. 0.50 or -0.25',
+                decoration: InputDecoration(
+                  labelText: context.tr('Price adjustment'),
+                  helperText: context.tr('Added to the base price — e.g. 0.50 or -0.25'),
                 ),
                 validator: (value) =>
                     double.tryParse((value ?? '').trim()) == null
-                    ? 'Enter a valid amount'
-                    : null,
+                        ? 'Enter a valid amount'
+                        : null,
               ),
               const SizedBox(height: 8),
               TextFormField(
@@ -124,10 +125,10 @@ class _VariantEditorDialogState extends State<_VariantEditorDialog> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                decoration: const InputDecoration(
-                  labelText: 'Recipe quantity multiplier',
+                decoration: InputDecoration(
+                  labelText: context.tr('Recipe quantity multiplier'),
                   helperText:
-                      '1 = base recipe, 1.5 = 50% more of each base ingredient',
+                      context.tr('1 = base recipe, 1.5 = 50% more of each base ingredient'),
                 ),
                 validator: (value) {
                   final number = double.tryParse((value ?? '').trim());
@@ -142,7 +143,7 @@ class _VariantEditorDialogState extends State<_VariantEditorDialog> {
               const SizedBox(height: 8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Active'),
+                title: Text(context.tr('Active')),
                 value: _isActive,
                 onChanged: (value) => setState(() => _isActive = value),
               ),
@@ -153,9 +154,9 @@ class _VariantEditorDialogState extends State<_VariantEditorDialog> {
       actions: [
         pos_ui.SecondaryButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.tr('Cancel')),
         ),
-        pos_ui.PrimaryButton(onPressed: _save, child: const Text('Save')),
+        pos_ui.PrimaryButton(onPressed: _save, child: Text(context.tr('Save'))),
       ],
     );
   }

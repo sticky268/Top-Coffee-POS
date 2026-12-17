@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -159,7 +160,7 @@ class _EmptyProducts extends StatelessWidget {
               color: theme.colorScheme.outline,
             ),
             const SizedBox(height: 16),
-            Text('No products available', style: theme.textTheme.titleMedium),
+            Text(context.tr('No products available'), style: theme.textTheme.titleMedium),
           ],
         ),
       ),

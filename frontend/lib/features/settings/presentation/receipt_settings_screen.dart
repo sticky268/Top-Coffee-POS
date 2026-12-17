@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'dart:io';
 import 'dart:typed_data';
@@ -64,6 +65,7 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
   bool showQuantity = true;
   bool showUnitPrice = true;
   bool showLineTotal = true;
+  bool bilingual = false;
 
   bool showPaymentMethod = true;
   bool showTendered = true;
@@ -167,8 +169,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
       appBar: PageAppBar(
         title: Text(
           currentBranch == null
-              ? 'Receipt Settings'
-              : 'Receipt Settings · ${currentBranch.name}',
+              ? context.tr('Receipt Settings')
+              : '${context.tr('Receipt Settings')} · ${currentBranch.name}',
         ),
       ),
       body: !_settingsReady
@@ -214,23 +216,23 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
       physics: const NeverScrollableScrollPhysics(),
       children: [
         _buildSection(
-          title: 'Business Information',
+          title: context.tr('Business Information'),
           icon: Icons.store_outlined,
           children: [
             TextField(
               controller: businessNameController,
-              decoration: const InputDecoration(
-                labelText: 'Business name',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.tr('Business name'),
+                border: const OutlineInputBorder(),
               ),
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: branchNameController,
-              decoration: const InputDecoration(
-                labelText: 'Branch name',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.tr('Branch name'),
+                border: const OutlineInputBorder(),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -238,7 +240,7 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
         ),
         const SizedBox(height: 16),
         _buildSection(
-          title: 'Logo',
+          title: context.tr('Logo'),
           icon: Icons.image_outlined,
           children: [
             _buildSwitch(
@@ -250,14 +252,17 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
             DropdownButtonFormField<String>(
               key: ValueKey('logoPosition$logoPosition'),
               initialValue: logoPosition,
-              decoration: const InputDecoration(
-                labelText: 'Logo position',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.tr('Logo position'),
+                border: const OutlineInputBorder(),
               ),
-              items: const [
-                DropdownMenuItem(value: 'Left', child: Text('Left')),
-                DropdownMenuItem(value: 'Center', child: Text('Center')),
-                DropdownMenuItem(value: 'Right', child: Text('Right')),
+              items: [
+                DropdownMenuItem(
+                    value: 'Left', child: Text(context.tr('Left'))),
+                DropdownMenuItem(
+                    value: 'Center', child: Text(context.tr('Center'))),
+                DropdownMenuItem(
+                    value: 'Right', child: Text(context.tr('Right'))),
               ],
               onChanged: showLogo
                   ? (value) {
@@ -271,14 +276,17 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
             DropdownButtonFormField<String>(
               key: ValueKey('logoSize$logoSize'),
               initialValue: logoSize,
-              decoration: const InputDecoration(
-                labelText: 'Logo size',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.tr('Logo size'),
+                border: const OutlineInputBorder(),
               ),
-              items: const [
-                DropdownMenuItem(value: 'Small', child: Text('Small')),
-                DropdownMenuItem(value: 'Medium', child: Text('Medium')),
-                DropdownMenuItem(value: 'Large', child: Text('Large')),
+              items: [
+                DropdownMenuItem(
+                    value: 'Small', child: Text(context.tr('Small'))),
+                DropdownMenuItem(
+                    value: 'Medium', child: Text(context.tr('Medium'))),
+                DropdownMenuItem(
+                    value: 'Large', child: Text(context.tr('Large'))),
               ],
               onChanged: showLogo
                   ? (value) {
@@ -292,22 +300,23 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
             pos_ui.OutlinedButton.icon(
               onPressed: showLogo ? _pickLogo : null,
               icon: const Icon(Icons.upload_outlined),
-              label: Text(logoBytes == null ? 'Upload Logo' : 'Change Logo'),
+              label: Text(context.tr(logoBytes == null ? 'Upload Logo' : 'Change Logo')),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
             ),
             if (showLogo && logoBytes == null)
-              const Padding(
-                padding: EdgeInsets.only(top: 8),
-                child: Text('Upload a logo to preview its size and position.'),
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(context
+                    .tr('Upload a logo to preview its size and position.')),
               ),
             if (logoBytes != null) ...[
               const SizedBox(height: 8),
               pos_ui.DangerButton.outlinedIcon(
                 onPressed: _removeLogo,
                 icon: const Icon(Icons.delete_outline),
-                label: const Text('Remove Logo'),
+                label: Text(context.tr('Remove Logo')),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(48),
                 ),
@@ -317,25 +326,28 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
         ),
         const SizedBox(height: 16),
         _buildSection(
-          title: 'Font Settings',
+          title: context.tr('Font Settings'),
           icon: Icons.text_fields_outlined,
           children: [
             DropdownButtonFormField<String>(
               key: ValueKey('fontStyle$fontStyle'),
               initialValue: fontStyle,
-              decoration: const InputDecoration(
-                labelText: 'Font style',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.tr('Font style'),
+                border: const OutlineInputBorder(),
               ),
-              items: const [
-                DropdownMenuItem(value: 'Default', child: Text('Default')),
-                DropdownMenuItem(value: 'Niradei', child: Text('Niradei')),
+              items: [
                 DropdownMenuItem(
+                    value: 'Default', child: Text(context.tr('Default'))),
+                const DropdownMenuItem(
+                    value: 'Niradei', child: Text('Niradei')),
+                const DropdownMenuItem(
                   value: 'Sans Serif',
                   child: Text('Sans Serif'),
                 ),
-                DropdownMenuItem(value: 'Serif', child: Text('Serif')),
-                DropdownMenuItem(value: 'Monospace', child: Text('Monospace')),
+                const DropdownMenuItem(value: 'Serif', child: Text('Serif')),
+                const DropdownMenuItem(
+                    value: 'Monospace', child: Text('Monospace')),
               ],
               onChanged: (value) {
                 if (value != null) {
@@ -347,14 +359,17 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
             DropdownButtonFormField<String>(
               key: ValueKey('businessFontSize$businessFontSize'),
               initialValue: businessFontSize,
-              decoration: const InputDecoration(
-                labelText: 'Business name size',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.tr('Business name size'),
+                border: const OutlineInputBorder(),
               ),
-              items: const [
-                DropdownMenuItem(value: 'Small', child: Text('Small')),
-                DropdownMenuItem(value: 'Medium', child: Text('Medium')),
-                DropdownMenuItem(value: 'Large', child: Text('Large')),
+              items: [
+                DropdownMenuItem(
+                    value: 'Small', child: Text(context.tr('Small'))),
+                DropdownMenuItem(
+                    value: 'Medium', child: Text(context.tr('Medium'))),
+                DropdownMenuItem(
+                    value: 'Large', child: Text(context.tr('Large'))),
               ],
               onChanged: (value) {
                 if (value != null) {
@@ -366,14 +381,17 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
             DropdownButtonFormField<String>(
               key: ValueKey('bodyFontSize$bodyFontSize'),
               initialValue: bodyFontSize,
-              decoration: const InputDecoration(
-                labelText: 'Body font size',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.tr('Body font size'),
+                border: const OutlineInputBorder(),
               ),
-              items: const [
-                DropdownMenuItem(value: 'Small', child: Text('Small')),
-                DropdownMenuItem(value: 'Medium', child: Text('Medium')),
-                DropdownMenuItem(value: 'Large', child: Text('Large')),
+              items: [
+                DropdownMenuItem(
+                    value: 'Small', child: Text(context.tr('Small'))),
+                DropdownMenuItem(
+                    value: 'Medium', child: Text(context.tr('Medium'))),
+                DropdownMenuItem(
+                    value: 'Large', child: Text(context.tr('Large'))),
               ],
               onChanged: (value) {
                 if (value != null) {
@@ -385,14 +403,17 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
             DropdownButtonFormField<String>(
               key: ValueKey('footerFontSize$footerFontSize'),
               initialValue: footerFontSize,
-              decoration: const InputDecoration(
-                labelText: 'Footer font size',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.tr('Footer font size'),
+                border: const OutlineInputBorder(),
               ),
-              items: const [
-                DropdownMenuItem(value: 'Small', child: Text('Small')),
-                DropdownMenuItem(value: 'Medium', child: Text('Medium')),
-                DropdownMenuItem(value: 'Large', child: Text('Large')),
+              items: [
+                DropdownMenuItem(
+                    value: 'Small', child: Text(context.tr('Small'))),
+                DropdownMenuItem(
+                    value: 'Medium', child: Text(context.tr('Medium'))),
+                DropdownMenuItem(
+                    value: 'Large', child: Text(context.tr('Large'))),
               ],
               onChanged: (value) {
                 if (value != null) {
@@ -420,7 +441,7 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
         ),
         const SizedBox(height: 16),
         _buildSection(
-          title: 'Receipt Information',
+          title: context.tr('Receipt Information'),
           icon: Icons.receipt_long_outlined,
           children: [
             _buildSwitch(
@@ -452,7 +473,7 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
         ),
         const SizedBox(height: 16),
         _buildSection(
-          title: 'Item Display',
+          title: context.tr('Item Display'),
           icon: Icons.shopping_bag_outlined,
           children: [
             _buildSwitch(
@@ -479,9 +500,11 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
         ),
         const SizedBox(height: 16),
         _buildSection(
-          title: 'Payment',
+          title: context.tr('Payment'),
           icon: Icons.payments_outlined,
           children: [
+            _buildSwitch(context.tr('English and Khmer receipt totals'),
+                bilingual, (value) => setState(() => bilingual = value)),
             _buildSwitch(
               'Payment method',
               showPaymentMethod,
@@ -506,15 +529,15 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
         ),
         const SizedBox(height: 16),
         _buildSection(
-          title: 'Footer',
+          title: context.tr('Footer'),
           icon: Icons.short_text_outlined,
           children: [
             TextField(
               controller: footerController,
               maxLines: 2,
-              decoration: const InputDecoration(
-                labelText: 'Footer message',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.tr('Footer message'),
+                border: const OutlineInputBorder(),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -522,7 +545,7 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
         ),
         const SizedBox(height: 16),
         _buildSection(
-          title: 'Printer Settings',
+          title: context.tr('Printer Settings'),
           icon: Icons.print_outlined,
           children: [
             _buildSwitch(
@@ -535,11 +558,11 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
               controller: printerIpController,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: 'Printer IP Address',
+              decoration: InputDecoration(
+                labelText: context.tr('Printer IP Address'),
                 hintText: '192.168.1.111',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.lan_outlined),
+                border: const OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.lan_outlined),
               ),
             ),
             const SizedBox(height: 16),
@@ -551,8 +574,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
 
                   if (ipAddress.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Enter the printer IP address first.'),
+                      SnackBar(
+                        content: Text(context.tr('Enter the printer IP address first.')),
                       ),
                     );
                     return;
@@ -569,8 +592,9 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
                     }
 
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Test print sent successfully.'),
+                      SnackBar(
+                        content:
+                            Text(context.tr('Test print sent successfully.')),
                       ),
                     );
                   } catch (e) {
@@ -579,7 +603,9 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
                     }
 
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Printer test failed: $e')),
+                      SnackBar(
+                          content: Text(context.tr(
+                              'Printer test failed. Check the connection and paper before retrying.'))),
                     );
                   } finally {
                     try {
@@ -590,7 +616,7 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
                   }
                 },
                 icon: const Icon(Icons.print_outlined),
-                label: const Text('Test Print'),
+                label: Text(context.tr('Test Print')),
               ),
             ),
             const SizedBox(height: 8),
@@ -602,8 +628,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
 
                   if (ipAddress.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Enter the printer IP address first.'),
+                      SnackBar(
+                        content: Text(context.tr('Enter the printer IP address first.')),
                       ),
                     );
                     return;
@@ -620,8 +646,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
                     }
 
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Khmer test print sent successfully.'),
+                      SnackBar(
+                        content: Text(context.tr('Khmer test print sent successfully.')),
                       ),
                     );
                   } catch (e) {
@@ -630,7 +656,9 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
                     }
 
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Khmer printer test failed: $e')),
+                      SnackBar(
+                          content: Text(context.tr(
+                              'Printer test failed. Check the connection and paper before retrying.'))),
                     );
                   } finally {
                     try {
@@ -641,7 +669,7 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
                   }
                 },
                 icon: const Icon(Icons.language_outlined),
-                label: const Text('Print Khmer Test'),
+                label: Text(context.tr('Print Khmer Test')),
               ),
             ),
             const SizedBox(height: 8),
@@ -653,8 +681,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
 
                   if (ipAddress.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Enter the printer IP address first.'),
+                      SnackBar(
+                        content: Text(context.tr('Enter the printer IP address first.')),
                       ),
                     );
                     return;
@@ -677,8 +705,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
                     }
 
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Bitmap receipt test sent successfully.'),
+                      SnackBar(
+                        content: Text(context.tr('Bitmap receipt test sent successfully.')),
                       ),
                     );
                   } catch (e) {
@@ -687,7 +715,9 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
                     }
 
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Bitmap receipt test failed: $e')),
+                      SnackBar(
+                          content: Text(context.tr(
+                              'Printer test failed. Check the connection and paper before retrying.'))),
                     );
                   } finally {
                     try {
@@ -698,7 +728,7 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
                   }
                 },
                 icon: const Icon(Icons.receipt_long_outlined),
-                label: const Text('Print Bitmap Receipt Test'),
+                label: Text(context.tr('Print Bitmap Receipt Test')),
               ),
             ),
             const SizedBox(height: 8),
@@ -724,8 +754,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
                     }
 
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Bitmap stress test sent successfully.'),
+                      SnackBar(
+                        content: Text(context.tr('Bitmap stress test sent successfully.')),
                       ),
                     );
                   } catch (e) {
@@ -734,7 +764,9 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
                     }
 
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Bitmap stress test failed: $e')),
+                      SnackBar(
+                          content: Text(context.tr(
+                              'Printer test failed. Check the connection and paper before retrying.'))),
                     );
                   } finally {
                     try {
@@ -745,13 +777,13 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
                   }
                 },
                 icon: const Icon(Icons.height_outlined),
-                label: const Text('Print Bitmap Stress Test'),
+                label: Text(context.tr('Print Bitmap Stress Test')),
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.only(top: 8),
-              child: Text(
-                  'Test buttons print samples, even when receipt printing is disabled.'),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(context.tr(
+                  'Test buttons print samples, even when receipt printing is disabled.')),
             ),
           ],
         ),
@@ -767,17 +799,17 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
               }
 
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Receipt settings saved.')),
+                SnackBar(content: Text(context.tr('Receipt settings saved.'))),
               );
             },
             icon: const Icon(Icons.save_outlined),
-            label: const Text('Save Settings'),
+            label: Text(context.tr('Save Settings')),
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.only(top: 8),
-          child: Text(
-              'Preview changes immediately. Save Settings applies to new receipts. Saved print-queue copies retain their original settings.'),
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(context.tr(
+              'Preview changes immediately. Save Settings applies to new receipts. Saved print-queue copies retain their original settings.')),
         ),
       ],
     );
@@ -795,7 +827,7 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
                 const Icon(Icons.visibility_outlined),
                 const SizedBox(width: 8),
                 Text(
-                  'Live Preview',
+                  context.tr('Live Preview'),
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ],
@@ -805,12 +837,14 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
               DropdownButtonFormField<String>(
                 key: ValueKey(_previewPayment),
                 initialValue: _previewPayment,
-                decoration:
-                    const InputDecoration(labelText: 'Preview payment example'),
-                items: const [
-                  DropdownMenuItem(value: 'Cash', child: Text('Cash')),
+                decoration: InputDecoration(
+                    labelText: context.tr('Preview payment example')),
+                items: [
                   DropdownMenuItem(
-                      value: 'Split', child: Text('Split: cash + card')),
+                      value: 'Cash', child: Text(context.tr('Cash'))),
+                  DropdownMenuItem(
+                      value: 'Split',
+                      child: Text(context.tr('Split: cash + card'))),
                 ],
                 onChanged: (value) {
                   if (value != null) setState(() => _previewPayment = value);
@@ -881,6 +915,7 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
       showQuantity = settings.showQuantity;
       showUnitPrice = settings.showUnitPrice;
       showLineTotal = settings.showLineTotal;
+      bilingual = settings.bilingual;
       showPaymentMethod = settings.showPaymentMethod;
       showTendered = settings.showTendered;
       showChange = settings.showChange;
@@ -894,9 +929,9 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
   Future<bool> _saveSettings() async {
     if (printerEnabled &&
         InternetAddress.tryParse(printerIpController.text.trim()) == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content:
-            Text('Enter a valid printer IP address, such as 192.168.1.111.'),
+            Text(context.tr('Enter a valid printer IP address, such as 192.168.1.111.')),
       ));
       return false;
     }
@@ -922,6 +957,7 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
       showQuantity: showQuantity,
       showUnitPrice: showUnitPrice,
       showLineTotal: showLineTotal,
+      bilingual: bilingual,
       showPaymentMethod: showPaymentMethod,
       showTendered: showTendered,
       showChange: showChange,
@@ -1137,6 +1173,7 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
         'showQuantity': showQuantity,
         'showUnitPrice': showUnitPrice,
         'showLineTotal': showLineTotal,
+        if (bilingual) 'receiptLabels': bilingualReceiptLabels,
         'items': [
           for (final item in const [
             {
@@ -1184,7 +1221,7 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
       };
 
   Widget _buildReceiptPreview() {
-    if (Platform.isIOS) {
+    if (Platform.isIOS || bilingual) {
       return ReceiptRasterPreview(payload: _previewPayload());
     }
     return Container(
@@ -1315,7 +1352,10 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
               children: [
                 Icon(icon),
                 const SizedBox(width: 8),
-                Text(title, style: Theme.of(context).textTheme.titleMedium),
+                Expanded(
+                  child: Text(title,
+                      style: Theme.of(context).textTheme.titleMedium),
+                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -1329,7 +1369,7 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
   Widget _buildSwitch(String title, bool value, ValueChanged<bool> onChanged) {
     return SwitchListTile(
       contentPadding: EdgeInsets.zero,
-      title: Text(title),
+      title: Text(context.tr(title)),
       value: value,
       onChanged: onChanged,
     );

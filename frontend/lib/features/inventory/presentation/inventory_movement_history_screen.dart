@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -10,8 +11,8 @@ import '../data/inventory_repository.dart';
 import '../domain/inventory_models.dart';
 
 class InventoryMovementHistoryScreen extends ConsumerStatefulWidget {
-  const InventoryMovementHistoryScreen({super.key, required this.ingredient,
-    this.initialMovementId});
+  const InventoryMovementHistoryScreen(
+      {super.key, required this.ingredient, this.initialMovementId});
 
   final InventoryIngredient ingredient;
   final int? initialMovementId;
@@ -45,22 +46,22 @@ class _InventoryMovementHistoryScreenState
     });
 
     try {
-      final movements = await ref
-          .read(inventoryRepositoryProvider)
-          .getStockMovements(
-            ingredientId: widget.ingredient.id,
-            type: widget.initialMovementId == null ? _selectedType : null,
-            movementId: widget.initialMovementId,
-            page: 1,
-            perPage: _pageSize,
-          );
+      final movements =
+          await ref.read(inventoryRepositoryProvider).getStockMovements(
+                ingredientId: widget.ingredient.id,
+                type: widget.initialMovementId == null ? _selectedType : null,
+                movementId: widget.initialMovementId,
+                page: 1,
+                perPage: _pageSize,
+              );
 
       if (!mounted) return;
 
       setState(() {
         _movements = movements;
         _currentPage = 1;
-        _hasMore = widget.initialMovementId == null && movements.length == _pageSize;
+        _hasMore =
+            widget.initialMovementId == null && movements.length == _pageSize;
         _isLoading = false;
       });
     } catch (error) {
@@ -84,27 +85,29 @@ class _InventoryMovementHistoryScreenState
     });
 
     try {
-      final movements = await ref
-          .read(inventoryRepositoryProvider)
-          .getStockMovements(
-            ingredientId: widget.ingredient.id,
-            type: selectedType,
-            page: nextPage,
-            perPage: _pageSize,
-          );
+      final movements =
+          await ref.read(inventoryRepositoryProvider).getStockMovements(
+                ingredientId: widget.ingredient.id,
+                type: selectedType,
+                page: nextPage,
+                perPage: _pageSize,
+              );
 
       if (!mounted) return;
 
       setState(() {
         _movements.addAll(movements);
         _currentPage = nextPage;
-        _hasMore = widget.initialMovementId == null && movements.length == _pageSize;
+        _hasMore =
+            widget.initialMovementId == null && movements.length == _pageSize;
       });
     } catch (error) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not load more movements: $error')),
+        SnackBar(
+            content:
+                Text('${context.tr('Could not load more movements')}: $error')),
       );
     } finally {
       if (mounted) {
@@ -164,10 +167,12 @@ class _InventoryMovementHistoryScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: PageAppBar(
-        title: Text('${widget.ingredient.name} History'),
+        title: Text(context
+            .tr('{name} History')
+            .replaceAll('{name}', widget.ingredient.name)),
         actions: [
           pos_ui.IconButton(
-            tooltip: 'Refresh',
+            tooltip: context.tr('Refresh'),
             onPressed: _isLoading || _isLoadingMore ? null : _loadMovements,
             icon: const Icon(Icons.refresh),
           ),
@@ -180,49 +185,50 @@ class _InventoryMovementHistoryScreenState
             if (widget.initialMovementId != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: Text('Reviewing ledger movement #${widget.initialMovementId} (read-only).'),
+                child: Text(
+                    'Reviewing ledger movement #${widget.initialMovementId} (read-only).'),
               )
             else
               Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: DropdownButtonFormField<String?>(
-                initialValue: _selectedType,
-                decoration: const InputDecoration(
-                  labelText: 'Movement Type',
-                  border: OutlineInputBorder(),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: DropdownButtonFormField<String?>(
+                  initialValue: _selectedType,
+                  decoration: InputDecoration(
+                    labelText: context.tr('Movement Type'),
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: [
+                    DropdownMenuItem<String?>(
+                      value: null,
+                      child: Text(context.tr('All movements')),
+                    ),
+                    DropdownMenuItem<String?>(
+                      value: 'purchase',
+                      child: Text(context.tr('Stock In / Purchase')),
+                    ),
+                    DropdownMenuItem<String?>(
+                      value: 'adjustment',
+                      child: Text(context.tr('Adjustment')),
+                    ),
+                    DropdownMenuItem<String?>(
+                      value: 'wastage',
+                      child: Text(context.tr('Wastage')),
+                    ),
+                    DropdownMenuItem<String?>(
+                      value: 'sale_deduction',
+                      child: Text(context.tr('Sale Deduction')),
+                    ),
+                  ],
+                  onChanged: _isLoading || _isLoadingMore
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _selectedType = value;
+                          });
+                          _loadMovements();
+                        },
                 ),
-                items: const [
-                  DropdownMenuItem<String?>(
-                    value: null,
-                    child: Text('All movements'),
-                  ),
-                  DropdownMenuItem<String?>(
-                    value: 'purchase',
-                    child: Text('Stock In / Purchase'),
-                  ),
-                  DropdownMenuItem<String?>(
-                    value: 'adjustment',
-                    child: Text('Adjustment'),
-                  ),
-                  DropdownMenuItem<String?>(
-                    value: 'wastage',
-                    child: Text('Wastage'),
-                  ),
-                  DropdownMenuItem<String?>(
-                    value: 'sale_deduction',
-                    child: Text('Sale Deduction'),
-                  ),
-                ],
-                onChanged: _isLoading || _isLoadingMore
-                    ? null
-                    : (value) {
-                        setState(() {
-                          _selectedType = value;
-                        });
-                        _loadMovements();
-                      },
               ),
-            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Card(
@@ -230,13 +236,14 @@ class _InventoryMovementHistoryScreenState
                 child: ListTile(
                   leading: const Icon(Icons.inventory_2_outlined),
                   title: Text(widget.initialMovementId == null
-                      ? 'Current Stock' : 'Stock when the report was loaded'),
+                      ? context.tr('Current Stock')
+                      : context.tr('Stock when the report was loaded')),
                   trailing: Text(
                     '${widget.ingredient.currentStock.toStringAsFixed(3)} '
                     '${widget.ingredient.unit.abbreviation}',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                          fontWeight: FontWeight.w700,
+                        ),
                   ),
                 ),
               ),
@@ -262,17 +269,17 @@ class _InventoryMovementHistoryScreenState
             children: [
               const Icon(Icons.error_outline, size: 48),
               const SizedBox(height: 16),
-              const Text(
-                'Could not load movement history.',
-                style: TextStyle(fontWeight: FontWeight.w600),
+              Text(
+                context.tr('Could not load movement history.'),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
-              Text(_errorMessage!, textAlign: TextAlign.center),
+              Text(context.tr(_errorMessage!), textAlign: TextAlign.center),
               const SizedBox(height: 16),
               pos_ui.PrimaryButton.icon(
                 onPressed: _loadMovements,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Retry'),
+                label: Text(context.tr('Retry')),
               ),
             ],
           ),
@@ -281,9 +288,10 @@ class _InventoryMovementHistoryScreenState
     }
 
     if (_movements.isEmpty) {
-      return Center(child: Text(widget.initialMovementId == null
-          ? 'No stock movements found.'
-          : 'The selected stock count was not found in this ingredient history.'));
+      return Center(
+          child: Text(widget.initialMovementId == null
+              ? context.tr('No stock movements found.')
+              : context.tr('The selected stock count was not found in this ingredient history.')));
     }
 
     return RefreshIndicator(
@@ -305,7 +313,7 @@ class _InventoryMovementHistoryScreenState
                     : pos_ui.OutlinedButton.icon(
                         onPressed: _loadMoreMovements,
                         icon: const Icon(Icons.expand_more),
-                        label: const Text('Load more'),
+                        label: Text(context.tr('Load more')),
                       ),
               ),
             );
@@ -336,10 +344,14 @@ class _InventoryMovementHistoryScreenState
                       children: [
                         Text(
                           movement.type == 'adjustment' &&
-                                  (movement.reason?.startsWith('Stock count: ') ?? false)
-                              ? 'Stock count discrepancy'
+                                  (movement.reason
+                                          ?.startsWith('Stock count: ') ??
+                                      false)
+                              ? context.tr('Stock count discrepancy')
                               : _typeLabel(movement.type),
-                          style: Theme.of(context).textTheme.titleMedium
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
                               ?.copyWith(fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 4),
@@ -357,7 +369,8 @@ class _InventoryMovementHistoryScreenState
                         ],
                         const SizedBox(height: 8),
                         if (movement.type == 'adjustment' &&
-                            (movement.reason?.startsWith('Stock count: ') ?? false))
+                            (movement.reason?.startsWith('Stock count: ') ??
+                                false))
                           Text(
                             'Recorded before: '
                             '${(movement.balanceAfter - movement.quantity).toStringAsFixed(3)} '
@@ -379,9 +392,9 @@ class _InventoryMovementHistoryScreenState
                   Text(
                     _formatQuantity(movement.quantity),
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: quantityColor,
-                      fontWeight: FontWeight.w700,
-                    ),
+                          color: quantityColor,
+                          fontWeight: FontWeight.w700,
+                        ),
                   ),
                 ],
               ),

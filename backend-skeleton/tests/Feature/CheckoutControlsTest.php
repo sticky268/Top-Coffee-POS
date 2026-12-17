@@ -44,6 +44,64 @@ class CheckoutControlsTest extends TestCase
         return $this->postJson('/api/v1/shifts', ['uuid' => (string) Str::uuid(), 'branch_id' => $this->branch->id, 'opening_cash' => 20])->assertCreated()->json('data.id');
     }
 
+    public function test_discounted_cash_rejects_one_cent_short_then_records_change_once(): void
+    {
+        $shift = $this->open();
+        $input = $this->payload([
+            'shift_id' => $shift, 'discount_total' => '0.53', 'expected_total' => '9.47',
+            'payment' => ['method' => 'cash', 'tendered' => '9.46'],
+        ]);
+        $this->postJson('/api/v1/orders', $input)->assertUnprocessable();
+        foreach (['orders', 'order_items', 'payments', 'stock_movements'] as $table) {
+            $this->assertDatabaseCount($table, 0);
+        }
+        $input['payment']['tendered'] = '10.00';
+        $id = $this->postJson('/api/v1/orders', $input)->assertCreated()->json('data.id');
+        $this->postJson('/api/v1/orders', $input)->assertCreated()->assertJsonPath('data.id', $id);
+        $this->assertDatabaseHas('payments', [
+            'order_id' => $id, 'shift_id' => $shift, 'method' => 'cash',
+            'amount' => 9.47, 'tendered' => 10, 'change_due' => 0.53,
+        ]);
+        $this->assertDatabaseCount('payments', 1);
+    }
+
+    public function test_qr_is_cashier_recorded_and_replay_cannot_change_payment_method(): void
+    {
+        $input = $this->payload(['payment' => ['method' => 'qr'], 'expected_total' => 10]);
+        $id = $this->postJson('/api/v1/orders', $input)->assertCreated()->json('data.id');
+        $this->postJson('/api/v1/orders', $input)->assertCreated()->assertJsonPath('data.id', $id);
+        $input['payment'] = ['method' => 'cash', 'tendered' => 10];
+        $this->postJson('/api/v1/orders', $input)->assertConflict();
+        $this->assertDatabaseCount('orders', 1);
+        $this->assertDatabaseCount('payments', 1);
+        $this->assertDatabaseHas('payments', [
+            'order_id' => $id, 'method' => 'qr', 'verification' => 'cashier_recorded',
+            'amount' => 10, 'tendered' => null, 'change_due' => null,
+        ]);
+    }
+
+    public function test_cash_qr_split_requires_exact_allocation_and_only_cash_gets_change(): void
+    {
+        $input = $this->payload(['shift_id' => $this->open(), 'payment' => [
+            'method' => 'split', 'payments' => [
+                ['method' => 'cash', 'amount' => '3.33', 'tendered' => '5.00'],
+                ['method' => 'qr', 'amount' => '6.66'],
+            ],
+        ]]);
+        foreach (['6.66', '6.68'] as $amount) {
+            $input['payment']['payments'][1]['amount'] = $amount;
+            $this->postJson('/api/v1/orders', $input)->assertUnprocessable();
+            $this->assertDatabaseCount('payments', 0);
+            $this->assertDatabaseCount('orders', 0);
+        }
+        $input['payment']['payments'][1]['amount'] = '6.67';
+        $id = $this->postJson('/api/v1/orders', $input)->assertCreated()->json('data.id');
+        $this->postJson('/api/v1/orders', $input)->assertCreated()->assertJsonPath('data.id', $id);
+        $this->assertDatabaseCount('payments', 2);
+        $this->assertDatabaseHas('payments', ['method' => 'cash', 'amount' => 3.33, 'change_due' => 1.67]);
+        $this->assertDatabaseHas('payments', ['method' => 'qr', 'amount' => 6.67, 'change_due' => null]);
+    }
+
     public function test_cash_without_shift_rolls_back_every_write(): void
     {
         foreach ([[], ['shift_id' => null], ['created_offline_at' => now()->toIso8601String()]] as $extra) {

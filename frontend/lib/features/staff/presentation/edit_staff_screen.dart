@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -144,7 +145,7 @@ class _EditStaffScreenState extends ConsumerState<EditStaffScreen> {
 
     if (_staff != null && _selectedRole != _staff!.primaryRole) {
       final confirmed = await _confirmChange(
-        title: 'Change role?',
+        title: context.tr('Change role?'),
         message: 'This will change ${_staff!.name} from '
             '${_roleLabel(_staff!.primaryRole)} to '
             '${_roleLabel(_selectedRole!)}.',
@@ -157,7 +158,7 @@ class _EditStaffScreenState extends ConsumerState<EditStaffScreen> {
 
     if (_staff != null && _isActive != _staff!.isActive && !_isActive) {
       final confirmed = await _confirmChange(
-        title: 'Deactivate account?',
+        title: context.tr('Deactivate account?'),
         message: 'This will prevent ${_staff!.name} from using the system.',
       );
 
@@ -187,7 +188,7 @@ class _EditStaffScreenState extends ConsumerState<EditStaffScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Staff member updated successfully.')),
+        SnackBar(content: Text(context.tr('Staff member updated successfully.'))),
       );
 
       Navigator.of(context).pop(true);
@@ -210,15 +211,15 @@ class _EditStaffScreenState extends ConsumerState<EditStaffScreen> {
       builder: (dialogContext) {
         return AlertDialog(
           title: Text(title),
-          content: Text(message),
+          content: Text(context.tr(message)),
           actions: [
             pos_ui.SecondaryButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(context.tr('Cancel')),
             ),
             pos_ui.PrimaryButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Continue'),
+              child: Text(context.tr('Continue')),
             ),
           ],
         );
@@ -283,7 +284,7 @@ class _EditStaffScreenState extends ConsumerState<EditStaffScreen> {
         authState is AuthAuthenticated && authState.user.id == widget.staffId;
 
     return Scaffold(
-      appBar: const PageAppBar(title: Text('Edit Staff')),
+      appBar: PageAppBar(title: Text(context.tr('Edit Staff'))),
       body: PageContent(
         form: true,
         maxWidth: 800,
@@ -294,8 +295,8 @@ class _EditStaffScreenState extends ConsumerState<EditStaffScreen> {
                   ? Center(
                       child: Padding(
                         padding: const EdgeInsets.all(24),
-                        child:
-                            Text(_errorMessage!, textAlign: TextAlign.center),
+                        child: Text(context.tr(_errorMessage!),
+                            textAlign: TextAlign.center),
                       ),
                     )
                   : Form(
@@ -304,26 +305,26 @@ class _EditStaffScreenState extends ConsumerState<EditStaffScreen> {
                         padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
                         children: [
                           Text(
-                            'Edit staff account',
+                            context.tr('Edit staff account'),
                             style: theme.textTheme.headlineSmall?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Update this staff member’s account, role, and branch access.',
+                            context.tr('Update this staff member’s account, role, and branch access.'),
                             style: theme.textTheme.bodyMedium,
                           ),
                           const SizedBox(height: 24),
                           _SectionCard(
-                            title: 'Personal information',
+                            title: context.tr('Personal information'),
                             children: [
                               TextFormField(
                                 controller: _nameController,
                                 textInputAction: TextInputAction.next,
-                                decoration: const InputDecoration(
-                                  labelText: 'Full name',
-                                  hintText: 'Enter full name',
+                                decoration: InputDecoration(
+                                  labelText: context.tr('Full name'),
+                                  hintText: context.tr('Enter full name'),
                                 ),
                                 validator: (value) =>
                                     _requiredValidator(value, 'Full name'),
@@ -333,8 +334,8 @@ class _EditStaffScreenState extends ConsumerState<EditStaffScreen> {
                                 controller: _emailController,
                                 keyboardType: TextInputType.emailAddress,
                                 textInputAction: TextInputAction.next,
-                                decoration: const InputDecoration(
-                                  labelText: 'Email',
+                                decoration: InputDecoration(
+                                  labelText: context.tr('Email'),
                                   hintText: 'staff@example.com',
                                 ),
                                 validator: _emailValidator,
@@ -344,42 +345,44 @@ class _EditStaffScreenState extends ConsumerState<EditStaffScreen> {
                                 controller: _phoneController,
                                 keyboardType: TextInputType.phone,
                                 textInputAction: TextInputAction.next,
-                                decoration: const InputDecoration(
-                                  labelText: 'Phone',
-                                  hintText: 'Optional',
+                                decoration: InputDecoration(
+                                  labelText: context.tr('Phone'),
+                                  hintText: context.tr('Optional'),
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 16),
                           _SectionCard(
-                            title: 'Account',
+                            title: context.tr('Account'),
                             children: [
                               TextFormField(
                                 controller: _passwordController,
                                 obscureText: true,
                                 textInputAction: TextInputAction.done,
-                                decoration: const InputDecoration(
-                                  labelText: 'New password',
+                                decoration: InputDecoration(
+                                  labelText: context.tr('New password'),
                                   hintText:
-                                      'Leave blank to keep current password',
+                                      context.tr('Leave blank to keep current password'),
                                 ),
                                 validator: _passwordValidator,
                               ),
                               const SizedBox(height: 16),
                               DropdownButtonFormField<String>(
+                                isExpanded: true,
                                 initialValue:
                                     _availableRoles().contains(_selectedRole)
                                         ? _selectedRole
                                         : null,
-                                decoration: const InputDecoration(
-                                  labelText: 'Role',
+                                decoration: InputDecoration(
+                                  labelText: context.tr('Role'),
                                 ),
                                 items: _availableRoles()
                                     .map(
                                       (role) => DropdownMenuItem<String>(
                                         value: role,
-                                        child: Text(_roleLabel(role)),
+                                        child:
+                                            Text(context.tr(_roleLabel(role))),
                                       ),
                                     )
                                     .toList(),
@@ -396,11 +399,11 @@ class _EditStaffScreenState extends ConsumerState<EditStaffScreen> {
                               const SizedBox(height: 8),
                               SwitchListTile.adaptive(
                                 contentPadding: EdgeInsets.zero,
-                                title: const Text('Active account'),
+                                title: Text(context.tr('Active account')),
                                 subtitle: Text(
                                   isEditingSelf
-                                      ? 'You cannot deactivate your own account.'
-                                      : 'Allow this staff member to use the system.',
+                                      ? context.tr('You cannot deactivate your own account.')
+                                      : context.tr('Allow this staff member to use the system.'),
                                 ),
                                 value: _isActive,
                                 onChanged: _isSaving || isEditingSelf
@@ -415,11 +418,11 @@ class _EditStaffScreenState extends ConsumerState<EditStaffScreen> {
                           ),
                           const SizedBox(height: 16),
                           _SectionCard(
-                            title: 'Branch access',
+                            title: context.tr('Branch access'),
                             children: [
                               if (branches.isEmpty)
                                 Text(
-                                  'No accessible branches are available.',
+                                  context.tr('No accessible branches are available.'),
                                   style: theme.textTheme.bodyMedium,
                                 )
                               else
@@ -454,6 +457,7 @@ class _EditStaffScreenState extends ConsumerState<EditStaffScreen> {
                               if (_selectedBranchIds.isNotEmpty) ...[
                                 const SizedBox(height: 16),
                                 DropdownButtonFormField<int>(
+                                  isExpanded: true,
                                   initialValue: branches.any(
                                     (branch) =>
                                         branch.id == _primaryBranchId &&
@@ -461,8 +465,8 @@ class _EditStaffScreenState extends ConsumerState<EditStaffScreen> {
                                   )
                                       ? _primaryBranchId
                                       : null,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Primary branch',
+                                  decoration: InputDecoration(
+                                    labelText: context.tr('Primary branch'),
                                   ),
                                   items: branches
                                       .where(
@@ -510,7 +514,7 @@ class _EditStaffScreenState extends ConsumerState<EditStaffScreen> {
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      _errorMessage!,
+                                      context.tr(_errorMessage!),
                                       style: TextStyle(
                                         color:
                                             theme.colorScheme.onErrorContainer,
@@ -528,7 +532,7 @@ class _EditStaffScreenState extends ConsumerState<EditStaffScreen> {
                               onPressed:
                                   _isSaving || !canModify ? null : _updateStaff,
                               isLoading: _isSaving,
-                              child: const Text('Save Changes'),
+                              child: Text(context.tr('Save Changes')),
                             ),
                           ),
                         ],

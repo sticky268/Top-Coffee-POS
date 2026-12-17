@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import '../../../core/branch/current_branch_provider.dart';
 import '../../../core/network/api_exceptions.dart';
@@ -57,12 +58,12 @@ class OrderDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: PageAppBar(
-        title: Text(appBarTitle),
+        title: Text(context.tr(appBarTitle)),
         actions: [
           if (state is OrderDetailLoaded && state.order.status == 'completed')
             IconButton(
               icon: const Icon(Icons.account_balance_wallet_outlined),
-              tooltip: 'Payment history and corrections',
+              tooltip: context.tr('Payment history and corrections'),
               onPressed: () async {
                 await context.push<void>('/orders/$orderId/financials');
                 if (context.mounted) {
@@ -74,13 +75,13 @@ class OrderDetailScreen extends ConsumerWidget {
             ),
           if (canCancel)
             pos_ui.IconButton(
-              tooltip: 'Cancel order',
+              tooltip: context.tr('Cancel order'),
               icon: const Icon(Icons.cancel_outlined),
               onPressed: () async {
                 final confirmed = await showDialog<bool>(
                   context: context,
                   builder: (dialogContext) => AlertDialog(
-                    title: const Text('Cancel Order?'),
+                    title: Text(context.tr('Cancel Order?')),
                     content: const Text(
                       'This will cancel the held order and release its table. '
                       'The order will remain in history. This cannot be undone.',
@@ -88,11 +89,11 @@ class OrderDetailScreen extends ConsumerWidget {
                     actions: [
                       pos_ui.SecondaryButton(
                         onPressed: () => Navigator.of(dialogContext).pop(false),
-                        child: const Text('Keep Order'),
+                        child: Text(context.tr('Keep Order')),
                       ),
                       pos_ui.DangerButton(
                         onPressed: () => Navigator.of(dialogContext).pop(true),
-                        child: const Text('Cancel Order'),
+                        child: Text(context.tr('Cancel Order')),
                       ),
                     ],
                   ),
@@ -129,7 +130,7 @@ class OrderDetailScreen extends ConsumerWidget {
                       content: Text(
                         error is ApiException
                             ? error.message
-                            : 'Could not cancel order. Refresh its status before trying again.',
+                            : context.tr('Could not cancel order. Refresh its status before trying again.'),
                       ),
                     ),
                   );
@@ -138,7 +139,7 @@ class OrderDetailScreen extends ConsumerWidget {
             ),
           if (canEditHeld)
             pos_ui.IconButton(
-              tooltip: 'Edit open order',
+              tooltip: context.tr('Edit open order'),
               icon: const Icon(Icons.edit),
               onPressed: () async {
                 await context.push<bool>('/pos/open-order/$orderId');
@@ -170,7 +171,7 @@ class OrderDetailScreen extends ConsumerWidget {
                       final confirmed = await showDialog<bool>(
                         context: context,
                         builder: (dialogContext) => AlertDialog(
-                          title: const Text('Adjust completed order?'),
+                          title: Text(context.tr('Adjust completed order?')),
                           content: const Text(
                             'This changes a completed historical sale and updates inventory. '
                             'The final total must stay equal to the amount already paid. '
@@ -180,12 +181,12 @@ class OrderDetailScreen extends ConsumerWidget {
                             pos_ui.SecondaryButton(
                               onPressed: () =>
                                   Navigator.of(dialogContext).pop(false),
-                              child: const Text('Cancel'),
+                              child: Text(context.tr('Cancel')),
                             ),
                             pos_ui.PrimaryButton(
                               onPressed: () =>
                                   Navigator.of(dialogContext).pop(true),
-                              child: const Text('Adjust Order'),
+                              child: Text(context.tr('Adjust Order')),
                             ),
                           ],
                         ),
@@ -246,21 +247,24 @@ class _OrderDetailBody extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 _InfoRow(
-                  label: 'Status',
+                  label: context.tr('Status'),
                   value: orderStatusLabel(order.status),
                 ),
-                _InfoRow(label: 'Type', value: orderTypeLabel(order.orderType)),
+                _InfoRow(
+                    label: context.tr('Type'),
+                    value: orderTypeLabel(order.orderType)),
                 if (order.table != null)
-                  _InfoRow(label: 'Table', value: order.table!.name),
+                  _InfoRow(
+                      label: context.tr('Table'), value: order.table!.name),
                 // Defensive per this feature's requirement — a historical
                 // order's branch/cashier could be missing; never crash,
                 // always show a sensible fallback.
                 _InfoRow(
-                  label: 'Branch',
+                  label: context.tr('Branch'),
                   value: order.branch?.name ?? 'Unknown',
                 ),
                 _InfoRow(
-                  label: 'Cashier',
+                  label: context.tr('Cashier'),
                   value: order.cashier?.name ?? 'Unknown',
                 ),
               ],
@@ -268,14 +272,14 @@ class _OrderDetailBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Text('Items', style: theme.textTheme.titleMedium),
+        Text(context.tr('Items'), style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
         Card(
           child: order.items.isEmpty
               ? Padding(
                   padding: const EdgeInsets.all(16),
                   child: Text(
-                    'No items recorded',
+                    context.tr('No items recorded'),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -305,17 +309,17 @@ class _OrderDetailBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _SummaryRow(
-                  label: 'Subtotal',
+                  label: context.tr('Subtotal'),
                   value: currency.format(order.subtotal),
                 ),
                 if (order.discountTotal > 0)
                   _SummaryRow(
-                    label: 'Discount',
+                    label: context.tr('Discount'),
                     value: '- ${currency.format(order.discountTotal)}',
                   ),
                 const Divider(height: 16),
                 _SummaryRow(
-                  label: 'Total',
+                  label: context.tr('Total'),
                   value: currency.format(order.total),
                   emphasize: true,
                 ),
@@ -331,28 +335,30 @@ class _OrderDetailBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Payment', style: theme.textTheme.titleMedium),
+                  Text(context.tr('Payment'),
+                      style: theme.textTheme.titleMedium),
                   const SizedBox(height: 8),
                   for (final payment in (order.payments.isNotEmpty
                       ? order.payments
                       : [order.payment!])) ...[
                     _InfoRow(
-                      label: 'Method',
+                      label: context.tr('Method'),
                       value: paymentMethodLabel(payment.method),
                     ),
-                    _InfoRow(label: 'Status', value: payment.status),
                     _InfoRow(
-                      label: 'Amount',
+                        label: context.tr('Status'), value: payment.status),
+                    _InfoRow(
+                      label: context.tr('Amount'),
                       value: currency.format(payment.amount),
                     ),
                     if (payment.tendered != null)
                       _InfoRow(
-                        label: 'Tendered',
+                        label: context.tr('Tendered'),
                         value: currency.format(payment.tendered),
                       ),
                     if (payment.changeDue != null)
                       _InfoRow(
-                        label: 'Change Due',
+                        label: context.tr('Change Due'),
                         value: currency.format(payment.changeDue),
                       ),
                     if (order.payments.length > 1 &&
@@ -376,12 +382,12 @@ class _OrderDetailBody extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Completed sale',
+                        context.tr('Completed sale'),
                         style: theme.textTheme.titleMedium,
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Adjustments are restricted and recorded in the audit log.',
+                        context.tr('Adjustments are restricted and recorded in the audit log.'),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -392,7 +398,7 @@ class _OrderDetailBody extends StatelessWidget {
                   pos_ui.OutlinedButton.icon(
                     onPressed: onAdjustCompleted,
                     icon: const Icon(Icons.edit_outlined),
-                    label: const Text('Adjust Order'),
+                    label: Text(context.tr('Adjust Order')),
                   ),
                 ],
               ),
@@ -479,12 +485,12 @@ class _DetailErrorView extends StatelessWidget {
             Icon(Icons.error_outline, size: 40, color: theme.colorScheme.error),
             const SizedBox(height: 16),
             Text(
-              'Could not load this order',
+              context.tr('Could not load this order'),
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: 4),
             Text(
-              message,
+              context.tr(message),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -494,7 +500,7 @@ class _DetailErrorView extends StatelessWidget {
             pos_ui.PrimaryButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(context.tr('Retry')),
             ),
           ],
         ),

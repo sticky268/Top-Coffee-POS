@@ -6,6 +6,17 @@ import '../../../core/network/api_exceptions.dart';
 
 typedef MenuRecord = Map<String, dynamic>;
 
+final discountOffersProvider = FutureProvider.autoDispose
+    .family<List<MenuRecord>, int>((ref, branch) async {
+  final response = await ref.watch(apiClientProvider).request(
+        (dio) =>
+            dio.get('/menu/discounts', queryParameters: {'branch_id': branch}),
+      );
+  return (response.data['data'] as List)
+      .map((entry) => Map<String, dynamic>.from(entry as Map))
+      .toList();
+});
+
 String menuError(Object error) {
   if (error is ValidationException) {
     return error.errors.values.expand((v) => v is List ? v : [v]).join('\n');

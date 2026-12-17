@@ -11,7 +11,6 @@ import 'package:top_coffee_pos/core/printer/print_queue_providers.dart';
 import 'package:top_coffee_pos/core/routing/app_shell.dart';
 import 'package:top_coffee_pos/core/theme/app_theme.dart';
 import 'package:top_coffee_pos/core/theme/coffee_studio_theme.dart';
-import 'package:top_coffee_pos/core/theme/home_layout_preference.dart';
 import 'package:top_coffee_pos/features/auth/data/auth_repository.dart';
 import 'package:top_coffee_pos/features/auth/domain/auth_models.dart';
 import 'package:top_coffee_pos/features/dashboard/data/dashboard_repository.dart';
@@ -58,14 +57,8 @@ void main() {
   });
 
   Future<(ProviderContainer, LayoutDashboardRepository)> pumpHome(
-      WidgetTester tester,
-      HomeLayout layout,
-      Size size,
-      double scale,
-      bool dark,
-      {bool limited = false,
-      bool studio = false,
-      GlobalKey? preview}) async {
+      WidgetTester tester, Size size, double scale, bool dark,
+      {bool limited = false, bool studio = false, GlobalKey? preview}) async {
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final auth = LayoutAuthRepository();
@@ -160,8 +153,7 @@ void main() {
     testWidgets('legacy saved $saved cannot change the fixed home',
         (tester) async {
       SharedPreferences.setMockInitialValues({'appearance.home_layout': saved});
-      final (_, repo) = await pumpHome(
-          tester, HomeLayout.coffeeCounter, const Size(390, 844), 1, false);
+      final (_, repo) = await pumpHome(tester, const Size(390, 844), 1, false);
       expect(find.byKey(const ValueKey('dashboard-coffeeCounter')),
           findsOneWidget);
       expect(find.byTooltip('Home layout'), findsNothing);
@@ -170,20 +162,20 @@ void main() {
     });
   }
 
-  for (final layout in [HomeLayout.coffeeCounter]) {
+  {
     for (final viewport in [
       (const Size(390, 844), 1.0, false),
       (const Size(1440, 1000), 1.0, false),
       (const Size(1024, 900), 1.0, true),
       (const Size(360, 800), 2.0, false),
     ]) {
-      testWidgets('${layout.name} fits $viewport and opens the authorized menu',
+      testWidgets('coffeeCounter fits $viewport and opens the authorized menu',
           (tester) async {
         final preview = GlobalKey();
-        await pumpHome(tester, layout, viewport.$1, viewport.$2, viewport.$3,
+        await pumpHome(tester, viewport.$1, viewport.$2, viewport.$3,
             preview: preview);
-        expect(
-            find.byKey(ValueKey('dashboard-${layout.name}')), findsOneWidget);
+        expect(find.byKey(const ValueKey('dashboard-coffeeCounter')),
+            findsOneWidget);
         expect(find.text('\$428.50'), findsOneWidget);
         expect(find.text('47'), findsOneWidget);
         expect(find.text('\$9.12'), findsOneWidget);
@@ -191,7 +183,7 @@ void main() {
         expect(find.textContaining('#002104'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await savePreview(tester, preview,
-            'home-${layout.name}-${viewport.$1.width.toInt()}-${viewport.$2}-${viewport.$3}');
+            'home-coffeeCounter-${viewport.$1.width.toInt()}-${viewport.$2}-${viewport.$3}');
         final menu = find.text('Manage Menu').last;
         await tester.ensureVisible(menu);
         await tester.pumpAndSettle();
@@ -208,10 +200,9 @@ void main() {
       (const Size(1024, 900), 1.0, true),
       (const Size(360, 800), 2.0, false),
     ]) {
-      testWidgets('Coffee Studio ${layout.name} fits $viewport',
-          (tester) async {
+      testWidgets('Coffee Studio coffeeCounter fits $viewport', (tester) async {
         final preview = GlobalKey();
-        await pumpHome(tester, layout, viewport.$1, viewport.$2, viewport.$3,
+        await pumpHome(tester, viewport.$1, viewport.$2, viewport.$3,
             studio: true, preview: preview);
         expect(find.text('\$428.50'), findsOneWidget);
         expect(find.text('Your coffee counter, at a glance.'), findsOneWidget);
@@ -224,7 +215,7 @@ void main() {
             findsOneWidget);
         expect(tester.takeException(), isNull);
         await savePreview(tester, preview,
-            'studio-home-${layout.name}-${viewport.$1.width.toInt()}-${viewport.$2}-${viewport.$3}');
+            'studio-home-coffeeCounter-${viewport.$1.width.toInt()}-${viewport.$2}-${viewport.$3}');
         final menu = find.byKey(const ValueKey('home-action-Manage Menu'));
         await tester.ensureVisible(menu);
         await tester.pumpAndSettle();
@@ -235,9 +226,8 @@ void main() {
       });
     }
 
-    testWidgets('${layout.name} hides unauthorized tools', (tester) async {
-      await pumpHome(tester, layout, const Size(390, 844), 1, false,
-          limited: true);
+    testWidgets('coffeeCounter hides unauthorized tools', (tester) async {
+      await pumpHome(tester, const Size(390, 844), 1, false, limited: true);
       expect(find.text('Manage Menu'), findsNothing);
       expect(find.text('New Order'), findsNothing);
       expect(find.text('Inventory'), findsNothing);
@@ -249,8 +239,8 @@ void main() {
 
   testWidgets('fixed home recovers during an offline dashboard retry',
       (tester) async {
-    final (container, repo) = await pumpHome(
-        tester, HomeLayout.classic, const Size(390, 844), 1, false);
+    final (container, repo) =
+        await pumpHome(tester, const Size(390, 844), 1, false);
     when(() => repo.getStats())
         .thenAnswer((_) async => throw Exception('offline'));
     await container.read(dashboardControllerProvider.notifier).refresh();
@@ -273,12 +263,12 @@ void main() {
     expect(find.text('\$428.50'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-  for (final layout in [HomeLayout.coffeeCounter]) {
+  {
     testWidgets(
-        'Studio ${layout.name} uses pinned navigation on landscape tablet',
+        'Studio coffeeCounter uses pinned navigation on landscape tablet',
         (tester) async {
       final preview = GlobalKey();
-      await pumpHome(tester, layout, const Size(1280, 800), 1, false,
+      await pumpHome(tester, const Size(1280, 800), 1, false,
           studio: true, preview: preview);
       expect(find.byType(Drawer), findsNothing);
       expect(tester.getSize(find.byType(DashboardNavigation)).width, 250);
@@ -307,7 +297,7 @@ void main() {
               (widget) => widget is ModalBarrier && (widget.color?.a ?? 0) > 0),
           findsNothing);
       expect(tester.takeException(), isNull);
-      await savePreview(tester, preview, 'studio-pinned-${layout.name}');
+      await savePreview(tester, preview, 'studio-pinned-coffeeCounter');
     });
   }
 
@@ -315,8 +305,7 @@ void main() {
     testWidgets('Studio phone drawer has full-width rows at text $scale',
         (tester) async {
       final preview = GlobalKey();
-      await pumpHome(
-          tester, HomeLayout.coffeeCounter, const Size(390, 844), scale, false,
+      await pumpHome(tester, const Size(390, 844), scale, false,
           studio: true, preview: preview);
       tester.state<ScaffoldState>(find.byType(Scaffold).first).openDrawer();
       await tester.pumpAndSettle();
@@ -363,9 +352,7 @@ void main() {
   testWidgets(
       'Studio open drawer disappears cleanly after rotation to landscape',
       (tester) async {
-    await pumpHome(
-        tester, HomeLayout.coffeeCounter, const Size(390, 844), 1, false,
-        studio: true);
+    await pumpHome(tester, const Size(390, 844), 1, false, studio: true);
     tester.state<ScaffoldState>(find.byType(Scaffold).first).openDrawer();
     await tester.pumpAndSettle();
     expect(find.byType(Drawer), findsOneWidget);

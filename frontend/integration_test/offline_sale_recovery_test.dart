@@ -18,6 +18,7 @@ import 'package:top_coffee_pos/features/auth/application/auth_controller.dart';
 import 'package:top_coffee_pos/features/auth/application/auth_state.dart';
 import 'package:top_coffee_pos/features/auth/data/auth_repository.dart';
 import 'package:top_coffee_pos/features/auth/domain/auth_models.dart';
+import 'package:top_coffee_pos/features/pos/application/pos_catalog_controller.dart';
 import 'package:top_coffee_pos/features/pos/data/pos_repository.dart';
 import 'package:top_coffee_pos/main.dart' as app;
 
@@ -126,9 +127,12 @@ Future<void> _queueSale(
   await waitFor(tester, find.text(product));
   expect(container.read(cachedCatalogProvider), isTrue);
   await _tap(tester, find.text(product).first);
-  await waitFor(tester, find.text('Review Order'));
-  await _tap(tester, find.text('Review Order').last);
-  await waitFor(tester, find.text('Takeaway order'));
+  await _tap(tester, find.textContaining('Review & checkout').last);
+  await waitFor(
+    tester,
+    find.byKey(const ValueKey('checkout-review-scroll')),
+  );
+  expect(find.text('Takeaway'), findsOneWidget);
   final scroll = find
       .descendant(
         of: find.byKey(const ValueKey('checkout-review-scroll')),
@@ -153,8 +157,64 @@ Future<void> _queueSale(
   expect(find.text('Payment Successful'), findsNothing);
 }
 
+// Dedicated Android package with a fresh IntegrationFixtureSeeder database.
+// Only this client's connection is interrupted, leaving other apps online.
+Future<void> _cashierRehearsal(WidgetTester tester) async {
+  expect(Env.apiBaseUrl, 'http://127.0.0.1:18294/api/v1');
+  await app.main();
+  await tester.pump();
+  final container = ProviderScope.containerOf(
+      tester.element(find.byType(TopCoffeeApp)),
+      listen: false);
+  await _login(tester, container, 'offline-a@ci.invalid');
+  await _tap(tester, find.text('Open your shift'));
+  await _tap(tester, find.widgetWithText(FilledButton, 'Open shift'));
+  await _fill(tester, 'Opening cash', '20');
+  await _tap(tester, find.text('Confirm'));
+  await waitFor(tester, find.text('Close shift'));
+  final router = container.read(appRouterProvider);
+  router.go('/pos');
+  await waitFor(tester, find.text(_stable));
+  await tester.pumpAndSettle();
+  expect(container.read(cachedCatalogProvider), isFalse);
+  router.go('/operations');
+  await waitFor(tester, find.text('Close shift'));
+  final api = container.read(apiClientProvider).dio;
+  try {
+    api.options.baseUrl = 'http://127.0.0.1:1/api/v1';
+    await container.read(posCatalogControllerProvider.notifier).refresh();
+    await _queueSale(tester, container, _stable);
+    expect((await _orders(container)).single.status, 'pending');
+  } finally {
+    api.options.baseUrl = Env.apiBaseUrl;
+  }
+  final original = (await _orders(container)).single;
+  await _tap(tester, find.text('View Pending Orders'));
+  await _tap(tester, find.text('Sync now'));
+  for (var i = 0; i < 80; i++) {
+    await tester.pump(const Duration(milliseconds: 200));
+    if ((await _orders(container)).single.status == 'synced') break;
+  }
+  await container.read(orderSyncProvider).sync();
+  final confirmed = (await _orders(container)).single;
+  expect(confirmed.status, 'synced', reason: confirmed.error);
+  expect(_intent(confirmed), _intent(original));
+  expect(confirmed.orderId, isNotNull);
+  router.go('/operations');
+  await _tap(tester, find.widgetWithText(FilledButton, 'Close shift'));
+  await _fill(tester, 'Counted cash', '23.50');
+  await _tap(tester, find.text('Confirm'));
+  await waitFor(tester, find.text('Awaiting manager review'));
+  await tester.pumpAndSettle();
+  expect(find.text(r'$23.50'), findsWidgets);
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  if (_phase == 'cashier') {
+    testWidgets('offline cashier shift reconciliation', _cashierRehearsal);
+    return;
+  }
   testWidgets('offline sale recovery: $_phase', (tester) async {
     expect(Env.apiBaseUrl, 'http://10.0.2.2:8000/api/v1');
     expect(['prepare', 'queue', 'restart', 'recover'], contains(_phase));

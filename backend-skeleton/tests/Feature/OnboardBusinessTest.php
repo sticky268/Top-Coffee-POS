@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\{Business, User};
+use App\Models\{Business, Plan, User};
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -16,13 +16,20 @@ class OnboardBusinessTest extends TestCase
     {
         $this->seed(RolePermissionSeeder::class);
         $businessCount = Business::count();
+        $plan = Plan::factory()->create(['slug' => 'pilot-plan', 'is_active' => true, 'branch_limit' => 1]);
         foreach (['first', 'second'] as $name) {
-            $this->artisan('pos:onboard-business', ['name' => $name, '--owner' => 'Owner', '--email' => $name.'@example.test'])
+            $options = ['name' => $name, '--owner' => 'Owner', '--email' => $name.'@example.test'];
+            if ($name === 'first') {
+                $options['--plan'] = $plan->slug;
+            }
+            $this->artisan('pos:onboard-business', $options)
                 ->expectsQuestion('Owner password (at least 12 characters)', 'private-test-password')
                 ->expectsQuestion('Confirm owner password', 'private-test-password')
                 ->assertSuccessful();
         }
         $this->assertDatabaseCount('businesses', $businessCount + 2);
+        $this->assertDatabaseHas('businesses', ['email' => 'first@example.test', 'plan_id' => $plan->id]);
+        $this->assertDatabaseHas('businesses', ['email' => 'second@example.test', 'plan_id' => null]);
         $this->assertDatabaseCount('branches', 2);
         $this->assertDatabaseCount('users', 2);
         $this->assertDatabaseCount('products', 0);

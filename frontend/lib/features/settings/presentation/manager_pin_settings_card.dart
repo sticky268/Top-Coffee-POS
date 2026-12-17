@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -127,11 +128,11 @@ class _ManagerPinSettingsCardState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Manager PIN',
+                Text(context.tr('Manager PIN'),
                     style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 8),
-                const Text(
-                  'Set or reset your own PIN for voids and refunds. Confirm your account password. Do not share it. Five failed checks lock approval for 15 minutes; resetting the PIN cannot bypass that wait.',
+                Text(
+                  context.tr('Set or reset your own PIN for voids and refunds. Confirm your account password. Do not share it. Five failed checks lock approval for 15 minutes; resetting the PIN cannot bypass that wait.'),
                 ),
                 _field('Current account password', _password),
                 _field('New manager PIN', _pin, numeric: true),
@@ -144,7 +145,7 @@ class _ManagerPinSettingsCardState
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: _busy ? null : _save,
-                  child: Text(_busy ? 'Saving…' : 'Save manager PIN'),
+                  child: Text(_busy ? context.tr('Saving…') : context.tr('Save manager PIN')),
                 ),
               ],
             ),

@@ -13,12 +13,16 @@ import 'package:top_coffee_pos/features/auth/domain/auth_models.dart';
 import 'package:top_coffee_pos/features/menu/presentation/manage_menu_screen.dart';
 import 'package:top_coffee_pos/features/menu/data/menu_repository.dart';
 import 'package:top_coffee_pos/features/menu/presentation/menu_editor_screen.dart';
+import 'package:top_coffee_pos/features/pos/presentation/widgets/inline_discount_controls.dart'
+    show InlineDiscountControls;
 import 'package:top_coffee_pos/features/subscription/data/subscription_repository.dart';
 import '../../presentation/ui_polish_test.dart' show savePreview;
 
 class MenuAuth extends Mock implements AuthRepository {}
 
 class MenuSubscription extends Mock implements SubscriptionRepository {}
+
+class _DiscountRepository extends Mock implements MenuRepository {}
 
 const branch = BranchSummary(id: 1, name: 'Riverside', code: 'PP-01');
 const user = AuthenticatedUser(
@@ -43,11 +47,132 @@ void main() {
   setUpAll(() async {
     await (FontLoader(
       'Inter',
-    )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
+    )..addFont(rootBundle.load('assets/fonts/Inter.ttf')))
+        .load();
     await (FontLoader(
       'MaterialIcons',
-    )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+    )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf')))
+        .load();
   });
+
+  testWidgets(
+      'saving a custom POS preset refreshes offers without changing the order',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 740));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final auth = MenuAuth();
+    when(() => auth.hasStoredToken()).thenAnswer((_) async => true);
+    when(() => auth.getCurrentUser()).thenAnswer((_) async => user);
+    final subscription = MenuSubscription();
+    when(() => subscription.getSubscription())
+        .thenAnswer((_) async => SubscriptionDetails.fromJson(const {
+              'plan': null,
+              'branch_usage': {'current': 1},
+              'subscription': {
+                'status': 'active',
+                'can_modify': true,
+                'is_active': true,
+                'is_expired': false
+              },
+            }));
+    final menu = _DiscountRepository();
+    final offers = <MenuRecord>[];
+    when(() => menu.save('discounts', branch.id, any()))
+        .thenAnswer((call) async {
+      offers.add({...call.positionalArguments.last as MenuRecord, 'id': 9});
+    });
+    var applied = false;
+    await tester.pumpWidget(ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          subscriptionRepositoryProvider.overrideWithValue(subscription),
+          menuRepositoryProvider.overrideWithValue(menu),
+          discountOffersProvider(branch.id)
+              .overrideWith((_) async => List.of(offers)),
+          currentBranchProvider.overrideWith((ref) =>
+              CurrentBranchNotifier(ref, listenToAuth: false)
+                ..selectBranch(branch)),
+        ],
+        child: MaterialApp(
+            home: Scaffold(
+                body: SingleChildScrollView(
+          child: InlineDiscountControls(
+              subtotal: 4,
+              discountTotal: 0,
+              selectedOffer: null,
+              onChanged: (_, offer) => applied = true),
+        )))));
+    await tester.tap(find.text('No discount'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '.29');
+    await tester.tap(find.text('Save as Preset'));
+    await tester.pumpAndSettle();
+    expect(find.text('All branches'), findsNothing);
+    expect(find.text('0.29'), findsOneWidget);
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Name'), 'Local offer');
+    await tester.tap(find.text('Save Discount'));
+    await tester.pumpAndSettle();
+    expect(offers.single['value'], '0.29');
+    expect(offers.single['type'], 'fixed');
+    expect(offers.single['all_branches'], false);
+    expect(applied, isFalse);
+    expect(find.text('Local offer'), findsOneWidget);
+  });
+
+  for (final type in ['percent', 'fixed']) {
+    testWidgets('phone saves a branch $type discount from the menu editor',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final repository = _DiscountRepository();
+      when(() => repository.save('discounts', branch.id, any()))
+          .thenAnswer((_) async {});
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          menuRepositoryProvider.overrideWithValue(repository),
+          currentBranchProvider.overrideWith((ref) =>
+              CurrentBranchNotifier(ref, listenToAuth: false)
+                ..selectBranch(branch)),
+        ],
+        child: const MaterialApp(home: Scaffold()),
+      ));
+      Navigator.of(tester.element(find.byType(Scaffold))).push<void>(
+        MaterialPageRoute(
+            builder: (_) =>
+                MenuEditorScreen(section: 'Discounts', catalog: catalog)),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+          find.widgetWithText(TextFormField, 'Name'), 'Lunch');
+      if (type == 'fixed') {
+        await tester.tap(find.byType(DropdownButtonFormField<String>));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Fixed amount').last);
+        await tester.pumpAndSettle();
+      }
+      final value = type == 'fixed' ? '1.25' : '15';
+      await tester.enterText(
+          find.widgetWithText(TextFormField, 'Value'), value);
+      final save = find.widgetWithText(FilledButton, 'Save Discount');
+      expect(save.hitTestable(), findsOneWidget);
+      await tester.pumpAndSettle();
+      verifyNever(() => repository.save(any(), any(), any()));
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      final saved =
+          verify(() => repository.save('discounts', branch.id, captureAny()))
+              .captured
+              .single as MenuRecord;
+      expect(saved['name'], 'Lunch');
+      expect(saved['type'], type);
+      expect(saved['value'], value);
+      expect(saved['all_branches'], false);
+      expect(find.byType(MenuEditorScreen), findsNothing);
+    });
+  }
 
   for (final width in [360.0, 800.0]) {
     for (final scale in [1.0, 2.0]) {
@@ -64,9 +189,8 @@ void main() {
               overrides: [
                 authRepositoryProvider.overrideWithValue(auth),
                 currentBranchProvider.overrideWith(
-                  (ref) =>
-                      CurrentBranchNotifier(ref, listenToAuth: false)
-                        ..selectBranch(branch),
+                  (ref) => CurrentBranchNotifier(ref, listenToAuth: false)
+                    ..selectBranch(branch),
                 ),
               ],
               child: MaterialApp(
@@ -211,9 +335,8 @@ void main() {
             authRepositoryProvider.overrideWithValue(auth),
             subscriptionRepositoryProvider.overrideWithValue(subscription),
             currentBranchProvider.overrideWith(
-              (ref) =>
-                  CurrentBranchNotifier(ref, listenToAuth: false)
-                    ..selectBranch(branch),
+              (ref) => CurrentBranchNotifier(ref, listenToAuth: false)
+                ..selectBranch(branch),
             ),
             menuDataProvider.overrideWith(
               (ref) async => {
@@ -300,9 +423,8 @@ void main() {
         ProviderScope(
           overrides: [
             currentBranchProvider.overrideWith(
-              (ref) =>
-                  CurrentBranchNotifier(ref, listenToAuth: false)
-                    ..selectBranch(branch),
+              (ref) => CurrentBranchNotifier(ref, listenToAuth: false)
+                ..selectBranch(branch),
             ),
           ],
           child: MaterialApp(
@@ -387,9 +509,8 @@ void main() {
       ProviderScope(
         overrides: [
           currentBranchProvider.overrideWith(
-            (ref) =>
-                CurrentBranchNotifier(ref, listenToAuth: false)
-                  ..selectBranch(branch),
+            (ref) => CurrentBranchNotifier(ref, listenToAuth: false)
+              ..selectBranch(branch),
           ),
         ],
         child: MaterialApp(
@@ -407,9 +528,17 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Coffee').last);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Save'));
-    await tester.tap(find.text('Save'));
+    final saveButton = find.widgetWithText(FilledButton, 'Save');
+    expect(saveButton, findsOneWidget);
+
+    await tester.ensureVisible(saveButton);
     await tester.pumpAndSettle();
+
+    expect(saveButton.hitTestable(), findsOneWidget);
+
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
     expect(find.text('Add at least one combo slot.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

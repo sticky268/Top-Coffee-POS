@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'core/l10n/language.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/routing/app_router.dart';
-import 'core/theme/app_theme.dart';
-import 'core/theme/app_design_preference.dart';
 import 'core/theme/coffee_studio_theme.dart';
 import 'core/theme/theme_preference.dart';
 import 'core/offline/order_sync.dart';
@@ -28,12 +28,14 @@ class TopCoffeeApp extends ConsumerWidget {
       ref.watch(printQueueWorkerProvider);
     }
 
-    final studio = ref.watch(appDesignProvider) == AppDesign.coffeeStudio;
     return MaterialApp.router(
+      locale: ref.watch(languageProvider),
+      supportedLocales: supportedLanguages,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       title: 'Top Coffee POS',
       debugShowCheckedModeBanner: false,
-      theme: studio ? CoffeeStudioTheme.light : AppTheme.light,
-      darkTheme: studio ? CoffeeStudioTheme.dark : AppTheme.dark,
+      theme: CoffeeStudioTheme.light,
+      darkTheme: CoffeeStudioTheme.dark,
       themeMode: ref.watch(themeModeProvider),
       routerConfig: router,
     );

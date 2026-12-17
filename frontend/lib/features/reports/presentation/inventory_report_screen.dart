@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'report_overview_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -82,7 +83,7 @@ class _InventoryReportScreenState extends ConsumerState<InventoryReportScreen> {
         notes: format == ReportExportFormat.pdf
             ? data['meta']['basis'] as String
             : null,
-        title: 'Inventory report',
+        title: context.tr('Inventory report'),
         columnFlex: [5, 3, 3, 3],
       );
       if (!mounted) return;
@@ -103,9 +104,9 @@ class _InventoryReportScreenState extends ConsumerState<InventoryReportScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Could not export. Retry or select one branch for a smaller report.',
+              context.tr('Could not export. Retry or select one branch for a smaller report.'),
             ),
           ),
         );
@@ -117,7 +118,7 @@ class _InventoryReportScreenState extends ConsumerState<InventoryReportScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: const PageAppBar(title: Text('Inventory report')),
+        appBar: PageAppBar(title: Text(context.tr('Inventory report'))),
         body: PageContent(
           maxWidth: 1100,
           child: FutureBuilder<Map<String, dynamic>>(
@@ -132,7 +133,7 @@ class _InventoryReportScreenState extends ConsumerState<InventoryReportScreen> {
                     onPressed: () => setState(() {
                       request = load();
                     }),
-                    child: const Text('Retry inventory report'),
+                    child: Text(context.tr('Retry inventory report')),
                   ),
                 );
               }
@@ -166,9 +167,9 @@ class _InventoryReportScreenState extends ConsumerState<InventoryReportScreen> {
                       filterLabel: 'Change date and report filters',
                       onChangeFilters: widget.onChangeFilters ??
                           () => Navigator.pop(context),
-                      notes: const [
+                      notes: [
                         Text(
-                            'Stock and waste include all cashiers and categories. Valuation replays the ledger; low stock uses current reorder thresholds.')
+                            context.tr('Stock and waste include all cashiers and categories. Valuation replays the ledger; low stock uses current reorder thresholds.'))
                       ],
                     ),
                     if (summary['unknown_value_items'] != 0 ||
@@ -208,7 +209,7 @@ class _InventoryReportScreenState extends ConsumerState<InventoryReportScreen> {
                       ],
                     ),
                     ReportSection(
-                        title: 'Stock value & previous-period changes',
+                        title: context.tr('Stock value & previous-period changes'),
                         children: [
                           for (final key in [
                             'value',
@@ -224,13 +225,13 @@ class _InventoryReportScreenState extends ConsumerState<InventoryReportScreen> {
                             'Known valuation subtotal: ${inventoryValue(summary, 'known_value')} / known waste subtotal: ${inventoryValue(summary, 'known_waste_cost')}',
                           ),
                         ]),
-                    ReportSection(title: 'Selected sales usage', children: [
+                    ReportSection(title: context.tr('Selected sales usage'), children: [
                       const SizedBox(height: 16),
                       Text(
                         'Cashier: ${meta['cashier_name'] ?? 'All'} / whole-order category: ${meta['category_name'] ?? 'All'}',
                       ),
-                      const Text(
-                        'Gross sale deductions versus recipe quantities saved at completion. Returns are separate. Variance is a ledger/recipe discrepancy, not a physical stocktake.',
+                      Text(
+                        context.tr('Gross sale deductions versus recipe quantities saved at completion. Returns are separate. Variance is a ledger/recipe discrepancy, not a physical stocktake.'),
                       ),
                       for (final key in [
                         'sales',
@@ -253,7 +254,7 @@ class _InventoryReportScreenState extends ConsumerState<InventoryReportScreen> {
                         ),
                     ]),
                     ReportSection(
-                      title: 'Accounting and data coverage',
+                      title: context.tr('Accounting and data coverage'),
                       children: [
                         Padding(
                           padding: const EdgeInsets.all(16),
@@ -261,7 +262,7 @@ class _InventoryReportScreenState extends ConsumerState<InventoryReportScreen> {
                         ),
                       ],
                     ),
-                    const Text('Exports include all ingredients.'),
+                    Text(context.tr('Exports include all ingredients.')),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
@@ -276,11 +277,11 @@ class _InventoryReportScreenState extends ConsumerState<InventoryReportScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Ingredient details',
+                      context.tr('Ingredient details'),
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    const Text(
-                        'Choose a view, then tap an ingredient for stock movements.'),
+                    Text(
+                        context.tr('Choose a view, then tap an ingredient for stock movements.')),
                     Wrap(
                       spacing: 8,
                       children: [
@@ -299,9 +300,9 @@ class _InventoryReportScreenState extends ConsumerState<InventoryReportScreen> {
                       ],
                     ),
                     if (rows.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Text('No ingredients match this view.'),
+                      Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(context.tr('No ingredients match this view.')),
                       ),
                     for (final row in rows)
                       ExpansionTile(
@@ -345,7 +346,7 @@ class _InventoryReportScreenState extends ConsumerState<InventoryReportScreen> {
                           ),
                           TextButton(
                             onPressed: () => sources(row, 'ledger'),
-                            child: const Text('Period ledger movements'),
+                            child: Text(context.tr('Period ledger movements')),
                           ),
                         ],
                       ),
@@ -396,7 +397,7 @@ class _InventorySourcesScreenState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: const PageAppBar(title: Text('Inventory source records')),
+        appBar: PageAppBar(title: Text(context.tr('Inventory source records'))),
         body: FutureBuilder<Map<String, dynamic>>(
           future: request,
           builder: (context, state) {
@@ -409,7 +410,7 @@ class _InventorySourcesScreenState
                   onPressed: () => setState(() {
                     request = load();
                   }),
-                  child: const Text('Retry inventory sources'),
+                  child: Text(context.tr('Retry inventory sources')),
                 ),
               );
             }
@@ -426,11 +427,11 @@ class _InventorySourcesScreenState
                 ),
                 Text(
                   widget.kind == 'sales'
-                      ? 'Selected paid-sale cohort; historical recipe coverage may be incomplete. Gross deductions and returns through the selected end date are separate.'
-                      : 'Branch-wide ledger evidence. Cashier and product category filters do not narrow stock or waste.',
+                      ? context.tr('Selected paid-sale cohort; historical recipe coverage may be incomplete. Gross deductions and returns through the selected end date are separate.')
+                      : context.tr('Branch-wide ledger evidence. Cashier and product category filters do not narrow stock or waste.'),
                 ),
                 if ((data['rows'] as List).isEmpty)
-                  const Text('No matching source records.'),
+                  Text(context.tr('No matching source records.')),
                 for (final row in SalesReport.maps(data['rows']))
                   if (widget.kind == 'sales')
                     ListTile(
@@ -460,7 +461,7 @@ class _InventorySourcesScreenState
                                 page--;
                                 request = load();
                               }),
-                      child: const Text('Previous'),
+                      child: Text(context.tr('Previous')),
                     ),
                     OutlinedButton(
                       onPressed: page * 50 >= (data['total'] as int)
@@ -469,7 +470,7 @@ class _InventorySourcesScreenState
                                 page++;
                                 request = load();
                               }),
-                      child: const Text('Next'),
+                      child: Text(context.tr('Next')),
                     ),
                   ],
                 ),

@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/features/pos/presentation/widgets/inline_discount_controls.dart';
 import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:top_coffee_pos/core/theme/app_theme.dart';
@@ -16,6 +17,7 @@ import 'package:top_coffee_pos/features/orders/domain/orders_list_filters.dart';
 import 'package:top_coffee_pos/features/pos/data/pos_repository.dart';
 import 'package:top_coffee_pos/features/pos/domain/pos_models.dart';
 import 'package:top_coffee_pos/features/pos/presentation/open_order_screen.dart';
+import 'package:top_coffee_pos/features/pos/presentation/widgets/checkout_actions.dart';
 import 'package:top_coffee_pos/features/auth/data/auth_repository.dart';
 import 'package:top_coffee_pos/features/auth/domain/auth_models.dart';
 
@@ -53,15 +55,15 @@ OrderDetail bill(
       items: [
         for (var i = 0; i < lineCount; i++)
           OrderLineItem(
-          id: i + 1,
-          productId: i + 1,
-          productName: longNames
-              ? 'កាហ្វេទឹកដោះគោ Long Khmer coffee name $i'
-              : 'Latte',
-          quantity: quantity,
-          unitPrice: unitPrice,
-          lineTotal: quantity * unitPrice,
-        ),
+            id: i + 1,
+            productId: i + 1,
+            productName: longNames
+                ? 'កាហ្វេទឹកដោះគោ Long Khmer coffee name $i'
+                : 'Latte',
+            quantity: quantity,
+            unitPrice: unitPrice,
+            lineTotal: quantity * unitPrice,
+          ),
       ],
       payment: null,
       createdAt: null,
@@ -189,6 +191,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          discountOffersProvider(11).overrideWith((ref) async => [
+                {'id': 8, 'name': 'Lunch', 'type': 'fixed', 'value': '0.50'},
+              ]),
           posRepositoryProvider.overrideWithValue(pos),
           receiptActionServiceProvider.overrideWithValue(receipts),
           ordersRepositoryProvider.overrideWithValue(orders),
@@ -218,12 +223,27 @@ void main() {
     }
   }
 
+  Future<void> expandOrderActions(WidgetTester tester) async {
+    final scrollable = find.byType(Scrollable).last;
+    final actions = find.text('Order actions');
+    await tester.scrollUntilVisible(actions, 120,
+        scrollable: scrollable, maxScrolls: 40);
+    await tester.pumpAndSettle();
+    await tester.tap(actions);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Save'), 100,
+        scrollable: scrollable, maxScrolls: 40);
+    await tester.pumpAndSettle();
+    expect(find.text('Save').hitTestable(), findsOneWidget);
+  }
+
   testWidgets(
       'Save returns to the list and reopening retains edited quantities',
       (tester) async {
     await pumpBill(tester, fromList: true);
     await tester.tap(find.byTooltip('Increase quantity'));
     await tester.pump();
+    await expandOrderActions(tester);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
@@ -334,6 +354,43 @@ void main() {
     expect(find.text('Tables'), findsOneWidget);
   });
 
+  for (final qrFirst in [true, false]) {
+    testWidgets('held split calculates the QR portion, QR first=$qrFirst',
+        (tester) async {
+      await pumpBill(tester,
+          allowedMethods: qrFirst ? ['qr', 'cash'] : ['cash', 'qr']);
+      await tester.tap(find.text('Review & Pay'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Split'));
+      await tester.tap(find.text('Split'));
+      await tester.pumpAndSettle();
+      final amount = find.widgetWithText(TextField, 'First payment amount');
+      await tester.ensureVisible(amount);
+      await tester.enterText(amount, '3.25');
+      await tester.pumpAndSettle();
+      expect(
+          tester.widget<CheckoutActions>(find.byType(CheckoutActions)).qrCents,
+          qrFirst ? 325 : 475);
+    });
+  }
+
+  testWidgets(
+      'held QR checkout asks for the saved amount and cancels without payment',
+      (tester) async {
+    await pumpBill(tester, allowedMethods: ['qr']);
+    await tester.tap(find.text('Review & Pay'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Complete Sale'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Complete Sale'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(r'Received $8.00'), findsOneWidget);
+    await tester.tap(find.text('Go back'));
+    await tester.pumpAndSettle();
+    verifyNever(() => pos.payHeldOrder(
+        orderId: 42, paymentMethod: 'qr', expectedTotal: 8, branchId: 11));
+  });
+
   testWidgets(
       'held payment only offers enabled methods and splits exact cash correctly',
       (tester) async {
@@ -355,6 +412,10 @@ void main() {
     final amount = find.byWidgetPredicate((w) =>
         w is TextField && w.decoration?.labelText == 'First payment amount');
     await tester.ensureVisible(amount);
+    await tester.enterText(amount, '3.005');
+    await tester.pumpAndSettle();
+    expect(tester.widget<CheckoutActions>(find.byType(CheckoutActions)).enabled,
+        isFalse);
     await tester.enterText(amount, '3');
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Complete Sale'));
@@ -384,8 +445,81 @@ void main() {
     expect(find.text('QR'), findsNothing);
     expect(find.text('Split'), findsNothing);
     expect(find.text('Exact'), findsOneWidget);
+    expect(find.text('—'), findsOneWidget);
+    final received = find.widgetWithText(TextField, 'Cash received');
+    await tester.ensureVisible(received);
+    await tester.enterText(received, '0.01');
+    await tester.pumpAndSettle();
+    expect(find.text('Short by'), findsOneWidget);
+    await tester.ensureVisible(find.text('Exact'));
+    await tester.tap(find.text('Exact'));
+    await tester.pumpAndSettle();
+    expect(find.text('Short by'), findsNothing);
+    expect(find.text('Change'), findsOneWidget);
+    expect(find.text('\$0.00'), findsOneWidget);
   });
 
+  testWidgets('phone held bill keeps payment visible while replacing discounts',
+      (tester) async {
+    await pumpBill(tester,
+        viewport: const Size(390, 844),
+        studio: true,
+        dark: true,
+        allowedMethods: ['cash']);
+    await tester.tap(find.text('View / Edit'));
+    await tester.pumpAndSettle();
+    final summary = find.byKey(const ValueKey('open-order-summary-scroll'));
+    final review =
+        find.descendant(of: summary, matching: find.text('Review & Pay'));
+    final initial = tester.getCenter(review);
+    for (final label in ['No discount', 'Lunch', 'Apply', 'Remove discount']) {
+      if (label == 'Apply') {
+        await tester.enterText(find.byType(TextField).last, '0.75');
+      }
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(review.hitTestable(), findsOneWidget);
+      expect(tester.getCenter(review), initial);
+      if (label == 'Apply') {
+        expect(find.textContaining(r'-$0.75'), findsWidgets);
+      }
+    }
+    expect(find.text('No discount'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('inline preset saves the branch offer and held revision',
+      (tester) async {
+    when(() => orders.getOrder(42))
+        .thenAnswer((_) async => bill(revision: 'revision-one'));
+    when(() => pos.updateHeldOrder(
+            expectedRevision: 'revision-one',
+            orderId: 42,
+            items: any(named: 'items'),
+            discountTotal: .5,
+            menuDiscountId: 8,
+            branchId: 11))
+        .thenAnswer((_) async =>
+            const OrderConfirmation(orderId: 42, total: 3, paymentMethod: ''));
+    await pumpBill(tester, fromList: true);
+    for (final label in ['No discount', 'Lunch']) {
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+    await expandOrderActions(tester);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    verify(() => pos.updateHeldOrder(
+        expectedRevision: 'revision-one',
+        orderId: 42,
+        items: any(named: 'items'),
+        discountTotal: .5,
+        menuDiscountId: 8,
+        branchId: 11)).called(1);
+    expect(find.text('Open Bill'), findsOneWidget);
+  });
   testWidgets('held edits send the revision that was originally opened',
       (tester) async {
     when(() => orders.getOrder(42))
@@ -399,6 +533,7 @@ void main() {
             branchId: 11)).thenAnswer((_) async =>
         const OrderConfirmation(orderId: 42, total: 3.5, paymentMethod: ''));
     await pumpBill(tester, fromList: true);
+    await expandOrderActions(tester);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     verify(() => pos.updateHeldOrder(
@@ -496,6 +631,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Order Summary'), findsOneWidget);
     expect(find.byTooltip('Increase quantity'), findsOneWidget);
+    await expandOrderActions(tester);
     await tester.ensureVisible(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Save').hitTestable(), findsOneWidget);
@@ -513,14 +649,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Increase quantity'));
     await tester.pumpAndSettle();
-    final scrollable = find.byType(Scrollable).last;
-    await tester.scrollUntilVisible(
-      find.text('Save'),
-      120,
-      scrollable: scrollable,
-      maxScrolls: 40,
-    );
-    await tester.pumpAndSettle();
+    await expandOrderActions(tester);
     expect(find.text('Save').hitTestable(), findsOneWidget);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
@@ -648,7 +777,7 @@ void main() {
             textScale: textScale,
             dark: textScale == 2,
             preview: preview);
-    final scrollable = find.byType(Scrollable).last;
+        final scrollable = find.byType(Scrollable).last;
         await tester.scrollUntilVisible(
           find.text('Review & Pay'),
           120,
@@ -693,8 +822,8 @@ void main() {
         testWidgets(
             'Studio open order ${size.width} with $count lines at text $scale',
             (tester) async {
-          when(() => orders.getOrder(42)).thenAnswer(
-              (_) async => bill(lineCount: count, longNames: true));
+          when(() => orders.getOrder(42))
+              .thenAnswer((_) async => bill(lineCount: count, longNames: true));
           await pumpBill(tester,
               viewport: size,
               textScale: scale,
@@ -706,14 +835,13 @@ void main() {
             await tester.pumpAndSettle();
           }
           expect(tester.takeException(), isNull);
-          final summary = find.byKey(
-              const ValueKey('open-order-summary-scroll'));
-    final scrollable = find.byType(Scrollable).last;
-          await tester.scrollUntilVisible(
-              find.text('Order details & discounts'), 160,
+          final summary =
+              find.byKey(const ValueKey('open-order-summary-scroll'));
+          final scrollable = find.byType(Scrollable).last;
+          await tester.scrollUntilVisible(find.text('Order actions'), 160,
               scrollable: scrollable, maxScrolls: 80);
           await tester.pumpAndSettle();
-          await tester.tap(find.text('Order details & discounts'));
+          await tester.tap(find.text('Order actions'));
           await tester.pumpAndSettle();
           await tester.scrollUntilVisible(find.text('Save'), 100,
               scrollable: scrollable, maxScrolls: 30);
@@ -721,8 +849,8 @@ void main() {
           expect(find.text('Save').hitTestable(), findsOneWidget);
           expect(find.text('Discard'), findsOneWidget);
           expect(find.text('Subtotal'), findsOneWidget);
-          final review = find.descendant(
-              of: summary, matching: find.text('Review & Pay'));
+          final review =
+              find.descendant(of: summary, matching: find.text('Review & Pay'));
           await tester.scrollUntilVisible(review, 100,
               scrollable: scrollable, maxScrolls: 30);
           await tester.pumpAndSettle();
@@ -744,8 +872,8 @@ void main() {
     await pumpBill(tester, studio: true, fromList: true);
     await tester.tap(find.byTooltip('Increase quantity'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Order details & discounts'));
-    await tester.tap(find.text('Order details & discounts'));
+    await tester.ensureVisible(find.text('Order actions'));
+    await tester.tap(find.text('Order actions'));
     await tester.pumpAndSettle();
     final scrollable = find.byType(Scrollable).last;
     await tester.scrollUntilVisible(

@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -74,7 +75,7 @@ class _CashDrawerButtonState extends ConsumerState<CashDrawerButton> {
     if (widget.compact) {
       return pos_ui.IconButton(
         boxed: true,
-        tooltip: 'Open cash drawer',
+        tooltip: context.tr('Open cash drawer'),
         onPressed: _busy ? null : _open,
         isLoading: _busy,
         icon: const Icon(Icons.point_of_sale),
@@ -88,7 +89,7 @@ class _CashDrawerButtonState extends ConsumerState<CashDrawerButton> {
               height: 20,
               child: CircularProgressIndicator(strokeWidth: 2))
           : const Icon(Icons.point_of_sale),
-      label: Text(_busy ? 'Sending…' : 'Open cash drawer'),
+      label: Text(_busy ? context.tr('Sending…') : context.tr('Open cash drawer')),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -30,17 +31,20 @@ Future<bool?> showOperationForm(
   required Future<void> Function(Map<String, dynamic>) save,
   String? explanation,
   num? expectedCash,
-}) => showDialog<bool>(
-  context: context,
-  barrierDismissible: false,
-  builder: (_) => _OperationForm(
-    title: title,
-    fields: fields,
-    save: save,
-    explanation: explanation,
-    expectedCash: expectedCash,
-  ),
-);
+  num? expectedStock,
+}) =>
+    showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _OperationForm(
+        title: title,
+        fields: fields,
+        save: save,
+        explanation: explanation,
+        expectedCash: expectedCash,
+        expectedStock: expectedStock,
+      ),
+    );
 
 class _OperationForm extends StatefulWidget {
   const _OperationForm({
@@ -49,12 +53,14 @@ class _OperationForm extends StatefulWidget {
     required this.save,
     this.explanation,
     this.expectedCash,
+    this.expectedStock,
   });
   final String title;
   final List<OperationField> fields;
   final Future<void> Function(Map<String, dynamic>) save;
   final String? explanation;
   final num? expectedCash;
+  final num? expectedStock;
   @override
   State<_OperationForm> createState() => _OperationFormState();
 }
@@ -121,111 +127,141 @@ class _OperationFormState extends State<_OperationForm> {
 
   @override
   Widget build(BuildContext context) => PopScope(
-    canPop: !_busy,
-    child: AlertDialog(
-      title: Text(widget.title),
-      content: SizedBox(
-        width: 430,
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (widget.explanation != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: Text(widget.explanation!),
-                  ),
-                if (widget.expectedCash != null) ...[
-                  Text(
-                    'Expected drawer cash (at refresh): '
-                    '${NumberFormat.currency(symbol: '\$').format(widget.expectedCash)}',
-                  ),
-                  if (num.tryParse(_controllers['counted_cash']?.text ?? '')
-                      case final num counted when counted.isFinite && counted >= 0)
-                    Text(
-                      cashDifferenceDescription(
-                        ((counted * 100).round() -
-                                (widget.expectedCash! * 100).round()) /
-                            100,
+        canPop: !_busy,
+        child: AlertDialog(
+          insetPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          title: Text(context.tr(widget.title)),
+          content: SizedBox(
+            width: 430,
+            child: SingleChildScrollView(
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.explanation != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Text(context.tr(widget.explanation!)),
                       ),
-                    ),
-                  const SizedBox(height: 16),
-                ],
-                for (final f in widget.fields)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: f.options != null
-                        ? DropdownButtonFormField<String>(
-                            initialValue: _selected[f.keyName],
-                            isExpanded: true,
-                            decoration: InputDecoration(labelText: f.label),
-                            items: f.options!
-                                .map(
-                                  (o) => DropdownMenuItem(
-                                    value: o,
-                                    child: Text(f.optionLabels[o] ?? o),
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: _busy || _submitted != null
-                                ? null
-                                : (v) =>
-                                      setState(() => _selected[f.keyName] = v!),
-                          )
-                        : TextFormField(
-                            controller: _controllers[f.keyName],
-                            onChanged: f.keyName == 'counted_cash' &&
-                                    widget.expectedCash != null
-                                ? (_) => setState(() {})
-                                : null,
-                            enabled: !_busy && _submitted == null,
-                            decoration: InputDecoration(labelText: f.label),
-                            keyboardType: f.number
-                                ? const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  )
-                                : TextInputType.text,
-                            validator: (v) {
-                              final text = (v ?? '').trim();
-                              if (text.isEmpty) {
-                                return f.optional ? null : 'Required';
-                              }
-                              if (f.number) {
-                                final number = num.tryParse(text);
-                                if (number == null ||
-                                    !number.isFinite ||
-                                    number < 0) {
-                                  return 'Enter a non-negative number';
-                                }
-                              }
-                              return null;
-                            },
+                    if (widget.expectedCash != null) ...[
+                      Text(
+                        '${context.tr('Expected drawer cash (at refresh)')}: '
+                        '${NumberFormat.currency(symbol: '\$').format(widget.expectedCash)}',
+                      ),
+                      if (num.tryParse(_controllers['counted_cash']?.text ?? '')
+                          case final num counted
+                          when counted.isFinite && counted >= 0)
+                        Text(
+                          cashDifferenceDescription(
+                            ((counted * 100).round() -
+                                    (widget.expectedCash! * 100).round()) /
+                                100,
+                            translate: context.tr,
                           ),
-                  ),
-                if (_error != null)
-                  Text(
-                    _error!,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-              ],
+                        ),
+                      const SizedBox(height: 16),
+                    ],
+                    for (final f in widget.fields)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: f.options != null
+                            ? DropdownButtonFormField<String>(
+                                initialValue: _selected[f.keyName],
+                                isExpanded: true,
+                                decoration: InputDecoration(
+                                    labelText: context.tr(f.label)),
+                                items: f.options!
+                                    .map(
+                                      (o) => DropdownMenuItem(
+                                        value: o,
+                                        child: Text(
+                                            context.tr(f.optionLabels[o] ?? o)),
+                                      ),
+                                    )
+                                    .toList(),
+                                onChanged: _busy || _submitted != null
+                                    ? null
+                                    : (v) => setState(
+                                        () => _selected[f.keyName] = v!),
+                              )
+                            : TextFormField(
+                                controller: _controllers[f.keyName],
+                                onChanged: (f.keyName == 'counted_cash' &&
+                                            widget.expectedCash != null) ||
+                                        f.keyName == 'counted_stock'
+                                    ? (_) => setState(() {})
+                                    : null,
+                                enabled: !_busy && _submitted == null,
+                                decoration: InputDecoration(
+                                    floatingLabelBehavior:
+                                        FloatingLabelBehavior.always,
+                                    helperMaxLines: 3,
+                                    helperText: f.keyName == 'counted_stock'
+                                        ? _stockPreview(context)
+                                        : null,
+                                    labelText: context.tr(f.label)),
+                                keyboardType: f.number
+                                    ? const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      )
+                                    : TextInputType.text,
+                                validator: (v) {
+                                  final text = (v ?? '').trim();
+                                  if (text.isEmpty) {
+                                    return f.optional
+                                        ? null
+                                        : context.tr('Required');
+                                  }
+                                  if (f.number) {
+                                    final number = num.tryParse(text);
+                                    if (number == null ||
+                                        !number.isFinite ||
+                                        number < 0) {
+                                      return context
+                                          .tr('Enter a non-negative number');
+                                    }
+                                  }
+                                  return null;
+                                },
+                              ),
+                      ),
+                    if (_error != null)
+                      Text(
+                        context.tr(_error!),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
+          actions: [
+            TextButton(
+              onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+              child: Text(context.tr('Cancel')),
+            ),
+            FilledButton(
+              onPressed: _busy ? null : _save,
+              child: Text(context.tr(_busy ? 'Confirming…' : 'Confirm')),
+            ),
+          ],
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: _busy ? null : _save,
-          child: Text(_busy ? 'Confirming…' : 'Confirm'),
-        ),
-      ],
-    ),
-  );
+      );
+
+  String? _stockPreview(BuildContext context) {
+    final expected = widget.expectedStock;
+    if (expected == null) return null;
+    final counted = num.tryParse(_controllers['counted_stock']!.text.trim());
+    final format = NumberFormat('#,##0.######');
+    final current =
+        '${context.tr('Current stock')}  ${format.format(expected)}';
+    if (counted == null || !counted.isFinite || counted < 0) return current;
+    final change = counted - expected;
+    return '$current  →  ${format.format(counted)}  (${change > 0 ? '+' : ''}${format.format(change)})';
+  }
 }

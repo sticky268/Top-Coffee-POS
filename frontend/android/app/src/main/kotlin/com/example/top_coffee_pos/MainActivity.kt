@@ -542,6 +542,7 @@ class MainActivity : FlutterActivity() {
 
         printReceiptBitmap(
             currentPrinter = currentPrinter,
+            receiptLabels = call.argument<Map<String, String>>("receiptLabels") ?: emptyMap(),
             logoBytes = logoBytes,
             logoPosition = logoPosition,
             logoSize = logoSize,
@@ -632,6 +633,7 @@ class MainActivity : FlutterActivity() {
 
     private fun printReceiptBitmap(
         currentPrinter: POSPrinter,
+        receiptLabels: Map<String, String>,
         logoBytes: ByteArray?,
         logoPosition: String,
         logoSize: String,
@@ -663,6 +665,7 @@ class MainActivity : FlutterActivity() {
         netPaid: String? = null,
         fontStyle: String = "Default",
     ) {
+        fun caption(key: String) = receiptLabels[key] ?: key
         val receiptWidth = 576
         val left = 24f
         val right = 552f
@@ -842,29 +845,29 @@ class MainActivity : FlutterActivity() {
 
         estimatedHeight += 60
 
-        estimateText("Subtotal:        $subtotal", bodySize)
+        estimateText("${caption("Subtotal")}:        $subtotal", bodySize)
 
         if (discount != "0.00") {
-            estimateText("Discount: $discount", bodySize)
+            estimateText("${caption("Discount")}: $discount", bodySize)
         }
 
-        if (supplemental != "0.00") estimateText("Additional charge: $supplemental", bodySize)
+        if (supplemental != "0.00") estimateText("${caption("Additional charge")}: $supplemental", bodySize)
         if (refunded != "0.00") {
-            estimateText("Refunded: $refunded", bodySize)
-            estimateText("NET PAID: ${netPaid ?: total}", bodySize, true)
+            estimateText("${caption("Refunded")}: $refunded", bodySize)
+            estimateText("${caption("NET PAID")}: ${netPaid ?: total}", bodySize, true)
         }
         estimateText(
-            "TOTAL:           $total",
+            "${caption("TOTAL")}:           $total",
             bodySize,
             boldTotal,
         )
 
         if (paymentMethod.isNotBlank()) {
-            estimateText("Payment:         $paymentMethod", bodySize)
+            estimateText("${caption("Payment")}:         $paymentMethod", bodySize)
         }
 
         if (showSplitPayments && payments.size > 1) {
-            estimateText("PAYMENT", bodySize, true)
+            estimateText(caption("PAYMENT"), bodySize, true)
 
             for (rawPayment in payments) {
                 val payment = rawPayment as? Map<*, *> ?: continue
@@ -879,11 +882,11 @@ class MainActivity : FlutterActivity() {
         }
 
         if (tendered != null) {
-            estimateText("Tendered:        $tendered", bodySize)
+            estimateText("${caption("Tendered")}:        $tendered", bodySize)
         }
 
         if (changeDue != null) {
-            estimateText("Change:          $changeDue", bodySize)
+            estimateText("${caption("Change")}:          $changeDue", bodySize)
         }
 
         if (footer.isNotBlank()) {
@@ -1175,40 +1178,40 @@ class MainActivity : FlutterActivity() {
             drawSeparator()
 
             drawWrapped(
-                "Subtotal:        $subtotal",
+                "${caption("Subtotal")}:        $subtotal",
                 bodySize,
             )
 
             if (discount != "0.00") {
                 drawWrapped(
-                    "Discount: $discount",
+                    "${caption("Discount")}: $discount",
                     bodySize,
                 )
             }
 
             drawWrapped(
-                "TOTAL:           $total",
+                "${caption("TOTAL")}:           $total",
                 bodySize,
                 boldTotal,
             )
 
-            if (supplemental != "0.00") drawWrapped("Additional charge: $supplemental", bodySize)
+            if (supplemental != "0.00") drawWrapped("${caption("Additional charge")}: $supplemental", bodySize)
             if (refunded != "0.00") {
-                drawWrapped("Refunded: $refunded", bodySize)
-                drawWrapped("NET PAID: ${netPaid ?: total}", bodySize, true)
+                drawWrapped("${caption("Refunded")}: $refunded", bodySize)
+                drawWrapped("${caption("NET PAID")}: ${netPaid ?: total}", bodySize, true)
             }
             drawSeparator()
 
             if (paymentMethod.isNotBlank()) {
                 drawWrapped(
-                    "Payment:         $paymentMethod",
+                    "${caption("Payment")}:         $paymentMethod",
                     bodySize,
                 )
             }
 
             if (showSplitPayments && payments.size > 1) {
                 drawWrapped(
-                    "PAYMENT",
+                    caption("PAYMENT"),
                     bodySize,
                     true,
                 )
@@ -1227,14 +1230,14 @@ class MainActivity : FlutterActivity() {
 
             if (tendered != null) {
                 drawWrapped(
-                    "Tendered:        $tendered",
+                    "${caption("Tendered")}:        $tendered",
                     bodySize,
                 )
             }
 
             if (changeDue != null) {
                 drawWrapped(
-                    "Change:          $changeDue",
+                    "${caption("Change")}:          $changeDue",
                     bodySize,
                 )
             }

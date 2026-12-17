@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,10 +13,12 @@ class MenuEditorScreen extends ConsumerStatefulWidget {
     required this.section,
     required this.catalog,
     this.initial,
+    this.preset,
   });
   final String section;
   final MenuRecord catalog;
   final MenuRecord? initial;
+  final ({int branch, String amount})? preset;
   @override
   ConsumerState<MenuEditorScreen> createState() => _MenuEditorState();
 }
@@ -49,8 +52,9 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
       draft.putIfAbsent('base_price', () => '0.00');
       draft.putIfAbsent('combo_slots', () => <dynamic>[]);
     } else if (discount) {
-      draft.putIfAbsent('type', () => 'percent');
-      draft.putIfAbsent('value', () => '10');
+      draft.putIfAbsent(
+          'type', () => widget.preset == null ? 'percent' : 'fixed');
+      draft.putIfAbsent('value', () => widget.preset?.amount ?? '10');
       draft.putIfAbsent('requires_manager', () => false);
       draft['all_branches'] =
           widget.initial != null && draft['branch_id'] == null;
@@ -92,7 +96,7 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
       child: TextFormField(
         initialValue: '${object[key] ?? ''}',
         decoration: InputDecoration(
-          labelText: label,
+          labelText: discount ? context.tr(label) : label,
           border: const OutlineInputBorder(),
         ),
         keyboardType: money || integer
@@ -152,9 +156,14 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
       );
 
   Future<void> save() async {
+    if (saving) return;
     if (!form.currentState!.validate()) return;
     final branch = ref.read(currentBranchProvider)?.id;
-    if (branch == null) return;
+    if (branch == null ||
+        (widget.preset != null && widget.preset!.branch != branch)) {
+      setState(() => error = context.tr('Branch changed. Reopen this action.'));
+      return;
+    }
     if (combo && (draft['combo_slots'] as List).isEmpty ||
         !category &&
             !combo &&
@@ -174,9 +183,25 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
       await ref
           .read(menuRepositoryProvider)
           .save(widget.section.toLowerCase(), branch, draft);
-      if (mounted) Navigator.of(context).pop();
+      if (!mounted) return;
+      if (discount) {
+        ref.invalidate(discountOffersProvider);
+        ref.invalidate(menuDataProvider);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(context.tr(widget.preset == null
+              ? 'Discount saved.'
+              : 'Preset saved. Your order is unchanged.')),
+        ));
+      }
+      Navigator.of(context).pop();
     } catch (e) {
-      if (mounted) setState(() => error = menuError(e));
+      if (!mounted) return;
+      if (discount) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(menuError(e))));
+      } else {
+        setState(() => error = menuError(e));
+      }
     } finally {
       if (mounted) setState(() => saving = false);
     }
@@ -190,7 +215,10 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
       child: Scaffold(
         appBar: PageAppBar(
           title: Text(
-            '${widget.initial == null ? 'Add' : 'Edit'} ${category ? 'category' : combo ? 'combo' : discount ? 'discount' : 'modifier group'}',
+            discount
+                ? context.tr(
+                    widget.initial == null ? 'Add discount' : 'Edit discount')
+                : '${widget.initial == null ? 'Add' : 'Edit'} ${category ? 'category' : combo ? 'combo' : 'modifier group'}',
           ),
         ),
         body: PageContent(
@@ -200,50 +228,67 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
             absorbing: saving,
             child: Form(
               key: form,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  Text(
-                    category || combo || discount
-                        ? 'Branch: ${branch?.name ?? ''}'
-                        : 'Group and prices are shared across the business. Ingredient usage below applies to ${branch?.name ?? 'this branch'}.',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 16),
-                  text('Name', draft, 'name'),
-                  if (category)
-                    text('Display order (lower numbers first)', draft,
-                        'sort_order',
-                        integer: true),
-                  if (combo) ...comboFields(),
-                  if (discount) ...discountFields(),
-                  if (!category && !combo && !discount) ...modifierFields(),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Active'),
-                    subtitle: const Text(
-                      'Archive to stop new sales while retaining history.',
-                    ),
-                    value: draft['is_active'] == true,
-                    onChanged: (v) => setState(() => draft['is_active'] = v),
-                  ),
-                  if (error != null)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Text(
-                        error!,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                        child: ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        Text(
+                          category || combo || discount
+                              ? '${context.tr('Branch')}: ${branch?.name ?? ''}'
+                              : 'Group and prices are shared across the business. Ingredient usage below applies to ${branch?.name ?? 'this branch'}.',
+                          style: Theme.of(context).textTheme.bodyMedium,
                         ),
-                      ),
-                    ),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: saving ? null : save,
-                    child: Text(saving ? 'Saving…' : 'Save'),
-                  ),
-                ],
-              ),
+                        const SizedBox(height: 16),
+                        text('Name', draft, 'name'),
+                        if (category)
+                          text('Display order (lower numbers first)', draft,
+                              'sort_order',
+                              integer: true),
+                        if (combo) ...comboFields(),
+                        if (discount) ...discountFields(),
+                        if (!category && !combo && !discount)
+                          ...modifierFields(),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(context.tr('Active')),
+                          subtitle: Text(context.tr(
+                              'Archive to stop new sales while retaining history.')),
+                          value: draft['is_active'] == true,
+                          onChanged: (v) =>
+                              setState(() => draft['is_active'] = v),
+                        ),
+                        if (error != null)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            child: Text(
+                              error!,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
+                          ),
+                        const SizedBox(height: 16),
+                        if (!discount)
+                          FilledButton(
+                            onPressed: saving ? null : save,
+                            child: Text(saving ? context.tr('Saving…') : context.tr('Save')),
+                          ),
+                      ],
+                    )),
+                    if (discount)
+                      SafeArea(
+                          top: false,
+                          minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                          child: FilledButton.icon(
+                            icon: const Icon(Icons.bookmark_add_outlined),
+                            onPressed: saving ? null : save,
+                            label: Text(context
+                                .tr(saving ? 'Saving...' : 'Save Discount')),
+                          )),
+                  ]),
             ),
           ),
         ),
@@ -254,10 +299,12 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
   List<Widget> discountFields() => [
         DropdownButtonFormField<String>(
           initialValue: draft['type'] as String,
-          decoration: const InputDecoration(labelText: 'Discount type'),
-          items: const [
-            DropdownMenuItem(value: 'percent', child: Text('Percentage')),
-            DropdownMenuItem(value: 'fixed', child: Text('Fixed amount')),
+          decoration: InputDecoration(labelText: context.tr('Discount type')),
+          items: [
+            DropdownMenuItem(
+                value: 'percent', child: Text(context.tr('Percentage'))),
+            DropdownMenuItem(
+                value: 'fixed', child: Text(context.tr('Fixed amount'))),
           ],
           onChanged: (v) => setState(() => draft['type'] = v),
         ),
@@ -271,18 +318,18 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
         ),
         text('Ends on (YYYY-MM-DD, optional)', draft, 'ends_on',
             optional: true),
-        const Text(
-          'Dates use the branch timezone. Only one saved offer applies per order; it replaces the manual discount.',
-        ),
+        Text(context.tr(
+            'Dates follow branch time. Selecting a preset replaces the current discount.')),
+        if (widget.preset == null)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.tr('All branches')),
+            value: draft['all_branches'] == true,
+            onChanged: (v) => setState(() => draft['all_branches'] = v),
+          ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('All branches'),
-          value: draft['all_branches'] == true,
-          onChanged: (v) => setState(() => draft['all_branches'] = v),
-        ),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: const Text('Manager approval required'),
+          title: Text(context.tr('Manager approval required')),
           value: draft['requires_manager'] == true,
           onChanged: (v) => setState(() => draft['requires_manager'] = v),
         ),
@@ -291,8 +338,8 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
   List<Widget> comboFields() => [
         select('Category', draft, 'category_id', records('categories')),
         text('Combo base price', draft, 'base_price', money: true),
-        const Text(
-          'Add a slot for each included item. Multiple choices let the customer choose one. Slot quantity multiplies ingredient usage; extra price applies once per combo.',
+        Text(
+          context.tr('Add a slot for each included item. Multiple choices let the customer choose one. Slot quantity multiplies ingredient usage; extra price applies once per combo.'),
         ),
         const SizedBox(height: 12),
         for (final slot in draft['combo_slots'] as List)
@@ -323,13 +370,13 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
                                 '${identityHashCode(choice)}:${choice['product_id']}',
                               ),
                               initialValue: choice['variant_id'] as int?,
-                              decoration:
-                                  const InputDecoration(labelText: 'Size'),
+                              decoration: InputDecoration(
+                                  labelText: context.tr('Size')),
                               isExpanded: true,
                               items: [
-                                const DropdownMenuItem<int>(
+                                DropdownMenuItem<int>(
                                   value: null,
-                                  child: Text('Base size'),
+                                  child: Text(context.tr('Base size')),
                                 ),
                                 for (final v in products.firstWhere(
                                   (p) => p['id'] == choice['product_id'],
@@ -350,7 +397,7 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
                               () => (slot['choices'] as List).remove(choice),
                             ),
                             icon: const Icon(Icons.remove_circle_outline),
-                            label: const Text('Remove choice'),
+                            label: Text(context.tr('Remove choice')),
                           ),
                         ],
                       ),
@@ -362,12 +409,12 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
                       }),
                     ),
                     icon: const Icon(Icons.add),
-                    label: const Text('Add choice'),
+                    label: Text(context.tr('Add choice')),
                   ),
                   TextButton(
                     onPressed: () => setState(
                         () => (draft['combo_slots'] as List).remove(slot)),
-                    child: const Text('Remove slot'),
+                    child: Text(context.tr('Remove slot')),
                   ),
                 ],
               ),
@@ -384,7 +431,7 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
             }),
           ),
           icon: const Icon(Icons.add),
-          label: const Text('Add included item slot'),
+          label: Text(context.tr('Add included item slot')),
         ),
       ];
 
@@ -393,11 +440,12 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
         text('Maximum selections', draft, 'max_select', integer: true),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Required choice'),
+          title: Text(context.tr('Required choice')),
           value: draft['is_required'] == true,
           onChanged: (v) => setState(() => draft['is_required'] = v),
         ),
-        Text('Options', style: Theme.of(context).textTheme.titleMedium),
+        Text(context.tr('Options'),
+            style: Theme.of(context).textTheme.titleMedium),
         for (final option in draft['options'] as List)
           Card(
             key: ObjectKey(option),
@@ -410,7 +458,7 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
                   text('Extra price', option, 'price_delta', money: true),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Active option'),
+                    title: Text(context.tr('Active option')),
                     value: option['is_active'] == true,
                     onChanged: (v) => setState(() => option['is_active'] = v),
                   ),
@@ -434,7 +482,7 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
                           onPressed: () => setState(
                             () => (option['recipe'] as List).remove(row),
                           ),
-                          child: const Text('Remove ingredient'),
+                          child: Text(context.tr('Remove ingredient')),
                         ),
                       ],
                     ),
@@ -445,7 +493,7 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
                       }),
                     ),
                     icon: const Icon(Icons.add),
-                    label: const Text('Add ingredient usage'),
+                    label: Text(context.tr('Add ingredient usage')),
                   ),
                 ],
               ),
@@ -461,12 +509,13 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
             }),
           ),
           icon: const Icon(Icons.add),
-          label: const Text('Add option'),
+          label: Text(context.tr('Add option')),
         ),
         const SizedBox(height: 20),
-        Text('Assign to items', style: Theme.of(context).textTheme.titleMedium),
-        const Text(
-          'Assignments apply across branches where these items are sold. A group with no assignments stays available for future use.',
+        Text(context.tr('Assign to items'),
+            style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          context.tr('Assignments apply across branches where these items are sold. A group with no assignments stays available for future use.'),
         ),
         for (final product in records('products'))
           CheckboxListTile(

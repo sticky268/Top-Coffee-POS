@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -32,7 +33,7 @@ class ReportsScreen extends ConsumerWidget {
     final state = ref.watch(salesReportsControllerProvider);
     final controller = ref.read(salesReportsControllerProvider.notifier);
     return Scaffold(
-      appBar: const PageAppBar(title: Text('Sales summary')),
+      appBar: PageAppBar(title: Text(context.tr('Sales summary'))),
       body: PageContent(
         maxWidth: 1200,
         child: state.when(
@@ -43,11 +44,11 @@ class ReportsScreen extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(error.toString(), textAlign: TextAlign.center),
+                  Text(context.tr(error.toString()), textAlign: TextAlign.center),
                   const SizedBox(height: 12),
                   FilledButton(
                     onPressed: controller.refresh,
-                    child: const Text('Retry'),
+                    child: Text(context.tr('Retry')),
                   ),
                 ],
               ),
@@ -75,10 +76,10 @@ class _ReportContent extends ConsumerWidget {
     final timeline = _Section(
       title: query.period == 'year'
           ? 'Monthly history · $year'
-          : 'Daily breakdown',
+          : context.tr('Daily breakdown'),
       children: [
-        const Text(
-          'Paid order totals, including tax, before later adjustments. Tap a period to open it.',
+        Text(
+          context.tr('Paid order totals, including tax, before later adjustments. Tap a period to open it.'),
         ),
         for (final row in report.timeline)
           ListTile(
@@ -92,7 +93,7 @@ class _ReportContent extends ConsumerWidget {
             ),
             subtitle: Text(
               row['upcoming'] == true
-                  ? 'Upcoming month'
+                  ? context.tr('Upcoming month')
                   : ReportAmount.parse(row['total']).money,
             ),
             trailing: Icon(
@@ -137,7 +138,7 @@ class _ReportContent extends ConsumerWidget {
               onSelected: (p) => controller.select(query.periodSelection(p))),
           Text(
             branches.isEmpty
-                ? 'No accessible branches'
+                ? context.tr('No accessible branches')
                 : branches.map((b) => '${b['name']}').join('\n'),
             style: Theme.of(context).textTheme.titleSmall,
           ),
@@ -150,7 +151,7 @@ class _ReportContent extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           _Section(
-            title: 'Dates & filters',
+            title: context.tr('Dates & filters'),
             children: [
               Wrap(
                 spacing: 8,
@@ -173,7 +174,7 @@ class _ReportContent extends ConsumerWidget {
                       ),
                     ),
                   ActionChip(
-                    label: const Text('Choose dates'),
+                    label: Text(context.tr('Choose dates')),
                     avatar: const Icon(Icons.date_range, size: 18),
                     onPressed: () async {
                       final dates = await showDateRangePicker(
@@ -188,8 +189,9 @@ class _ReportContent extends ConsumerWidget {
                       if (dates == null || !context.mounted) return;
                       if (dates.end.difference(dates.start).inDays >= 366) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Choose at most 366 days.'),
+                          SnackBar(
+                            content:
+                                Text(context.tr('Choose at most 366 days.')),
                           ),
                         );
                         return;
@@ -216,8 +218,8 @@ class _ReportContent extends ConsumerWidget {
                     child: DropdownButtonFormField<int>(
                       initialValue: year,
                       isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'History year',
+                      decoration: InputDecoration(
+                        labelText: context.tr('History year'),
                       ),
                       items: [
                         for (var y = today.year > year ? today.year : year;
@@ -239,13 +241,13 @@ class _ReportContent extends ConsumerWidget {
                       query.periodSelection('year', year: year),
                     ),
                     icon: const Icon(Icons.calendar_month),
-                    label: const Text('Browse all 12 months'),
+                    label: Text(context.tr('Browse all 12 months')),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
               _ReportFilter(
-                label: 'Cashier',
+                label: context.tr('Cashier'),
                 value: query.cashierId,
                 options: SalesReport.maps(report.meta['cashiers']),
                 onChanged: (id) => controller.select(
@@ -257,7 +259,7 @@ class _ReportContent extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
               _ReportFilter(
-                label: 'Category — orders containing',
+                label: context.tr('Category — orders containing'),
                 value: query.categoryId,
                 options: SalesReport.maps(report.meta['categories']),
                 onChanged: (id) => controller.select(
@@ -276,7 +278,7 @@ class _ReportContent extends ConsumerWidget {
             ),
           if (hasCategory) Text(report.meta['category_basis'] as String),
           _MetricCard(
-            label: 'Net sales',
+            label: context.tr('Net sales'),
             value: _money(report.summary['net_sales']),
             comparison: Map<String, dynamic>.from(
               report.comparisons['net_sales'] as Map,
@@ -325,10 +327,10 @@ class _ReportContent extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           _Section(
-            title: 'Sales breakdown',
+            title: context.tr('Sales breakdown'),
             children: [
-              const Text(
-                'Gross − discounts + tax = order totals. Net sales includes tax and additional charges, less refunds.',
+              Text(
+                context.tr('Gross − discounts + tax = order totals. Net sales includes tax and additional charges, less refunds.'),
               ),
               for (final key in [
                 'gross_sales',
@@ -348,7 +350,7 @@ class _ReportContent extends ConsumerWidget {
             ],
           ),
           _Section(
-            title: 'Compare with previous period',
+            title: context.tr('Compare with previous period'),
             children: [
               Text(
                 '${_date(report.meta['previous_from'] as String)} – ${_date(report.meta['previous_to'] as String)}',
@@ -379,13 +381,13 @@ class _ReportContent extends ConsumerWidget {
           timeline,
           if (report.hourlySales.isNotEmpty)
             _Section(
-              title: 'Hourly sales',
+              title: context.tr('Hourly sales'),
               children: [
-                const Text(
-                  'Branch-local hour · paid order totals before later adjustments.',
+                Text(
+                  context.tr('Branch-local hour · paid order totals before later adjustments.'),
                 ),
                 ExpansionTile(
-                  title: const Text('Show hourly breakdown'),
+                  title: Text(context.tr('Show hourly breakdown')),
                   children: [
                     for (final row in report.hourlySales)
                       _AmountLine(row['hour'] as String, row['total']),
@@ -394,13 +396,13 @@ class _ReportContent extends ConsumerWidget {
               ],
             ),
           _Section(
-            title: 'Top-Selling Products',
+            title: context.tr('Top-Selling Products'),
             children: [
-              const Text(
-                'Quantity ranking. Sales before order discounts; names follow saved sale records.',
+              Text(
+                context.tr('Quantity ranking. Sales before order discounts; names follow saved sale records.'),
               ),
               if (report.topProducts.isEmpty)
-                const Text('No product sales in this selection.'),
+                Text(context.tr('No product sales in this selection.')),
               for (final row in report.topProducts)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -412,23 +414,24 @@ class _ReportContent extends ConsumerWidget {
             ],
           ),
           _Section(
-            title: 'Order types',
+            title: context.tr('Order types'),
             children: [
               for (final row in report.orderTypes)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text('${row['type']} · ${row['count']} orders'),
+                  title: Text(
+                      '${row['type']} · ${context.tr('{count} orders').replaceAll('{count}', row['count'].toString())}'),
                   subtitle: Text(_money(row['total'])),
                 ),
               if (report.orderTypes.isEmpty)
-                const Text('No paid orders in this selection.'),
+                Text(context.tr('No paid orders in this selection.')),
             ],
           ),
           _Section(
-            title: 'Payments on selected sales',
+            title: context.tr('Payments on selected sales'),
             children: [
               if (report.paymentMethods.isEmpty)
-                const Text('No settled payments in this selection.'),
+                Text(context.tr('No settled payments in this selection.')),
               for (final method in report.paymentMethods)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -449,19 +452,19 @@ class _ReportContent extends ConsumerWidget {
             ],
           ),
           _Section(
-            title: 'Cash movement by transaction date',
+            title: context.tr('Cash movement by transaction date'),
             children: [
               Text(report.meta['cash_basis'] as String),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Collections'),
+                title: Text(context.tr('Collections')),
                 subtitle: Text(_money(report.cashFlow['collected'])),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _details(context, ref, kind: 'event_payments'),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Refunds issued'),
+                title: Text(context.tr('Refunds issued')),
                 subtitle: Text(_money(report.cashFlow['refunds'])),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _details(context, ref, kind: 'event_refunds'),
@@ -475,13 +478,13 @@ class _ReportContent extends ConsumerWidget {
             ],
           ),
           _Section(
-            title: 'Cash drawer reconciliation',
+            title: context.tr('Cash drawer reconciliation'),
             children: [
-              const Text(
-                'Whole shifts overlapping these dates, for all cashiers and categories in the selected branches. Opening + cash receipts − cash refunds + cash in − cash out = expected cash.',
+              Text(
+                context.tr('Whole shifts overlapping these dates, for all cashiers and categories in the selected branches. Opening + cash receipts − cash refunds + cash in − cash out = expected cash.'),
               ),
               if (report.shifts['total'] == 0)
-                const Text('No shifts overlap these dates.'),
+                Text(context.tr('No shifts overlap these dates.')),
               if ((report.shifts['total'] as int) > 50)
                 Text(
                   'Showing the latest 50 of ${report.shifts['total']} shifts. Choose a shorter date range to review earlier shifts.',
@@ -519,14 +522,14 @@ class _ReportContent extends ConsumerWidget {
             ],
           ),
           _Section(
-            title: 'About these numbers',
+            title: context.tr('About these numbers'),
             children: [
               Text(report.meta['sales_basis'] as String),
               for (final branch in branches)
                 Text('${branch['name']} · ${branch['timezone']}'),
               if (branches.length > 1)
-                const Text(
-                  'Combined presets use UTC calendar dates; each branch contributes its own local day.',
+                Text(
+                  context.tr('Combined presets use UTC calendar dates; each branch contributes its own local day.'),
                 ),
             ],
           ),
@@ -536,8 +539,8 @@ class _ReportContent extends ConsumerWidget {
           Text(
             'Updated ${DateFormat('dd MMM yyyy HH:mm').format(DateTime.parse(report.meta['generated_at'] as String).toLocal())} · this device’s time',
           ),
-          const Text(
-            'Pending offline orders appear after successful sync. Pull down to refresh.',
+          Text(
+            context.tr('Pending offline orders appear after successful sync. Pull down to refresh.'),
           ),
         ],
       ),
@@ -588,7 +591,7 @@ class _ReportFilter extends StatelessWidget {
         isExpanded: true,
         decoration: InputDecoration(labelText: label),
         items: [
-          const DropdownMenuItem<int>(value: null, child: Text('All')),
+          DropdownMenuItem<int>(value: null, child: Text(context.tr('All'))),
           for (final option in options)
             DropdownMenuItem(
               value: option['id'] as int,
@@ -705,8 +708,8 @@ class _SalesExportsState extends State<_SalesExports> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not export this report. Please try again.'),
+          SnackBar(
+            content: Text(context.tr('Could not export this report. Please try again.')),
           ),
         );
       }

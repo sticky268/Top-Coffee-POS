@@ -7,10 +7,10 @@ import 'package:top_coffee_pos/features/auth/domain/auth_models.dart';
 import 'package:top_coffee_pos/features/dashboard/presentation/widgets/dashboard_header.dart';
 
 void main() {
-  for (final studio in [false, true]) {
+  for (final dark in [false, true]) {
     for (final scale in [1.0, 2.0]) {
       testWidgets(
-          'phone header fits long branches and switches studio=$studio text=$scale',
+          'phone header fits long branches and switches dark=$dark text=$scale',
           (tester) async {
         await tester.binding.setSurfaceSize(const Size(360, 800));
         addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -38,7 +38,7 @@ void main() {
         await tester.pumpWidget(UncontrolledProviderScope(
           container: container,
           child: MaterialApp(
-              theme: studio ? CoffeeStudioTheme.light : null,
+              theme: dark ? CoffeeStudioTheme.dark : CoffeeStudioTheme.light,
               builder: (context, child) => MediaQuery(
                   data: MediaQuery.of(context)
                       .copyWith(textScaler: TextScaler.linear(scale)),
@@ -55,13 +55,11 @@ void main() {
         final selector = find.byType(DropdownButton<BranchSummary?>);
         await tester.tap(selector);
         await tester.pumpAndSettle();
-        await tester.tap(find
-            .text(studio ? second.name : '${second.name} (${second.code})')
-            .last);
+        await tester.tap(find.text(second.name).last);
         await tester.pumpAndSettle();
         expect(container.read(currentBranchProvider)?.id, second.id);
         expect(find.byTooltip('Log out'), findsOneWidget);
-        if (studio) {
+        {
           final identity = find.byKey(const ValueKey('studio-user-identity'));
           final name =
               find.descendant(of: identity, matching: find.text('Admin')).first;

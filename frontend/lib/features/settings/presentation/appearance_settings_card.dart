@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,9 +19,9 @@ class AppearanceSettingsCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Appearance', style: theme.textTheme.titleLarge),
+            Text(context.tr('Appearance'), style: theme.textTheme.titleLarge),
             const SizedBox(height: 6),
-            Text('Choose how the app looks on this device.',
+            Text(context.tr('Choose how the app looks on this device.'),
                 style: theme.textTheme.bodyMedium
                     ?.copyWith(color: scheme.onSurfaceVariant)),
             const SizedBox(height: 16),
@@ -79,14 +80,14 @@ class AppearanceSettingsCard extends ConsumerWidget {
                               child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(option.$2,
+                              Text(context.tr(option.$2),
                                   style: theme.textTheme.titleMedium?.copyWith(
                                       color: selected
                                           ? scheme.onPrimaryContainer
                                           : scheme.onSurface,
                                       fontWeight: FontWeight.w700)),
                               const SizedBox(height: 4),
-                              Text(option.$3,
+                              Text(context.tr(option.$3),
                                   style: theme.textTheme.bodySmall?.copyWith(
                                       color: selected
                                           ? scheme.onPrimaryContainer
@@ -109,14 +110,14 @@ class AppearanceSettingsCard extends ConsumerWidget {
               }),
               const SizedBox(height: 10),
             ],
-            Text('Saved on this device for all staff.',
+            Text(context.tr('Saved on this device for all staff.'),
                 style: theme.textTheme.bodySmall
                     ?.copyWith(color: scheme.onSurfaceVariant)),
             if (preference.saving || preference.error != null) ...[
               const SizedBox(height: 10),
               Semantics(
                   liveRegion: true,
-                  child: Text(preference.error ?? 'Saving appearance…',
+                  child: Text(preference.error ?? context.tr('Saving appearance…'),
                       style: theme.textTheme.bodySmall?.copyWith(
                           color: preference.error == null
                               ? scheme.onSurfaceVariant

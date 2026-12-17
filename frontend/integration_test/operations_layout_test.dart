@@ -98,7 +98,7 @@ void main() {
         await tester.tap(option);
       }
       await tester.pumpAndSettle();
-      final review = find.text('Review Order').last;
+      final review = find.textContaining('Review & checkout').last;
       await tester.ensureVisible(review);
       await tester.pumpAndSettle();
       expect(
@@ -107,7 +107,11 @@ void main() {
         reason: 'Cart checkout action must be reachable.',
       );
       await tester.tap(review.hitTestable());
-      await smoke.waitForControl(tester, find.text('Takeaway order'));
+      await smoke.waitForControl(
+        tester,
+        find.byKey(const ValueKey('checkout-review-scroll')),
+      );
+      expect(find.text('Takeaway'), findsOneWidget);
       final amount = find.widgetWithText(TextField, 'Amount received');
       await tester.scrollUntilVisible(
         amount,

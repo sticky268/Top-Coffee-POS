@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -84,14 +85,14 @@ class ProductListTile extends StatelessWidget {
             )
           : PopupMenuButton<String>(
               enabled: canModify && !isDisabling,
-              tooltip: canModify ? 'More actions' : 'Subscription is read-only',
+              tooltip: canModify ? context.tr('More actions') : context.tr('Subscription is read-only'),
               onSelected: (value) {
                 if (value == 'disable' && canModify) {
                   onDisable();
                 }
               },
-              itemBuilder: (context) => const [
-                PopupMenuItem(value: 'disable', child: Text('Disable')),
+              itemBuilder: (context) => [
+                PopupMenuItem(value: 'disable', child: Text(context.tr('Disable'))),
               ],
             ),
     );

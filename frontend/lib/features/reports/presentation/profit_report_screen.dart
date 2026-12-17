@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'report_overview_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,7 +62,7 @@ class _ProfitReportScreenState extends ConsumerState<ProfitReportScreen> {
             : profitReportRows(report),
         'top-coffee-profit-${report.meta['date_from']}-${report.meta['date_to']}',
         format,
-        title: 'Profitability report',
+        title: context.tr('Profitability report'),
         columnFlex: [4, 3, 3, 3],
       );
       if (!mounted) return;
@@ -82,8 +83,8 @@ class _ProfitReportScreenState extends ConsumerState<ProfitReportScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not export profitability. Please retry.'),
+          SnackBar(
+            content: Text(context.tr('Could not export profitability. Please retry.')),
           ),
         );
       }
@@ -107,7 +108,7 @@ class _ProfitReportScreenState extends ConsumerState<ProfitReportScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: const PageAppBar(title: Text('Profit & performance')),
+        appBar: PageAppBar(title: Text(context.tr('Profit & performance'))),
         body: PageContent(
           maxWidth: 1100,
           child: FutureBuilder<ProfitReport>(
@@ -121,14 +122,14 @@ class _ProfitReportScreenState extends ConsumerState<ProfitReportScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text(
-                        'Could not load profitability. Check the connection.',
+                      Text(
+                        context.tr('Could not load profitability. Check the connection.'),
                       ),
                       FilledButton(
                         onPressed: () => setState(() {
                           pending = _load();
                         }),
-                        child: const Text('Retry'),
+                        child: Text(context.tr('Retry')),
                       ),
                     ],
                   ),
@@ -166,15 +167,15 @@ class _ProfitReportScreenState extends ConsumerState<ProfitReportScreen> {
                           () => Navigator.of(context).pop(),
                     ),
                     if (report.meta['category_id'] != null)
-                      const Text(
-                        'This category filter excludes older items with no category snapshot.',
+                      Text(
+                        context.tr('This category filter excludes older items with no category snapshot.'),
                       ),
                     if (ReportAmount.parse(
                           report.summary['non_sales_refunds'],
                         ).cents >
                         0)
-                      const Text(
-                        'Refunds exceed recorded sale value. Review the separate non-sales refund amount in Sales, discounts & refunds.',
+                      Text(
+                        context.tr('Refunds exceed recorded sale value. Review the separate non-sales refund amount in Sales, discounts & refunds.'),
                       ),
                     if (report.summary['unknown_cost_lines'] != 0)
                       Card(
@@ -198,20 +199,20 @@ class _ProfitReportScreenState extends ConsumerState<ProfitReportScreen> {
                         for (final key in ['revenue', 'cogs', 'quantity'])
                           ReportMetricTile(
                               label: key == 'cogs'
-                                  ? 'Product costs'
+                                  ? context.tr('Product costs')
                                   : profitLabels[key]!,
                               value: profitValue(report.summary, key),
                               onTap: _sources),
                       ],
                     ),
                     ReportRankingPreview(
-                        title: 'Leading products · quantity',
+                        title: context.tr('Leading products · quantity'),
                         rows: report.best,
                         value: (row) =>
                             '${row['quantity']} units · ${reportDisplayValue(profitValue(row, 'revenue'))} revenue',
                         onSelect: (row) => _sources(product: row['id'] as int)),
                     ReportRankingPreview(
-                        title: 'Leading products · revenue',
+                        title: context.tr('Leading products · revenue'),
                         rows: [
                           ...report.products
                         ]..sort((a, b) => ReportAmount.parse(b['revenue'])
@@ -221,7 +222,7 @@ class _ProfitReportScreenState extends ConsumerState<ProfitReportScreen> {
                             '${reportDisplayValue(profitValue(row, 'revenue'))} revenue · ${row['quantity']} units',
                         onSelect: (row) => _sources(product: row['id'] as int)),
                     ReportRankingPreview(
-                        title: 'Leading categories · quantity',
+                        title: context.tr('Leading categories · quantity'),
                         noun: 'categories',
                         rows: [...report.categories]..sort((a, b) =>
                             (b['quantity'] as num)
@@ -231,7 +232,7 @@ class _ProfitReportScreenState extends ConsumerState<ProfitReportScreen> {
                         onSelect: (row) =>
                             _sources(category: row['id'].toString())),
                     ReportRankingPreview(
-                        title: 'Leading categories · revenue',
+                        title: context.tr('Leading categories · revenue'),
                         noun: 'categories',
                         rows: [
                           ...report.categories
@@ -242,7 +243,7 @@ class _ProfitReportScreenState extends ConsumerState<ProfitReportScreen> {
                             '${reportDisplayValue(profitValue(row, 'revenue'))} revenue · ${row['quantity']} units',
                         onSelect: (row) =>
                             _sources(category: row['id'].toString())),
-                    ReportSection(title: 'Previous-period changes', children: [
+                    ReportSection(title: context.tr('Previous-period changes'), children: [
                       for (final key in [
                         'revenue',
                         'cogs',
@@ -254,7 +255,7 @@ class _ProfitReportScreenState extends ConsumerState<ProfitReportScreen> {
                             subtitle: Text(_comparison(report.summary, key))),
                     ]),
                     ReportSection(
-                      title: 'Sales, discounts & refunds',
+                      title: context.tr('Sales, discounts & refunds'),
                       children: [
                         for (final entry in profitLabels.entries.where(
                           (e) => ![
@@ -274,24 +275,24 @@ class _ProfitReportScreenState extends ConsumerState<ProfitReportScreen> {
                           ),
                       ],
                     ),
-                    ReportSection(title: 'Gross margin', children: [
+                    ReportSection(title: context.tr('Gross margin'), children: [
                       ListTile(
                           title: Text(report.summary['margin_percent'] == null
-                              ? 'Unavailable'
+                              ? context.tr('Unavailable')
                               : '${report.summary['margin_percent']}%'),
                           subtitle: Text(report
                                       .summary['margin_change_points'] ==
                                   null
-                              ? 'No comparable margin baseline'
+                              ? context.tr('No comparable margin baseline')
                               : '${report.summary['margin_change_points']} percentage points vs previous'),
                           onTap: _sources,
                           trailing: const Icon(Icons.chevron_right)),
                     ]),
                     ReportSection(
-                      title: 'Accounting & cost coverage',
+                      title: context.tr('Accounting & cost coverage'),
                       children: [
-                        const Text(
-                          'Uses the filters from Sales. Category here means individual sale-time items; older unknown categories appear separately.',
+                        Text(
+                          context.tr('Uses the filters from Sales. Category here means individual sale-time items; older unknown categories appear separately.'),
                         ),
                         Text(report.meta['basis'] as String),
                         Text(report.meta['cost_basis'] as String),
@@ -314,7 +315,7 @@ class _ProfitReportScreenState extends ConsumerState<ProfitReportScreen> {
                       (r) => _sources(product: r['id'] as int),
                     ),
                     ReportSection(
-                      title: 'Popularity versus margin',
+                      title: context.tr('Popularity versus margin'),
                       children: [
                         Text(
                           'Higher popularity: at least ${report.meta['popularity_threshold_units']} units (average per selling product, rounded up). Higher margin: at least ${report.meta['margin_threshold_percent'] ?? 'unavailable'}%, weighted across known-cost products with positive revenue. Refunded units remain sold units.',
@@ -350,8 +351,8 @@ class _ProfitReportScreenState extends ConsumerState<ProfitReportScreen> {
                       children: [
                         Text(report.meta['unsold_basis'] as String),
                         if (report.unsold.isEmpty)
-                          const Text(
-                            'No available products without sales in this selection.',
+                          Text(
+                            context.tr('No available products without sales in this selection.'),
                           ),
                         for (final row in report.unsold)
                           ListTile(title: Text(row['name'] as String)),
@@ -371,8 +372,8 @@ class _ProfitReportScreenState extends ConsumerState<ProfitReportScreen> {
                           ),
                       ],
                     ),
-                    const Text(
-                      'Offline sales appear after successful sync and refresh. Gross profit excludes operating expenses; this is not net profit.',
+                    Text(
+                      context.tr('Offline sales appear after successful sync and refresh. Gross profit excludes operating expenses; this is not net profit.'),
                     ),
                   ],
                 ),
@@ -391,7 +392,7 @@ class _ProfitReportScreenState extends ConsumerState<ProfitReportScreen> {
         title: title,
         children: [
           if (rows.isEmpty)
-            const ListTile(title: Text('No paid sales in this selection.')),
+            ListTile(title: Text(context.tr('No paid sales in this selection.'))),
           for (final row in rows)
             ExpansionTile(
               key: PageStorageKey('profit-$title-${row['id']}'),
@@ -412,7 +413,7 @@ class _ProfitReportScreenState extends ConsumerState<ProfitReportScreen> {
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => onTap(row)),
                 ListTile(
-                    title: const Text('Gross margin'),
+                    title: Text(context.tr('Gross margin')),
                     subtitle: Text(
                         '${row['margin_percent'] == null ? 'Unavailable' : '${row['margin_percent']}%'}\nChange: ${row['margin_change_points'] ?? 'Unavailable'} percentage points')),
               ],
@@ -465,7 +466,7 @@ class _ProfitSourceItemsScreenState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: const PageAppBar(title: Text('Profit source items')),
+        appBar: PageAppBar(title: Text(context.tr('Profit source items'))),
         body: PageContent(
           maxWidth: 1000,
           child: FutureBuilder<Map<String, dynamic>>(
@@ -482,7 +483,7 @@ class _ProfitSourceItemsScreenState
                     onPressed: () => setState(() {
                       pending = _load();
                     }),
-                    child: const Text('Retry source items'),
+                    child: Text(context.tr('Retry source items')),
                   ),
                 );
               }
@@ -514,7 +515,7 @@ class _ProfitSourceItemsScreenState
                           title: Text(row['category_name'] as String),
                           subtitle: Text(
                             row['cost_reason']?.toString() ??
-                                'Historical recipe cost recorded',
+                                context.tr('Historical recipe cost recorded'),
                           ),
                         ),
                       ],
@@ -529,7 +530,7 @@ class _ProfitSourceItemsScreenState
                                   page--;
                                   pending = _load();
                                 }),
-                        child: const Text('Previous'),
+                        child: Text(context.tr('Previous')),
                       ),
                       OutlinedButton(
                         onPressed: page * 50 >= (data['total'] as int)
@@ -538,7 +539,7 @@ class _ProfitSourceItemsScreenState
                                   page++;
                                   pending = _load();
                                 }),
-                        child: const Text('Next'),
+                        child: Text(context.tr('Next')),
                       ),
                     ],
                   ),

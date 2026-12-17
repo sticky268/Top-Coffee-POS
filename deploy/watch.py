@@ -3,7 +3,6 @@
 import argparse
 import json
 import time
-import fcntl
 from pathlib import Path
 from urllib import request, error, parse
 from alerts import NoRedirect, deliver
@@ -63,6 +62,8 @@ def monitor(settings, state, fetch=probe, send=deliver, now=None, inspect=infras
 
 
 def main():
+    import fcntl
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', required=True)
     args = parser.parse_args()

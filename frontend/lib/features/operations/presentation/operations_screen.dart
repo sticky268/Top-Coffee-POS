@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import '../../auth/presentation/manager_pin_prompt.dart';
 import 'package:flutter/material.dart';
@@ -145,6 +146,7 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
       fields: fields,
       explanation: explanation,
       expectedCash: expectedCash,
+      expectedStock: extra['expected_stock'] as num?,
       save: (values) async {
         if (ref.read(currentBranchProvider)?.id != selected) {
           throw const AuthException('Branch changed. Reopen this action.');
@@ -161,21 +163,233 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
     }
   }
 
-  Widget _card(String title, List<Widget> children) => Card(
+  Widget _card(String title, List<Widget> children,
+          {IconData? icon, String? status}) =>
+      Card(
+        margin: const EdgeInsets.only(bottom: 14),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(
+              color: Theme.of(context)
+                  .colorScheme
+                  .outlineVariant
+                  .withValues(alpha: .55)),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(title, style: Theme.of(context).textTheme.titleMedium),
+              Row(children: [
+                if (icon != null) ...[
+                  CircleAvatar(
+                      radius: 17,
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .primary
+                          .withValues(alpha: .12),
+                      child: Icon(icon,
+                          color: Theme.of(context).colorScheme.primary,
+                          size: 19)),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                    child: Text(context.tr(title),
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700))),
+                if (status != null)
+                  Flexible(
+                      child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                            color: status == 'Open'
+                                ? _movementColor(true).withValues(alpha: .14)
+                                : Theme.of(context)
+                                    .colorScheme
+                                    .surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(14)),
+                        child: Text(context.tr(status),
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelMedium
+                                ?.copyWith(
+                                    color: status == 'Open'
+                                        ? _movementColor(true)
+                                        : null,
+                                    fontWeight: FontWeight.w700))),
+                  )),
+              ]),
               const SizedBox(height: 12),
               ...children,
             ],
           ),
         ),
       );
-  Widget _value(String label, Object? value) =>
-      DetailValue(label: label, value: '$value');
+  Widget _value(String label, Object? value, {Color? color}) {
+    final theme = Theme.of(context);
+    final caption = Text(context.tr(label),
+        style: theme.textTheme.bodyMedium
+            ?.copyWith(color: theme.colorScheme.onSurfaceVariant));
+    final amount = Text(
+        value == null ? context.tr('Unavailable') : context.tr('$value'),
+        style: theme.textTheme.titleSmall?.copyWith(
+            color: color,
+            fontWeight: FontWeight.w600,
+            fontFeatures: const [FontFeature.tabularFigures()]));
+    return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: LayoutBuilder(builder: (_, constraints) {
+          if (constraints.maxWidth < 270 ||
+              MediaQuery.textScalerOf(context).scale(14) > 19) {
+            return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [caption, amount]);
+          }
+          return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(flex: 5, child: caption),
+            const SizedBox(width: 12),
+            Flexible(
+                flex: 4,
+                child: Align(alignment: Alignment.centerRight, child: amount)),
+          ]);
+        }));
+  }
+
+  Widget _highlight(String label, String value) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+          gradient: LinearGradient(colors: [
+            colors.primaryContainer,
+            Color.alphaBlend(
+                colors.primary.withValues(alpha: .12), colors.primaryContainer)
+          ]),
+          borderRadius: BorderRadius.circular(14)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(context.tr(label),
+            style: theme.textTheme.labelLarge
+                ?.copyWith(color: colors.onPrimaryContainer)),
+        const SizedBox(height: 4),
+        Text(value,
+            style: theme.textTheme.headlineSmall?.copyWith(
+                color: colors.onPrimaryContainer, fontWeight: FontWeight.bold)),
+      ]),
+    );
+  }
+
+  Widget _closedCash(Map<String, dynamic> shift) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final delta = num.tryParse('${shift['difference']}');
+    final balanced =
+        delta != null && delta.isFinite && (delta * 100).round() == 0;
+    final accent = balanced
+        ? (theme.brightness == Brightness.dark
+            ? const Color(0xff8ad8c2)
+            : const Color(0xff126351))
+        : colors.error;
+    Widget amount(String label, dynamic raw) =>
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(context.tr(label),
+              style: theme.textTheme.labelMedium
+                  ?.copyWith(color: colors.onSurfaceVariant)),
+          const SizedBox(height: 4),
+          Text(raw == null ? context.tr('Unavailable') : _cash(raw),
+              style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()])),
+        ]);
+    final expected = amount('Expected drawer cash',
+        shift['expected_cash'] ?? shift['live_expected_cash']);
+    final counted = amount('Counted cash', shift['counted_cash']);
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+          color: colors.surfaceContainerHighest.withValues(alpha: .38),
+          borderRadius: BorderRadius.circular(14)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        LayoutBuilder(builder: (_, box) {
+          if (box.maxWidth < MediaQuery.textScalerOf(context).scale(260)) {
+            return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [expected, const SizedBox(height: 10), counted]);
+          }
+          return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Expanded(child: expected),
+            const SizedBox(width: 10),
+            Expanded(child: counted)
+          ]);
+        }),
+        const Divider(height: 22),
+        Row(children: [
+          Icon(balanced ? Icons.check_circle_outline : Icons.error_outline,
+              color: accent, size: 18),
+          const SizedBox(width: 8),
+          Expanded(
+              child: Text(
+                  cashDifferenceDescription(shift['difference'],
+                      translate: context.tr),
+                  style: theme.textTheme.labelLarge?.copyWith(color: accent))),
+        ]),
+      ]),
+    );
+  }
+
+  String _query = '';
+  Widget _catalog(Widget Function(Map<String, dynamic>) item) {
+    final matches = (_data as List).cast<Map<String, dynamic>>().where((row) =>
+        '${row['name']}'.toLowerCase().contains(_query.trim().toLowerCase()));
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      TextFormField(
+        key: ValueKey(_section),
+        initialValue: _query,
+        onChanged: (value) => setState(() => _query = value),
+        decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.search),
+            labelText: context.tr(_section == 'Stock counts'
+                ? 'Search ingredients...'
+                : 'Search products')),
+      ),
+      const SizedBox(height: 14),
+      if (matches.isEmpty)
+        Container(
+            decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(18)),
+            padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
+            child: Column(children: [
+              Icon(
+                  _query.trim().isEmpty
+                      ? (_section == 'Stock counts'
+                          ? Icons.inventory_2_outlined
+                          : Icons.local_cafe_outlined)
+                      : Icons.search_off,
+                  size: 32,
+                  color: Theme.of(context).colorScheme.primary),
+              const SizedBox(height: 10),
+              Text(
+                  context.tr(_query.trim().isNotEmpty
+                      ? 'No matching records.'
+                      : _section == 'Stock counts'
+                          ? 'No ingredients yet'
+                          : 'No products yet'),
+                  style: Theme.of(context).textTheme.titleMedium,
+                  textAlign: TextAlign.center),
+            ])),
+      for (final row in matches) item(row),
+    ]);
+  }
+
   String _cash(dynamic value) => _money.format(num.tryParse('$value') ?? 0);
 
   Widget _shifts(AuthAuthenticated auth) {
@@ -190,9 +404,8 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
             )
             .toList()
         : list;
-    final mine = list.where(
-      (s) => s['user_id'] == auth.user.id && s['status'] == 'open',
-    );
+    bool isCurrent(Map<String, dynamic> s) =>
+        s['user_id'] == auth.user.id && s['status'] == 'open';
     final pendingOrders = ref.watch(pendingOrdersProvider).asData?.value;
     final syncSummary = pendingOrders == null
         ? null
@@ -212,13 +425,19 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
               _load();
             },
             icon: const Icon(Icons.list),
-            label: const Text('Show all shifts'),
+            label: Text(context.tr('Show all shifts')),
           ),
         if (_shiftFilterId == null &&
-            mine.isEmpty &&
+            !list.any(isCurrent) &&
             (auth.user.hasPermission('orders.create') ||
                 auth.user.hasPermission('orders.refund')))
-          FilledButton.icon(
+          FilledButton(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 58),
+              padding: const EdgeInsets.fromLTRB(12, 10, 18, 10),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(17)),
+            ),
             onPressed: () => _form('Open shift', '/shifts', const [
               OperationField(
                 'opening_cash',
@@ -227,140 +446,250 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
                 number: true,
               ),
             ]),
-            icon: const Icon(Icons.lock_open),
-            label: const Text('Open shift'),
+            child: Row(children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onPrimary
+                      .withValues(alpha: .11),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: const Padding(
+                    padding: EdgeInsets.all(9),
+                    child: Icon(Icons.lock_open_rounded, size: 20)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                  child: Text(context.tr('Open shift'),
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w700))),
+              const Icon(Icons.arrow_forward_rounded, size: 21),
+            ]),
           ),
         if (auth.user.hasPermission('reports.view'))
           SwitchListTile(
-            title: const Text('Show unreviewed cash differences only'),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+            title: Text(context.tr('Unreviewed differences only'),
+                style: Theme.of(context).textTheme.bodyMedium),
             value: _differencesOnly,
             onChanged: (value) => setState(() => _differencesOnly = value),
           ),
-        for (final shift in shown)
-          _card('Shift #${shift['id']} · ${shift['status']}', [
-            _value('Cashier', shiftCashierName(shift, auth.user)),
-            _value(
-              'Opened (device time)',
-              operationDeviceTime(shift['created_at']),
-            ),
-            _value(
-              'Expected drawer cash',
-              _cash(shift['expected_cash'] ?? shift['live_expected_cash']),
-            ),
-            if (shift['status'] == 'closed') ...[
-              _value('Counted cash', _cash(shift['counted_cash'])),
-              _value('Difference', _cash(shift['difference'])),
-              Text(
-                cashDifferenceDescription(shift['difference']),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              _value(
-                'Closed (device time)',
-                operationDeviceTime(shift['closed_at']),
-              ),
-              if (shift['closing_reason'] != null)
-                _value('Closing note', shift['closing_reason']),
-              _value(
-                'Review',
-                shift['reviewed_at'] == null
-                    ? 'Awaiting manager review'
-                    : 'Reviewed',
-              ),
-              if (auth.user.hasPermission('reports.view') &&
-                  shift['reviewed_at'] == null)
-                OutlinedButton(
-                  onPressed: () => _form(
-                    'Review shift',
-                    '/shifts/${shift['id']}/review',
-                    const [],
-                    explanation:
-                        'Check the expected cash breakdown, recorded cash movements and closing note before confirming review.',
-                  ),
-                  child: const Text('Confirm review'),
+        for (final shift in shown
+            .where(isCurrent)
+            .followedBy(shown.where((s) => !isCurrent(s))))
+          _card(
+              'Shift #${shift['id']}',
+              [
+                _value('Cashier', shiftCashierName(shift, auth.user)),
+                _value(
+                  'Opened (device time)',
+                  operationDeviceTime(shift['created_at']),
                 ),
-            ],
-            _cashBreakdown(shift, auth),
-            if (shift['status'] == 'open' &&
-                shift['user_id'] == auth.user.id) ...[
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  OutlinedButton(
-                    onPressed: () => _form(
-                      'Cash movement',
-                      '/shifts/${shift['id']}/movements',
-                      const [
-                        OperationField(
-                          'type',
-                          'Direction',
-                          options: ['in', 'out'],
-                          optionLabels: {
-                            'in': 'Add cash',
-                            'out': 'Remove cash',
-                          },
-                        ),
-                        OperationField('amount', 'Amount', number: true),
-                        OperationField('reason', 'Reason'),
-                      ],
+                if (shift['status'] == 'open')
+                  _drawerBalance(shift)
+                else if (shift['status'] != 'closed')
+                  _highlight(
+                      'Expected drawer cash',
+                      _cash(shift['expected_cash'] ??
+                          shift['live_expected_cash'])),
+                if (shift['status'] == 'closed') ...[
+                  _closedCash(shift),
+                  _value(
+                    'Closed (device time)',
+                    operationDeviceTime(shift['closed_at']),
+                  ),
+                  if (shift['closing_reason'] != null)
+                    _value('Closing note', shift['closing_reason']),
+                  _value(
+                    'Review',
+                    shift['reviewed_at'] == null
+                        ? 'Awaiting manager review'
+                        : 'Reviewed',
+                  ),
+                  if (auth.user.hasPermission('reports.view') &&
+                      shift['reviewed_at'] == null)
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.fact_check_outlined),
+                      onPressed: () => _form(
+                        'Review shift',
+                        '/shifts/${shift['id']}/review',
+                        const [],
+                        explanation:
+                            'Check the expected cash breakdown, recorded cash movements and closing note before confirming review.',
+                      ),
+                      label: Text(context.tr('Confirm review')),
                     ),
-                    child: const Text('Add / remove cash'),
-                  ),
-                  FilledButton(
-                    onPressed: !closeSafe
-                        ? null
-                        : () => _form(
-                              'Close shift',
-                              '/shifts/${shift['id']}/close',
-                              const [
-                                OperationField(
-                                  'counted_cash',
-                                  'Counted cash',
-                                  number: true,
-                                ),
-                                OperationField(
-                                  'reason',
-                                  'Explain any difference',
-                                  optional: true,
-                                ),
-                              ],
-                              expectedCash: num.tryParse(
-                                '${shift['expected_cash'] ?? shift['live_expected_cash']}',
-                              ),
-                              explanation:
-                                  'Count the cash in the drawer. Compare it with the expected amount below; explain any shortage or overage. The server checks the final balance when you confirm.',
-                            ),
-                    child: const Text('Close shift'),
-                  ),
                 ],
-              ),
-              if (!closeSafe) ...[
-                const SizedBox(height: 8),
-                Text(
-                  syncSummary == null
-                      ? 'Check saved orders before closing. Their status is not available yet.'
-                      : syncSummary.hasUnconfirmed
-                          ? '${syncSummary.description}. Resolve these before closing.'
-                          : 'Resolve the ${_pending.length} saved operations below before closing.',
-                ),
-                TextButton.icon(
-                  onPressed: () => context.go('/pending-orders'),
-                  icon: const Icon(Icons.cloud_upload_outlined),
-                  label: const Text('View saved orders'),
-                ),
+                if (!isCurrent(shift)) _cashBreakdown(shift, auth),
+                if (isCurrent(shift)) ...[
+                  const SizedBox(height: 12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 8,
+                    children: [
+                      LayoutBuilder(builder: (context, box) {
+                        final stack = box.maxWidth <
+                            MediaQuery.textScalerOf(context).scale(282);
+                        return Wrap(spacing: 8, runSpacing: 8, children: [
+                          for (final (type, label, icon) in const [
+                            ('in', 'Add cash', Icons.add_rounded),
+                            ('out', 'Remove cash', Icons.remove_rounded),
+                          ])
+                            SizedBox(
+                              width:
+                                  stack ? box.maxWidth : (box.maxWidth - 8) / 2,
+                              child: OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(0, 62),
+                                  foregroundColor: _movementColor(type == 'in'),
+                                  backgroundColor: _movementColor(type == 'in')
+                                      .withValues(alpha: .09),
+                                  side: BorderSide(
+                                      color: _movementColor(type == 'in')
+                                          .withValues(alpha: .27)),
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(15)),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 6, vertical: 10),
+                                ),
+                                icon: CircleAvatar(
+                                  radius: 13,
+                                  backgroundColor: _movementColor(type == 'in')
+                                      .withValues(alpha: .16),
+                                  child: Icon(icon,
+                                      size: 19,
+                                      color: _movementColor(type == 'in')),
+                                ),
+                                label: Text(context.tr(label),
+                                    textAlign: TextAlign.center),
+                                onPressed: () => _form(
+                                  label,
+                                  '/shifts/${shift['id']}/movements',
+                                  const [
+                                    OperationField('amount', 'Amount',
+                                        number: true),
+                                    OperationField('reason', 'Reason'),
+                                  ],
+                                  extra: {'type': type},
+                                ),
+                              ),
+                            ),
+                        ]);
+                      }),
+                      _cashBreakdown(shift, auth),
+                      FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 50),
+                        ),
+                        icon: const Icon(Icons.lock_outline_rounded),
+                        onPressed: !closeSafe
+                            ? null
+                            : () => _form(
+                                  'Close shift',
+                                  '/shifts/${shift['id']}/close',
+                                  const [
+                                    OperationField(
+                                      'counted_cash',
+                                      'Counted cash',
+                                      number: true,
+                                    ),
+                                    OperationField(
+                                      'reason',
+                                      'Explain any difference',
+                                      optional: true,
+                                    ),
+                                  ],
+                                  expectedCash: num.tryParse(
+                                    '${shift['expected_cash'] ?? shift['live_expected_cash']}',
+                                  ),
+                                  explanation:
+                                      'Count the cash in the drawer. Compare it with the expected amount below; explain any shortage or overage. The server checks the final balance when you confirm.',
+                                ),
+                        label: Text(context.tr('Close shift')),
+                      ),
+                    ],
+                  ),
+                  if (!closeSafe) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      syncSummary == null
+                          ? context.tr('Check saved orders before closing. Their status is not available yet.')
+                          : syncSummary.hasUnconfirmed
+                              ? '${syncSummary.description}. Resolve these before closing.'
+                              : 'Resolve the ${_pending.length} saved operations below before closing.',
+                    ),
+                    TextButton.icon(
+                      onPressed: () => context.go('/pending-orders'),
+                      icon: const Icon(Icons.cloud_upload_outlined),
+                      label: Text(context.tr('View saved orders')),
+                    ),
+                  ],
+                ],
               ],
-            ],
-          ]),
+              icon: Icons.account_balance_wallet_outlined,
+              status: switch (shift['status']) {
+                'closed' => 'Closed',
+                'open' => 'Open',
+                _ => '${shift['status']}',
+              }),
         if (shown.isEmpty)
           Padding(
             padding: const EdgeInsets.all(24),
             child: Text(
               _differencesOnly
-                  ? 'No unreviewed cash differences in these shifts.'
-                  : 'No shifts for this branch yet.',
+                  ? context.tr('No unreviewed cash differences in these shifts.')
+                  : context.tr('No shifts for this branch yet.'),
             ),
           ),
       ],
+    );
+  }
+
+  Color _movementColor(bool incoming) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    if (incoming) {
+      return dark ? const Color(0xff91e3c9) : const Color(0xff095945);
+    }
+    return dark ? const Color(0xffffb397) : const Color(0xff913921);
+  }
+
+  Widget _drawerBalance(Map<String, dynamic> shift) => _moneyPanel(
+      'Expected drawer cash',
+      shift['expected_cash'] ?? shift['live_expected_cash'],
+      Icons.payments_outlined);
+
+  Widget _moneyPanel(String label, dynamic amount, IconData icon) {
+    return Container(
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xff245851), Color(0xff123633)],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0x337ddfc2)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(icon, color: const Color(0xffc2e8dc), size: 18),
+          const SizedBox(width: 8),
+          Expanded(
+              child: Text(context.tr(label),
+                  style: const TextStyle(
+                      color: Color(0xffd1ece4),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500))),
+        ]),
+        const SizedBox(height: 6),
+        Text(amount == null ? context.tr('Unavailable') : _cash(amount),
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+                fontFeatures: const [FontFeature.tabularFigures()])),
+      ]),
     );
   }
 
@@ -370,7 +699,8 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
   ) =>
       ExpansionTile(
         tilePadding: EdgeInsets.zero,
-        title: const Text('How expected cash is calculated'),
+        title: Text(context.tr('Cash breakdown'),
+            style: Theme.of(context).textTheme.titleSmall),
         children: [
           _value('Opening cash', _cash(shift['opening_cash'])),
           _value('Plus cash sales', _cash(shift['cash_sales'])),
@@ -379,7 +709,7 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
           _value('Minus cash removed', _cash(shift['cash_out'])),
           if ((shift['cash_refund_orders'] as List?)?.isNotEmpty == true) ...[
             const Divider(),
-            const Text('Cash refunds taken from this shift'),
+            Text(context.tr('Cash refunds taken from this shift')),
             for (final refund in shift['cash_refund_orders'] as List)
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -401,7 +731,7 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
           ],
           if ((shift['movements'] as List?)?.isNotEmpty == true) ...[
             const Divider(),
-            const Text('Recorded cash movements'),
+            Text(context.tr('Recorded cash movements')),
             for (final movement in shift['movements'] as List)
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -427,9 +757,9 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.cloud_upload_outlined),
-              title: const Text('Review saved and unresolved orders'),
-              subtitle: const Text(
-                'This account and branch on this device; not necessarily this shift.',
+              title: Text(context.tr('Review saved and unresolved orders')),
+              subtitle: Text(
+                context.tr('This account and branch on this device; not necessarily this shift.'),
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/pending-orders'),
@@ -467,7 +797,7 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
             content: Text(
               error is ApiException
                   ? error.message
-                  : 'Could not confirm this action. Keep it and try again.',
+                  : context.tr('Could not confirm this action. Keep it and try again.'),
             ),
           ),
         );
@@ -491,7 +821,7 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
             content: Text(
               error is ApiException
                   ? error.message
-                  : 'Could not dismiss this rejected action. Try again.',
+                  : context.tr('Could not dismiss this rejected action. Try again.'),
             ),
           ),
         );
@@ -514,16 +844,16 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
         if (operation['error'] != null) Text('${operation['error']}'),
         TextButton(
           onPressed: _pendingBusy ? null : () => _retryOperation(operation),
-          child: const Text('Retry original action'),
+          child: Text(context.tr('Retry original action')),
         ),
         if (operation['rejected'] == true)
           TextButton(
             onPressed: _pendingBusy ? null : () => _dismissOperation(operation),
-            child: const Text('Dismiss rejected action'),
+            child: Text(context.tr('Dismiss rejected action')),
           ),
         ExpansionTile(
           tilePadding: EdgeInsets.zero,
-          title: const Text('Request details'),
+          title: Text(context.tr('Request details')),
           children: [
             SelectableText('Reference: ${operation['uuid']}'),
             Text('Request: ${operation['path']}'),
@@ -531,62 +861,97 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
         ),
       ]);
 
-  Widget _stock(AuthAuthenticated auth) => Column(
-        children: [
-          for (final raw in _data as List)
-            Builder(
-              builder: (_) {
-                final ingredient = Map<String, dynamic>.from(raw as Map);
-                final unit =
-                    (ingredient['unit'] as Map?)?['abbreviation'] ?? '';
-                return _card('${ingredient['name']}', [
-                  _value(
-                      'Recorded stock', '${ingredient['current_stock']} $unit'),
-                  if (auth.user.hasPermission('inventory.adjust'))
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        OutlinedButton(
-                          onPressed: () => _form(
-                            'Count ${ingredient['name']}',
-                            '/stock/count',
-                            const [
-                              OperationField(
-                                'counted_stock',
-                                'Actual counted quantity',
-                                number: true,
-                              ),
-                              OperationField('reason', 'Count note'),
-                              OperationField(
-                                'unit_cost',
-                                'Unit cost (optional stock valuation)',
-                                number: true,
-                                optional: true,
-                              ),
-                            ],
-                            extra: {
-                              'ingredient_id': ingredient['id'],
-                              'expected_stock': num.parse(
-                                '${ingredient['current_stock']}',
-                              ),
-                            },
-                            explanation:
-                                'Quantity is in $unit. If stock changes during counting, refresh and recount.',
+  Widget _metric(String label, String value, IconData icon, Color accent) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: accent.withValues(alpha: .09),
+        border: Border.all(color: accent.withValues(alpha: .23)),
+      ),
+      child: Row(children: [
+        Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(context.tr(label),
+              style: theme.textTheme.labelLarge
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          const SizedBox(height: 4),
+          Text(value,
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700, color: accent)),
+        ])),
+        const SizedBox(width: 8),
+        Icon(icon, size: 24, color: accent),
+      ]),
+    );
+  }
+
+  Widget _stock(AuthAuthenticated auth) => _catalog((ingredient) {
+        final unit = (ingredient['unit'] as Map?)?['abbreviation'] ?? '';
+        final low = ingredient['is_low_stock'] == true;
+        final accent = _movementColor(!low);
+        return _card(
+            '${ingredient['name']}',
+            [
+              _metric(
+                  'Recorded stock',
+                  '${ingredient['current_stock']} $unit'.trim(),
+                  low ? Icons.warning_amber_rounded : Icons.inventory_outlined,
+                  accent),
+              if (auth.user.hasPermission('inventory.adjust')) ...[
+                const SizedBox(height: 10),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 8,
+                  children: [
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 48)),
+                      icon: const Icon(Icons.playlist_add_check_rounded),
+                      onPressed: () => _form(
+                        'Count ${ingredient['name']}',
+                        '/stock/count',
+                        const [
+                          OperationField(
+                            'counted_stock',
+                            'Actual counted quantity',
+                            number: true,
                           ),
-                          child: const Text('Record count'),
-                        ),
-                        OutlinedButton(
-                          onPressed: () => _transfer(ingredient),
-                          child: const Text('Transfer to branch'),
-                        ),
-                      ],
+                          OperationField('reason', 'Count note'),
+                          OperationField(
+                            'unit_cost',
+                            'Unit cost (optional stock valuation)',
+                            number: true,
+                            optional: true,
+                          ),
+                        ],
+                        extra: {
+                          'ingredient_id': ingredient['id'],
+                          'expected_stock': num.parse(
+                            '${ingredient['current_stock']}',
+                          ),
+                        },
+                        explanation:
+                            'Quantity is in $unit. If stock changes during counting, refresh and recount.',
+                      ),
+                      label: Text(context.tr('Count stock')),
                     ),
-                ]);
-              },
-            ),
-        ],
-      );
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 48)),
+                      icon: const Icon(Icons.swap_horiz_rounded),
+                      onPressed: () => _transfer(ingredient),
+                      label: Text(context.tr('Transfer to branch')),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+            status: low ? 'Low Stock' : null,
+            icon: Icons.inventory_2_outlined);
+      });
 
   Future<void> _transfer(Map<String, dynamic> source) async {
     final auth = ref.read(authControllerProvider);
@@ -596,8 +961,8 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
         auth.user.branches.where((b) => b.id != current).toList();
     if (destinations.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('You need access to another branch to transfer stock.'),
+        SnackBar(
+          content: Text(context.tr('You need access to another branch to transfer stock.')),
         ),
       );
       return;
@@ -605,7 +970,7 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
     final destination = await showDialog<int>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Destination branch'),
+        title: Text(context.tr('Destination branch')),
         children: destinations
             .map(
               (b) => SimpleDialogOption(
@@ -660,127 +1025,167 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
     }
   }
 
-  Widget _availability() => Column(
-        children: [
-          for (final raw in _data as List)
-            Builder(
-              builder: (_) {
-                final product = raw as Map<String, dynamic>;
-                return _card('${product['name']}', [
-                  _value(
-                    'Available base servings',
-                    product['available_servings'] ?? 'Recipe not configured',
-                  ),
-                  _value(
-                    'Ingredient cost per serving',
-                    product['ingredient_cost'] == null
-                        ? 'Cost incomplete'
-                        : _cash(product['ingredient_cost']),
-                  ),
-                  for (final v in (product['variants'] as List? ?? []))
-                    _value(
-                      '${v['variant_name']}',
-                      '${v['available_servings'] ?? 'Untracked'} servings · ${v['ingredient_cost'] == null ? 'Cost incomplete' : _cash(v['ingredient_cost'])}',
-                    ),
-                ]);
-              },
-            ),
-        ],
-      );
+  Widget _availability() => _catalog((product) {
+        final servings = num.tryParse('${product['available_servings']}');
+        return _card(
+            '${product['name']}',
+            [
+              _metric(
+                'Available base servings',
+                servings == null
+                    ? context.tr('Recipe not configured')
+                    : '$servings',
+                switch (servings) {
+                  null => Icons.help_outline,
+                  <= 0 => Icons.remove_circle_outline,
+                  _ => Icons.check_circle_outline,
+                },
+                servings == null
+                    ? Theme.of(context).colorScheme.primary
+                    : _movementColor(servings > 0),
+              ),
+              const SizedBox(height: 6),
+              _value(
+                'Ingredient cost per serving',
+                product['ingredient_cost'] == null
+                    ? 'Cost incomplete'
+                    : _cash(product['ingredient_cost']),
+              ),
+              if ((product['variants'] as List? ?? []).isNotEmpty)
+                const Divider(height: 20),
+              for (final v in (product['variants'] as List? ?? []))
+                _value(
+                  '${v['variant_name']}',
+                  '${v['available_servings'] == null ? context.tr('Untracked') : context.tr('{count} servings').replaceAll('{count}', "${v['available_servings']}")} · ${v['ingredient_cost'] == null ? context.tr('Cost incomplete') : _cash(v['ingredient_cost'])}',
+                ),
+            ],
+            icon: Icons.local_cafe_outlined);
+      });
+
+  Widget _attention(String label, Object? count) {
+    final flagged = (num.tryParse('$count') ?? 0) > 0;
+    return _value(label, count ?? '—',
+        color: flagged ? _movementColor(false) : null);
+  }
 
   Widget _report() {
     final report = _data as Map<String, dynamic>;
-    return _card(
-        '${_days == 1 ? 'Today' : 'Last $_days days'} · selected branch', [
-      for (final entry in const {
-        'gross_sales': 'Gross receipts',
-        'refunds': 'Refunds issued',
-        'net_sales': 'Net receipts',
-        'discounts': 'Discounts',
-        'known_ingredient_cost': 'Known ingredient cost',
-        'ingredient_margin': 'Ingredient margin',
-        'wastage_cost': 'Known wastage cost',
-        'cash_difference': 'Cash count difference',
-      }.entries)
-        _value(
-          entry.value,
-          report[entry.key] == null
-              ? 'Incomplete costing'
-              : _cash(report[entry.key]),
-        ),
-      _value('Items without cost snapshots', report['unknown_cost_items']),
-      _value('Unpriced wastage entries', report['unpriced_wastage_movements']),
-      _value('Shifts awaiting review', report['unreviewed_shifts']),
-      _value(
-        'Shifts with cash differences',
-        report['cash_difference_shift_count'],
-      ),
-      for (final raw in (report['cash_difference_shifts'] as List? ?? []))
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(
-            'Shift #${raw['id']} · ${cashDifferenceDescription(raw['difference'])}',
-          ),
-          subtitle: Text(operationDeviceTime(raw['closed_at'])),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () =>
-              context.push('/operations?section=Shifts&shift_id=${raw['id']}'),
-        ),
-      _value(
-        'Stock count adjustments with a difference',
-        report['stock_count_discrepancy_count'],
-      ),
-      const Text(
-        'Read-only stock count history. Inspect the recorded quantity '
-        'before and counted quantity after; no approval or new adjustment is created.',
-      ),
-      for (final raw in (report['stock_count_discrepancies'] as List? ?? []))
-        Builder(
-          builder: (context) {
-            final delta = num.tryParse('${raw['quantity']}') ?? 0;
-            final counted = num.tryParse('${raw['balance_after']}') ?? 0;
-            final ingredient = InventoryIngredient(
-              id: raw['ingredient_id'] as int,
-              name: '${raw['ingredient_name']}',
-              unit: InventoryUnit(
-                id: raw['unit_id'] as int,
-                name: '${raw['unit_name']}',
-                abbreviation: '${raw['unit_abbreviation']}',
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _card(
+          'Sales breakdown',
+          [
+            _moneyPanel('Net receipts', report['net_sales'],
+                Icons.receipt_long_outlined),
+            const SizedBox(height: 10),
+            for (final entry in const {
+              'gross_sales': 'Gross receipts',
+              'refunds': 'Refunds issued',
+              'discounts': 'Discounts',
+              'known_ingredient_cost': 'Known ingredient cost',
+              'ingredient_margin': 'Ingredient margin',
+              'wastage_cost': 'Known wastage cost',
+              'cash_difference': 'Cash count difference',
+            }.entries)
+              _value(
+                entry.value,
+                report[entry.key] != null
+                    ? _cash(report[entry.key])
+                    : switch (entry.key) {
+                        'known_ingredient_cost' ||
+                        'ingredient_margin' ||
+                        'wastage_cost' =>
+                          'Incomplete costing',
+                        _ => 'Unavailable',
+                      },
               ),
-              currentStock:
-                  (num.tryParse('${raw['current_stock']}') ?? 0).toDouble(),
-              reorderThreshold:
-                  (num.tryParse('${raw['reorder_threshold']}') ?? 0).toDouble(),
-              isLowStock: false,
-              isActive: raw['is_active'] == true || raw['is_active'] == 1,
-            );
-            return ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                '${raw['ingredient_name']} · ${delta > 0 ? '+' : ''}$delta ${ingredient.unit.abbreviation}',
+          ],
+          icon: Icons.insights_rounded),
+      _card(
+          'Needs attention',
+          [
+            _attention(
+                'Items without cost snapshots', report['unknown_cost_items']),
+            _attention('Unpriced wastage entries',
+                report['unpriced_wastage_movements']),
+            _attention('Shifts awaiting review', report['unreviewed_shifts']),
+            _attention(
+              'Shifts with cash differences',
+              report['cash_difference_shift_count'],
+            ),
+            for (final raw in (report['cash_difference_shifts'] as List? ?? []))
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  'Shift #${raw['id']} · ${cashDifferenceDescription(raw['difference'], translate: context.tr)}',
+                ),
+                subtitle: Text(operationDeviceTime(raw['closed_at'])),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context
+                    .push('/operations?section=Shifts&shift_id=${raw['id']}'),
               ),
-              subtitle: Text(
-                'Recorded ${(counted - delta).toStringAsFixed(3)} → '
-                'counted ${counted.toStringAsFixed(3)} ${ingredient.unit.abbreviation}\n'
-                '${raw['reason']} · ${operationDeviceTime(raw['created_at'])} (device time)',
+            _attention(
+              'Stock count adjustments with a difference',
+              report['stock_count_discrepancy_count'],
+            ),
+            if ((report['stock_count_discrepancies'] as List? ?? []).isNotEmpty)
+              Text(context.tr(
+                  'Stock count history is read-only. Compare recorded and counted quantities here.')),
+            for (final raw
+                in (report['stock_count_discrepancies'] as List? ?? []))
+              Builder(
+                builder: (context) {
+                  final delta = num.tryParse('${raw['quantity']}') ?? 0;
+                  final counted = num.tryParse('${raw['balance_after']}') ?? 0;
+                  final ingredient = InventoryIngredient(
+                    id: raw['ingredient_id'] as int,
+                    name: '${raw['ingredient_name']}',
+                    unit: InventoryUnit(
+                      id: raw['unit_id'] as int,
+                      name: '${raw['unit_name']}',
+                      abbreviation: '${raw['unit_abbreviation']}',
+                    ),
+                    currentStock: (num.tryParse('${raw['current_stock']}') ?? 0)
+                        .toDouble(),
+                    reorderThreshold:
+                        (num.tryParse('${raw['reorder_threshold']}') ?? 0)
+                            .toDouble(),
+                    isLowStock: false,
+                    isActive: raw['is_active'] == true || raw['is_active'] == 1,
+                  );
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      '${raw['ingredient_name']} · ${delta > 0 ? '+' : ''}$delta ${ingredient.unit.abbreviation}',
+                    ),
+                    subtitle: Text(
+                      'Recorded ${(counted - delta).toStringAsFixed(3)} → '
+                      'counted ${counted.toStringAsFixed(3)} ${ingredient.unit.abbreviation}\n'
+                      '${raw['reason']} · ${operationDeviceTime(raw['created_at'])} (device time)',
+                    ),
+                    isThreeLine: true,
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(
+                      '/inventory/history?movement_id=${raw['id']}',
+                      extra: ingredient,
+                    ),
+                  );
+                },
               ),
-              isThreeLine: true,
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push(
-                '/inventory/history?movement_id=${raw['id']}',
-                extra: ingredient,
-              ),
-            );
-          },
-        ),
-      _value(
-        'Cash payments outside a shift',
-        report['unassigned_cash_payments'],
-      ),
-      const SizedBox(height: 12),
-      const Text(
-        'Ingredient margin uses receipt and consumption dates; it excludes wastage, rent, salaries and other operating costs. Refunds are reported on the date issued.',
-      ),
+            _attention(
+              'Cash payments outside a shift',
+              report['unassigned_cash_payments'],
+            ),
+          ],
+          icon: Icons.fact_check_outlined),
+      Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Text(
+              context.tr(
+                  'Ingredient margin uses receipt and consumption dates. It excludes wastage, rent, salaries and other operating costs. Refunds appear on the date issued.'),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  height: 1.6,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant))),
+      const SizedBox(height: 16),
     ]);
   }
 
@@ -790,27 +1195,28 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
     ref.listen(currentBranchProvider, (old, next) {
       if (old?.id != next?.id) {
         _shiftFilterId = null;
+        _query = '';
         _load();
       }
     });
     if (auth is! AuthAuthenticated) {
-      return const Scaffold(
+      return Scaffold(
         body: PageContent(
           maxWidth: 1000,
-          child: Center(child: Text('Sign in to continue.')),
+          child: Center(child: Text(context.tr('Sign in to continue.'))),
         ),
       );
     }
     if (ref.watch(currentBranchProvider) == null) {
-      return const Scaffold(
-        appBar: PageAppBar(title: Text('Daily Operations')),
+      return Scaffold(
+        appBar: PageAppBar(title: Text(context.tr('Daily Operations'))),
         body: PageContent(
           maxWidth: 1000,
           child: Center(
             child: Padding(
-              padding: EdgeInsets.all(24),
+              padding: const EdgeInsets.all(24),
               child: Text(
-                'Select a branch to view Daily Operations.',
+                context.tr('Select a branch to view Daily Operations.'),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -828,17 +1234,17 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
     ];
     return Scaffold(
       appBar: PageAppBar(
-        title: const Text('Daily Operations'),
+        title: Text(context.tr('Daily Operations')),
         actions: [
           IconButton(
             onPressed: _loading ? null : _load,
             icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh',
+            tooltip: context.tr('Refresh'),
           ),
           IconButton(
             onPressed: () => context.go('/pos'),
             icon: const Icon(Icons.point_of_sale),
-            tooltip: 'New takeaway order',
+            tooltip: context.tr('New takeaway order'),
           ),
         ],
       ),
@@ -847,27 +1253,98 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text(
-              ref.watch(currentBranchProvider)?.name ?? 'Select a branch',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            Row(children: [
+              Icon(Icons.storefront_outlined,
+                  size: 18, color: Theme.of(context).colorScheme.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                  child: Text(
+                ref.watch(currentBranchProvider)?.name ?? context.tr('Select a branch'),
+                style: Theme.of(context).textTheme.titleMedium,
+              ))
+            ]),
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: sections
-                  .map(
-                    (s) => ChoiceChip(
-                      label: Text(s),
-                      selected: _section == s,
-                      onSelected: (_) {
-                        setState(() => _section = s);
-                        _load();
-                      },
-                    ),
-                  )
-                  .toList(),
-            ),
+            LayoutBuilder(builder: (context, box) {
+              final colors = Theme.of(context).colorScheme;
+              final minWidth = MediaQuery.textScalerOf(context).scale(80);
+              final columns = box.maxWidth >= sections.length * minWidth
+                  ? sections.length
+                  : box.maxWidth >= minWidth * 2
+                      ? 2
+                      : 1;
+              return Material(
+                  color: colors.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(18),
+                  clipBehavior: Clip.antiAlias,
+                  child: Wrap(runSpacing: 4, children: [
+                    for (final s in sections)
+                      SizedBox(
+                          width: box.maxWidth / columns,
+                          child: Semantics(
+                              selected: _section == s,
+                              child: TextButton(
+                                style: TextButton.styleFrom(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(2, 12, 2, 0),
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12)),
+                                  foregroundColor: _section == s
+                                      ? colors.primary
+                                      : colors.onSurfaceVariant,
+                                ),
+                                onPressed: () {
+                                  setState(() {
+                                    _section = s;
+                                    _query = '';
+                                  });
+                                  _load();
+                                },
+                                child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                          switch (s) {
+                                            'Shifts' => Icons.schedule,
+                                            'Stock counts' =>
+                                              Icons.inventory_2_outlined,
+                                            'Availability' =>
+                                              Icons.local_cafe_outlined,
+                                            _ => Icons.insights,
+                                          },
+                                          color: _section == s
+                                              ? colors.primary
+                                              : colors.onSurfaceVariant,
+                                          size: 22),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                          context.tr(s == 'Owner report' &&
+                                                  Localizations.localeOf(
+                                                              context)
+                                                          .languageCode ==
+                                                      'km'
+                                              ? 'Reports'
+                                              : s),
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: _section == s
+                                                  ? FontWeight.w700
+                                                  : FontWeight.w500)),
+                                      const SizedBox(height: 9),
+                                      AnimatedContainer(
+                                        duration:
+                                            const Duration(milliseconds: 160),
+                                        width: _section == s ? 32 : 0,
+                                        height: 3,
+                                        decoration: BoxDecoration(
+                                            color: colors.primary,
+                                            borderRadius:
+                                                BorderRadius.circular(3)),
+                                      ),
+                                    ]),
+                              ))),
+                  ]));
+            }),
             const SizedBox(height: 16),
             if (_section == 'Owner report') ...[
               Wrap(
@@ -876,7 +1353,8 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
                 children: [
                   for (final days in [1, 7, 30])
                     ChoiceChip(
-                      label: Text(days == 1 ? 'Today' : '$days days'),
+                      label:
+                          Text(context.tr(days == 1 ? 'Today' : '$days days')),
                       selected: _days == days,
                       onSelected: (_) {
                         setState(() => _days = days);
@@ -885,9 +1363,10 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
                     ),
                 ],
               ),
+              const SizedBox(height: 10),
               if (auth.user.branches.length > 1)
                 SwitchListTile(
-                  title: const Text('Compare accessible branches'),
+                  title: Text(context.tr('Compare accessible branches')),
                   value: _compare,
                   onChanged: (v) {
                     setState(() => _compare = v);
@@ -899,8 +1378,8 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
               const Center(child: CircularProgressIndicator())
             else if (_error != null)
               _card('Could not load operations', [
-                Text(_error!),
-                TextButton(onPressed: _load, child: const Text('Retry')),
+                Text(context.tr(_error!)),
+                TextButton(onPressed: _load, child: Text(context.tr('Retry'))),
               ])
             else if (_data != null)
               switch (_section) {

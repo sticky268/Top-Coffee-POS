@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -29,9 +30,8 @@ class _StaffDetailScreenState extends ConsumerState<StaffDetailScreen> {
   }
 
   void _loadStaff() {
-    _staffFuture = ref
-        .read(staffRepositoryProvider)
-        .getStaffMember(widget.staffId);
+    _staffFuture =
+        ref.read(staffRepositoryProvider).getStaffMember(widget.staffId);
   }
 
   @override
@@ -39,10 +39,10 @@ class _StaffDetailScreenState extends ConsumerState<StaffDetailScreen> {
     final canModify = SubscriptionActionGuard.canModify(ref);
     return Scaffold(
       appBar: PageAppBar(
-        title: const Text('Staff Profile'),
+        title: Text(context.tr('Staff Profile')),
         actions: [
           pos_ui.IconButton(
-            tooltip: canModify ? 'Edit staff' : 'Subscription is read-only',
+            tooltip: canModify ? context.tr('Edit staff') : context.tr('Subscription is read-only'),
             icon: const Icon(Icons.edit_outlined),
             onPressed: canModify
                 ? () async {
@@ -75,7 +75,7 @@ class _StaffDetailScreenState extends ConsumerState<StaffDetailScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(
-                    snapshot.error.toString(),
+                    context.tr(snapshot.error.toString()),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -85,7 +85,7 @@ class _StaffDetailScreenState extends ConsumerState<StaffDetailScreen> {
             final staff = snapshot.data;
 
             if (staff == null) {
-              return const Center(child: Text('Staff member not found'));
+              return Center(child: Text(context.tr('Staff member not found')));
             }
 
             return _StaffProfile(staff: staff);
@@ -141,16 +141,16 @@ class _StaffProfile extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
-                _InfoRow(label: 'Email', value: staff.email),
+                _InfoRow(label: context.tr('Email'), value: staff.email),
                 if (staff.phone != null && staff.phone!.isNotEmpty)
-                  _InfoRow(label: 'Phone', value: staff.phone!),
+                  _InfoRow(label: context.tr('Phone'), value: staff.phone!),
                 _InfoRow(
-                  label: 'Status',
+                  label: context.tr('Status'),
                   value: staff.isActive ? 'Active' : 'Inactive',
                 ),
                 if (primaryBranch != null)
                   _InfoRow(
-                    label: 'Primary Branch',
+                    label: context.tr('Primary Branch'),
                     value: '${primaryBranch.name} · ${primaryBranch.code}',
                   ),
               ],
@@ -160,7 +160,7 @@ class _StaffProfile extends StatelessWidget {
         if (staff.branches.isNotEmpty) ...[
           const SizedBox(height: 24),
           Text(
-            'Branches',
+            context.tr('Branches'),
             style: Theme.of(
               context,
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
@@ -174,7 +174,7 @@ class _StaffProfile extends StatelessWidget {
                     title: Text(branch.name),
                     subtitle: Text(branch.code),
                     trailing: branch.isPrimary
-                        ? const Chip(label: Text('Primary'))
+                        ? Chip(label: Text(context.tr('Primary')))
                         : null,
                   ),
               ],

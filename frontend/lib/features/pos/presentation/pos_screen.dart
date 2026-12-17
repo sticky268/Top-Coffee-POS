@@ -1,6 +1,6 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import '../../../core/widgets/page_app_bar.dart';
-import '../../../core/theme/coffee_studio_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -109,34 +109,34 @@ class _PosScreenState extends ConsumerState<PosScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                draft.isEmpty ? 'New Order' : 'Current Order',
+                context.tr(draft.isEmpty ? 'New Order' : 'Current Order'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: compactToolbar
-                    ? Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: CoffeeStudioTheme.active(context)
-                            ? Colors.white
-                            : null)
+                    ? Theme.of(context)
+                        .textTheme
+                        .titleMedium
+                        ?.copyWith(color: Colors.white)
                     : null,
               ),
               if (compactToolbar)
                 Text(
                   _selectedTable == null
-                      ? 'Takeaway'
-                      : 'Dine-in · ${_selectedTable!.name}',
+                      ? context.tr('Takeaway')
+                      : '${context.tr('Dine-in')} · ${_selectedTable!.name}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: CoffeeStudioTheme.active(context)
-                          ? Colors.white70
-                          : null),
+                  style: Theme.of(context)
+                      .textTheme
+                      .labelSmall
+                      ?.copyWith(color: Colors.white70),
                 ),
             ],
           ),
           titleSpacing: compactToolbar ? 0 : null,
           leading: pos_ui.IconButton(
             icon: const Icon(Icons.arrow_back),
-            tooltip: 'Back to Dashboard',
+            tooltip: context.tr('Back to Dashboard'),
             onPressed: () => context.go('/home'),
           ),
           bottom: compactToolbar
@@ -155,20 +155,18 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                               ? Icons.shopping_bag_outlined
                               : Icons.table_restaurant_outlined,
                           size: 20,
-                          color: CoffeeStudioTheme.active(context)
-                              ? Colors.white
-                              : Theme.of(context).colorScheme.primary,
+                          color: Colors.white,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Tooltip(
                             message: _selectedTable == null
-                                ? 'Takeaway'
-                                : 'Dine-in · ${_selectedTable!.name}',
+                                ? context.tr('Takeaway')
+                                : '${context.tr('Dine-in')} · ${_selectedTable!.name}',
                             child: Text(
                               _selectedTable == null
-                                  ? 'Takeaway'
-                                  : 'Dine-in · ${_selectedTable!.name}',
+                                  ? context.tr('Takeaway')
+                                  : '${context.tr('Dine-in')} · ${_selectedTable!.name}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: Theme.of(context)
@@ -176,9 +174,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                                   .bodyMedium
                                   ?.copyWith(
                                       fontWeight: FontWeight.w600,
-                                      color: CoffeeStudioTheme.active(context)
-                                          ? Colors.white
-                                          : null),
+                                      color: Colors.white),
                             ),
                           ),
                         ),
@@ -192,14 +188,14 @@ class _PosScreenState extends ConsumerState<PosScreen> {
             if (drawerScope != null)
               pos_ui.IconButton(
                 boxed: true,
-                tooltip: 'Drawer activity',
+                tooltip: context.tr('Drawer activity'),
                 icon: const Icon(Icons.history),
                 onPressed: () => context.push('/drawer-activity'),
               ),
             if (compactToolbar)
               pos_ui.IconButton(
                 boxed: true,
-                tooltip: 'Last Receipt',
+                tooltip: context.tr('Last Receipt'),
                 onPressed: lastReceipt == null
                     ? null
                     : () => showLastReceiptDialog(
@@ -219,13 +215,13 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                           orderReference: lastReceipt.displayOrderReference,
                         ),
                 icon: const Icon(Icons.receipt_long_outlined),
-                label: const Text('Last Receipt'),
+                label: Text(context.tr('Last Receipt')),
               ),
             SizedBox(width: compactToolbar ? 0 : 8),
             if (compactToolbar)
               pos_ui.IconButton(
                 boxed: true,
-                tooltip: 'Dine-in',
+                tooltip: context.tr('Dine-in'),
                 onPressed: _openTableSelector,
                 icon: const Icon(Icons.table_restaurant),
               )
@@ -233,7 +229,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
               pos_ui.OutlinedButton.icon(
                 onPressed: _openTableSelector,
                 icon: const Icon(Icons.table_restaurant),
-                label: const Text('Dine-in'),
+                label: Text(context.tr('Dine-in')),
               ),
             SizedBox(width: compactToolbar ? 0 : 8),
           ],
@@ -322,7 +318,7 @@ class _PhoneLayout extends ConsumerWidget {
                           Row(
                             children: [
                               Text(
-                                'OUR MENU',
+                                context.tr('OUR MENU'),
                                 style: theme.textTheme.labelLarge?.copyWith(
                                   color: theme.colorScheme.primary,
                                   fontWeight: FontWeight.w800,
@@ -331,7 +327,7 @@ class _PhoneLayout extends ConsumerWidget {
                               ),
                               const Spacer(),
                               Text(
-                                '${products.length} items',
+                                context.itemCountLabel(products.length),
                                 style: theme.textTheme.labelMedium?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant,
                                   fontWeight: FontWeight.w700,
@@ -472,10 +468,11 @@ class _CatalogErrorView extends StatelessWidget {
           children: [
             Icon(Icons.error_outline, size: 40, color: theme.colorScheme.error),
             const SizedBox(height: 16),
-            Text('Could not load the menu', style: theme.textTheme.titleMedium),
+            Text(context.tr('Could not load the menu'),
+                style: theme.textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(
-              message,
+              context.tr(message),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -485,7 +482,7 @@ class _CatalogErrorView extends StatelessWidget {
             pos_ui.PrimaryButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(context.tr('Retry')),
             ),
           ],
         ),
@@ -505,7 +502,8 @@ void _scanProduct(BuildContext context, WidgetRef ref, String code) async {
       .toList();
   if (matches.length != 1) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('SKU not found. Search by product name.')),
+      SnackBar(
+          content: Text(context.tr('SKU not found. Search by product name.'))),
     );
     return;
   }

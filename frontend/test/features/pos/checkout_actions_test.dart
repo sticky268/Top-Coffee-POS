@@ -3,6 +3,81 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:top_coffee_pos/features/pos/presentation/widgets/checkout_actions.dart';
 
 void main() {
+  testWidgets('QR prompt remains cancellable on a short phone at 200% text',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 480));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    var submissions = 0;
+    await tester.pumpWidget(MaterialApp(
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: const TextScaler.linear(2)),
+        child: child!,
+      ),
+      home: Scaffold(
+          body: SingleChildScrollView(
+              child: CheckoutActions(
+        totalLabel: r'$12.00',
+        qrCents: 1200,
+        enabled: true,
+        inline: true,
+        isSubmitting: false,
+        onComplete: (_) => submissions++,
+      ))),
+    ));
+    await tester.ensureVisible(find.text('Complete Sale'));
+    await tester.tap(find.text('Complete Sale'));
+    await tester.pumpAndSettle();
+    expect(find.text('Confirm QR payment'), findsOneWidget);
+    await tester.ensureVisible(find.text('Go back'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Go back'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(submissions, 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final printReceipt in [false, true]) {
+    testWidgets(
+        'QR requires a fresh confirmation before completion, print=$printReceipt',
+        (tester) async {
+      final calls = <bool>[];
+      Widget checkout(int cents) => MaterialApp(
+              home: Scaffold(
+                  body: CheckoutActions(
+            totalLabel: r'$5.00',
+            qrCents: cents,
+            enabled: true,
+            isSubmitting: false,
+            onComplete: calls.add,
+            inline: true,
+          )));
+      await tester.pumpWidget(checkout(125));
+      final button =
+          find.text(printReceipt ? 'Complete & Print' : 'Complete Sale');
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(calls, isEmpty);
+      expect(find.textContaining(r'Check the merchant account for $1.25'),
+          findsOneWidget);
+      await tester.tap(find.text('Go back'));
+      await tester.pumpAndSettle();
+      expect(calls, isEmpty);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(checkout(150));
+      await tester.tap(find.textContaining(r'Received $1.25'));
+      await tester.pumpAndSettle();
+      expect(calls, isEmpty);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining(r'Received $1.50'));
+      await tester.pumpAndSettle();
+      expect(calls, [printReceipt]);
+    });
+  }
+
   for (final size in [
     const Size(360, 800),
     const Size(800, 1280),

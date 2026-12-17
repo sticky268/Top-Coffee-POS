@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
 class ProductSearchField extends StatefulWidget {
@@ -43,17 +44,17 @@ class _ProductSearchFieldState extends State<ProductSearchField> {
                 },
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
-            labelText: 'Search products or SKU',
+            labelText: context.tr('Search products or SKU'),
             hintText: widget.onSubmitted == null
-                ? 'Name or SKU'
-                : 'Scan SKU, then press Enter',
+                ? context.tr('Name or SKU')
+                : context.tr('Scan SKU, then press Enter'),
             prefixIcon: const Icon(Icons.search_rounded),
             filled: true,
             fillColor: Theme.of(context).colorScheme.surface,
             suffixIcon: _controller.text.isEmpty
                 ? null
                 : IconButton(
-                    tooltip: 'Clear product search',
+                    tooltip: context.tr('Clear product search'),
                     onPressed: () {
                       _controller.clear();
                       widget.onChanged('');

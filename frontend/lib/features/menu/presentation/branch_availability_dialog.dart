@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/branch/current_branch_provider.dart';
@@ -38,7 +39,7 @@ class _AvailabilityState extends ConsumerState<BranchAvailabilityDialog> {
   Widget build(BuildContext context) => PopScope(
       canPop: !saving,
       child: AlertDialog(
-        title: const Text('Branch pricing & availability'),
+        title: Text(context.tr('Branch pricing & availability')),
         content: Form(
             key: form,
             child: SingleChildScrollView(
@@ -52,7 +53,7 @@ class _AvailabilityState extends ConsumerState<BranchAvailabilityDialog> {
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                    labelText: 'Branch price override',
+                    labelText: context.tr('Branch price override'),
                     helperText:
                         'Leave empty to use base price \$${widget.product['base_price']}'),
                 validator: (v) =>
@@ -62,12 +63,12 @@ class _AvailabilityState extends ConsumerState<BranchAvailabilityDialog> {
               ),
               SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Available at this branch'),
+                  title: Text(context.tr('Available at this branch')),
                   value: available,
                   onChanged:
                       saving ? null : (v) => setState(() => available = v)),
-              const Text(
-                  'Shared base prices and other branches are unchanged.'),
+              Text(
+                  context.tr('Shared base prices and other branches are unchanged.')),
               if (error != null)
                 Text(error!,
                     style:
@@ -76,7 +77,7 @@ class _AvailabilityState extends ConsumerState<BranchAvailabilityDialog> {
         actions: [
           TextButton(
               onPressed: saving ? null : () => Navigator.pop(context),
-              child: const Text('Cancel')),
+              child: Text(context.tr('Cancel'))),
           FilledButton(
               onPressed: saving
                   ? null
@@ -101,7 +102,7 @@ class _AvailabilityState extends ConsumerState<BranchAvailabilityDialog> {
                         }
                       }
                     },
-              child: Text(saving ? 'Saving…' : 'Save'))
+              child: Text(saving ? context.tr('Saving…') : context.tr('Save')))
         ],
       ));
 }

@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,15 +21,15 @@ class _PrintQueueScreenState extends ConsumerState<PrintQueueScreen> {
         context: context,
         builder: (context) => AlertDialog(
           title: Text(title),
-          content: Text(message),
+          content: Text(context.tr(message)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: Text(context.tr('Cancel')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Confirm'),
+              child: Text(context.tr('Confirm')),
             ),
           ],
         ),
@@ -95,45 +96,45 @@ class _PrintQueueScreenState extends ConsumerState<PrintQueueScreen> {
                   FilledButton.icon(
                     icon: const Icon(Icons.print_outlined),
                     label: Text(
-                      job.status == PrintStatus.waiting ? 'Send' : 'Retry',
+                      job.status == PrintStatus.waiting ? context.tr('Send') : context.tr('Retry'),
                     ),
                     onPressed: disabled
                         ? null
                         : () => _action(() async {
-                            await queue.send(job.id, scope);
-                          }),
+                              await queue.send(job.id, scope);
+                            }),
                   ),
                 if (job.status == PrintStatus.sent ||
                     job.status == PrintStatus.uncertain) ...[
                   OutlinedButton.icon(
                     icon: const Icon(Icons.copy_outlined),
-                    label: const Text('Reprint COPY'),
+                    label: Text(context.tr('Reprint COPY')),
                     onPressed: disabled
                         ? null
                         : () => _action(() async {
-                            if (!await _confirm(
-                              'Print a COPY?',
-                              'Check the paper first. The previous attempt may already have printed. This sends the saved document with a COPY label.',
-                            )) {
-                              return;
-                            }
-                            final copy = await queue.copy(job.id, scope);
-                            await queue.send(copy.id, scope);
-                          }),
+                              if (!await _confirm(
+                                'Print a COPY?',
+                                'Check the paper first. The previous attempt may already have printed. This sends the saved document with a COPY label.',
+                              )) {
+                                return;
+                              }
+                              final copy = await queue.copy(job.id, scope);
+                              await queue.send(copy.id, scope);
+                            }),
                   ),
                   if (!job.paperConfirmed)
                     TextButton(
                       onPressed: disabled
                           ? null
                           : () => _action(() async {
-                              if (await _confirm(
-                                'Confirm paper output?',
-                                'Only confirm after inspecting a readable, complete paper document.',
-                              )) {
-                                await queue.confirmPaper(job.id, scope);
-                              }
-                            }),
-                      child: const Text('Confirm printed'),
+                                if (await _confirm(
+                                  'Confirm paper output?',
+                                  'Only confirm after inspecting a readable, complete paper document.',
+                                )) {
+                                  await queue.confirmPaper(job.id, scope);
+                                }
+                              }),
+                      child: Text(context.tr('Confirm printed')),
                     ),
                 ],
                 if (job.status == PrintStatus.waiting ||
@@ -143,14 +144,14 @@ class _PrintQueueScreenState extends ConsumerState<PrintQueueScreen> {
                     onPressed: disabled
                         ? null
                         : () => _action(() async {
-                            if (await _confirm(
-                              'Cancel print job?',
-                              'This only cancels the print job. It does not cancel or refund the sale.',
-                            )) {
-                              await queue.cancel(job.id, scope);
-                            }
-                          }),
-                    child: const Text('Cancel job'),
+                              if (await _confirm(
+                                'Cancel print job?',
+                                'This only cancels the print job. It does not cancel or refund the sale.',
+                              )) {
+                                await queue.cancel(job.id, scope);
+                              }
+                            }),
+                    child: Text(context.tr('Cancel job')),
                   ),
               ],
             ),
@@ -166,21 +167,21 @@ class _PrintQueueScreenState extends ConsumerState<PrintQueueScreen> {
     final jobs = ref.watch(printJobsProvider);
     return Scaffold(
       appBar: PageAppBar(
-        title: const Text('Print Queue'),
+        title: Text(context.tr('Print Queue')),
         actions: [
           IconButton(
-            tooltip: 'Receipt Settings',
+            tooltip: context.tr('Receipt Settings'),
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => context.go('/settings/receipt'),
           ),
         ],
       ),
       body: scope == null
-          ? const Center(
+          ? Center(
               child: Padding(
-                padding: EdgeInsets.all(24),
+                padding: const EdgeInsets.all(24),
                 child: Text(
-                  'Select a branch and sign in with receipt access to view its print jobs.',
+                  context.tr('Select a branch and sign in with receipt access to view its print jobs.'),
                 ),
               ),
             )
@@ -195,19 +196,20 @@ class _PrintQueueScreenState extends ConsumerState<PrintQueueScreen> {
               data: (values) => ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  const Text(
-                    'Jobs are saved on this device for your account and selected branch. Sent means accepted by the printer; check the paper before making a COPY.',
+                  Text(
+                    context.tr(
+                        'Jobs are saved on this device for your account and selected branch. Sent means accepted by the printer; check the paper before making a COPY.'),
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    '${values.where((job) => job.status == PrintStatus.failed).length} failed · '
-                    '${values.where((job) => job.status == PrintStatus.uncertain).length} need paper check · '
-                    '${values.where((job) => job.status == PrintStatus.waiting).length} waiting',
+                    '${values.where((job) => job.status == PrintStatus.failed).length} ${context.tr('failed')} · '
+                    '${values.where((job) => job.status == PrintStatus.uncertain).length} ${context.tr('need paper check')} · '
+                    '${values.where((job) => job.status == PrintStatus.waiting).length} ${context.tr('waiting')}',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 12),
                   if (values.isEmpty)
-                    const Text('No print jobs for this branch yet.'),
+                    Text(context.tr('No print jobs for this branch yet.')),
                   for (final job in values) _card(job, scope),
                 ],
               ),

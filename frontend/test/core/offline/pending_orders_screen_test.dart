@@ -1,11 +1,69 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:top_coffee_pos/core/offline/hold_summary.dart';
+import 'package:top_coffee_pos/features/pos/domain/pos_models.dart';
 import 'package:top_coffee_pos/core/offline/order_outbox.dart';
 import 'package:top_coffee_pos/core/offline/order_sync.dart';
 import 'package:top_coffee_pos/core/offline/pending_orders_screen.dart';
 
 void main() {
+  testWidgets('unconfirmed holds warn only about the same table',
+      (tester) async {
+    PendingOrder hold(String uuid, int table) => PendingOrder(
+          uuid: uuid,
+          userId: 1,
+          branchId: 2,
+          endpoint: '/orders/hold',
+          payload: {
+            'table_id': table,
+            'items': [
+              {'product_id': 42, 'quantity': 2}
+            ],
+          },
+          createdAt: DateTime.utc(2026, 10, 8),
+          fingerprint: uuid,
+          status: 'review',
+        );
+    tester.view.physicalSize = const Size(390, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const scope = (userId: 1, branchId: 2);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        orderScopeProvider.overrideWithValue(scope),
+        holdProductsProvider(scope).overrideWith((ref) async => const {
+              42: PosProduct(
+                  id: 42,
+                  name: 'Latte',
+                  sku: null,
+                  description: null,
+                  category: null,
+                  price: 3,
+                  variants: []),
+            }),
+        holdTablesProvider(scope).overrideWith((ref) async => {1: 'T1'}),
+        pendingOrdersProvider.overrideWith(
+            (ref) => Stream.value([hold('a', 1), hold('b', 1), hold('c', 2)]))
+      ],
+      child: const MaterialApp(home: PendingOrdersScreen()),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Another hold'), findsNWidgets(2));
+    expect(find.text('2 × Latte'), findsNWidgets(3));
+    expect(find.text('Hold request · T1'), findsNWidgets(2));
+    expect(find.text('Hold request · Table ID 2'), findsOneWidget);
+    expect(find.text('Retry original request'), findsNWidgets(3));
+    await tester.tap(find.text('Retry original request').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Retry this hold?'), findsOneWidget);
+    await tester.tap(find.text('Keep pending'));
+    await tester.pumpAndSettle();
+    expect(find.text('Retry this hold?'), findsNothing);
+    expect(find.text('Retry original request'), findsNWidgets(3));
+  });
+
   for (final status in ['pending', 'synced']) {
     testWidgets(
         '$status order fits a small screen and only confirmed sales expose receipts',
@@ -34,9 +92,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       final statusLabel = find.text(
-        status == 'synced'
-            ? 'Confirmed by server'
-            : 'Waiting for connection',
+        status == 'synced' ? 'Confirmed by server' : 'Waiting for connection',
       );
       // The new status summary precedes the lazily built order cards.
       // Reach the actual card before asserting its status and receipt actions.

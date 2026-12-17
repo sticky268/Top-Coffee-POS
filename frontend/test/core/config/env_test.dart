@@ -6,6 +6,11 @@ void main() {
     for (final url in [
       'http://api.example.com/api/v1',
       'https://localhost/api/v1',
+      'https://api.example.invalid/api/v1',
+      'https://API.EXAMPLE.INVALID./api/v1',
+      'https://api.localhost/api/v1',
+      'https://127.0.0.2/api/v1',
+      'https://0.0.0.0/api/v1',
       'https://10.0.2.2/api/v1',
       'https://user:pass@api.example.com/api/v1',
       'https://api.example.com',

@@ -2,7 +2,6 @@
 """Closed-shop encrypted backup, verified off-site copy and conservative local retention."""
 import argparse
 from datetime import datetime, timezone
-import fcntl
 import hashlib
 import json
 import re
@@ -98,6 +97,8 @@ def prune(spool, days, now):
 
 
 def backup(settings, runner=run, upload=offsite, now=None):
+    import fcntl
+
     now = now or datetime.now(timezone.utc)
     validate(settings, now)
     spool = Path(settings['spool'])

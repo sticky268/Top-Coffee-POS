@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/features/pos/presentation/widgets/inline_discount_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +17,7 @@ import 'package:top_coffee_pos/features/pos/data/pos_repository.dart';
 import 'package:top_coffee_pos/features/pos/domain/pos_models.dart';
 import 'package:top_coffee_pos/features/pos/presentation/checkout_screen.dart';
 import 'package:top_coffee_pos/features/pos/presentation/widgets/cart_panel.dart';
+import 'package:top_coffee_pos/features/pos/presentation/widgets/checkout_actions.dart';
 import 'package:top_coffee_pos/features/pos/presentation/widgets/checkout_summary.dart';
 
 import 'package:top_coffee_pos/features/pos/presentation/widgets/phone_cart_bar.dart';
@@ -51,6 +53,7 @@ void main() {
   setUpAll(() async {
     for (final font in [
       ('Inter', 'assets/fonts/Inter.ttf'),
+      ('TopCoffeeReceiptKhmer', 'assets/fonts/NotoSansKhmerUI-Regular.ttf'),
       ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
     ]) {
       final loader = FontLoader(font.$1)..addFont(rootBundle.load(font.$2));
@@ -85,6 +88,9 @@ void main() {
     }
     final container = ProviderContainer(
       overrides: [
+        discountOffersProvider(21).overrideWith((ref) async => [
+              {'id': 7, 'name': 'Staff', 'type': 'percent', 'value': 10},
+            ]),
         posRepositoryProvider.overrideWithValue(repo),
         authRepositoryProvider.overrideWithValue(auth),
         currentBranchProvider.overrideWith(
@@ -169,6 +175,23 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('unpaid bill actions expand without taking payment',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await setup(tester, child: const CheckoutScreen());
+    expect(find.text('Review Order'), findsOneWidget);
+    final bill = find.text('Customer bill');
+    await tester.ensureVisible(bill);
+    await tester.pumpAndSettle();
+    expect(find.text('Print Bill'), findsNothing);
+    await tester.tap(bill);
+    await tester.pumpAndSettle();
+    expect(find.text('Print Bill'), findsOneWidget);
+    expect(find.text('E-Bill'), findsOneWidget);
+    expect(find.text('Payment Successful'), findsNothing);
+  });
+
   testWidgets('riel shortcut fills exact USD equivalent and preserves change',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(360, 800));
@@ -198,10 +221,10 @@ void main() {
           body: Column(children: [Expanded(child: SizedBox()), PhoneCartBar()]),
         ));
     expect(find.byKey(const ValueKey('phone-cart-summary')), findsOneWidget);
-    expect(find.text('Order Summary'), findsNothing);
+    expect(find.text('Current Order'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('phone-cart-summary')));
     await tester.pumpAndSettle();
-    expect(find.text('Order Summary'), findsOneWidget);
+    expect(find.text('Current Order'), findsOneWidget);
     await tester.tap(find.byTooltip('Increase quantity'));
     await tester.pumpAndSettle();
     expect(
@@ -210,7 +233,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('2'), findsOneWidget);
     expect(find.textContaining('\$7.00'), findsOneWidget);
-    expect(find.text('Order Summary'), findsNothing);
+    expect(find.text('Current Order'), findsNothing);
     verifyZeroInteractions(built.repository);
   });
 
@@ -360,6 +383,34 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Allocated'), findsOneWidget);
+    final actions = find.byType(CheckoutActions);
+    await tester.ensureVisible(actions);
+    await tester.pumpAndSettle();
+    expect(tester.widget<CheckoutActions>(actions).enabled, isTrue);
+    expect(tester.widget<CheckoutActions>(actions).qrCents, 0);
+    final card = find.byWidgetPredicate(
+        (w) => w is DropdownButton<String> && w.value == 'card');
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('QR').hitTestable().last);
+    await tester.pumpAndSettle();
+    expect(tester.widget<CheckoutActions>(actions).qrCents, 150);
+    await tester.ensureVisible(find.text('Complete Sale'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Complete Sale'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(r'Received $1.50'), findsOneWidget);
+    await tester.tap(find.text('Go back'));
+    await tester.pumpAndSettle();
+    for (final value in ['1.49', '1.51', '1.499', '1.501']) {
+      await tester.enterText(amounts.last, value);
+      await tester.pumpAndSettle();
+      expect(tester.widget<CheckoutActions>(actions).enabled, isFalse,
+          reason:
+              'A USD 2.00 cash portion plus $value must not settle USD 3.50');
+    }
     expect(tester.takeException(), isNull);
     verifyZeroInteractions(built.repository);
   });
@@ -389,23 +440,45 @@ void main() {
         1,
       );
       await tester.scrollUntilVisible(
-        find.text('Add discount'),
+        find.text('No discount'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.tap(find.text('Add discount'));
+      await tester.tap(find.text('No discount'));
       await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.text('Remove discount'), findsNothing);
+      await tester.ensureVisible(find.text('Staff'));
+      await tester.tap(find.text('Staff'));
+      await tester.pumpAndSettle();
+      expect(built.container.read(cartControllerProvider).discountTotal, .35);
+      expect(find.byIcon(Icons.check_circle_rounded), findsWidgets);
       await tester.enterText(find.byType(TextField), '0.50');
-      await tester.ensureVisible(find.byTooltip('Apply discount'));
-      await tester.tap(find.byTooltip('Apply discount'));
+      await tester.ensureVisible(find.text('Apply'));
+      await tester.tap(find.text('Apply'));
       await tester.pumpAndSettle();
       expect(built.container.read(cartControllerProvider).discountTotal, 0.50);
       expect(built.container.read(cartControllerProvider).total, 3.0);
+      expect(built.container.read(cartControllerProvider).menuDiscount, isNull);
+      await tester.ensureVisible(find.text('Staff'));
+      await tester.tap(find.text('Staff'));
+      await tester.pumpAndSettle();
+      expect(
+          built.container.read(cartControllerProvider).menuDiscount?['id'], 7);
+      await tester.ensureVisible(find.text('Remove discount'));
+      await tester.tap(find.text('Remove discount'));
+      await tester.pumpAndSettle();
+      expect(built.container.read(cartControllerProvider).discountTotal, 0);
+      expect(find.text('Remove discount'), findsNothing);
       await tester.scrollUntilVisible(
         find.text('Clear Cart'),
         -200,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Clear Cart'));
+      await tester.pumpAndSettle();
+      expect(find.text('Clear Cart').hitTestable(), findsOneWidget);
       await tester.tap(find.text('Clear Cart'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cancel'));

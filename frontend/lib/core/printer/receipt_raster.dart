@@ -205,8 +205,12 @@ Future<ui.Image> renderReceiptImage(Map<String, dynamic> payload) async {
 
   void pair(String label, String amount,
       {bool bold = false, double? fontSize}) {
-    final left =
-        text(label, receiptContentWidth * .54, fontSize: fontSize, bold: bold);
+    final labels = payload['receiptLabels'];
+    final caption = labels is Map && labels[label] is String
+        ? labels[label] as String
+        : label;
+    final left = text(caption, receiptContentWidth * .54,
+        fontSize: fontSize, bold: bold);
     final right = text(amount, receiptContentWidth * .44,
         fontSize: fontSize, bold: bold, align: ui.TextAlign.right);
     canvas.drawParagraph(left, ui.Offset(receiptMargin, y));

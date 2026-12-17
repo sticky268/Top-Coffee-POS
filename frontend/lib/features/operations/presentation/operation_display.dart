@@ -72,11 +72,16 @@ String shiftCashierName(
   return 'Cashier name unavailable';
 }
 
-String cashDifferenceDescription(Object? value) {
+String cashDifferenceDescription(Object? value,
+    {String Function(String)? translate}) {
+  String label(String key) => translate?.call(key) ?? key;
   final amount = num.tryParse(value?.toString() ?? '');
-  if (amount == null || !amount.isFinite) return 'Difference unavailable';
+  if (amount == null || !amount.isFinite) {
+    return label('Difference unavailable');
+  }
   final cents = (amount * 100).round();
-  if (cents == 0) return 'Cash count matches';
+  if (cents == 0) return label('Cash count matches');
   final money = NumberFormat.currency(symbol: '\$').format(cents.abs() / 100);
-  return cents < 0 ? '$money short' : '$money over';
+  return label(cents < 0 ? '{amount} short' : '{amount} over')
+      .replaceAll('{amount}', money);
 }
