@@ -635,15 +635,17 @@ class _MetricCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final change = comparison['percent'] == null
         ? (comparison['status'] == 'new'
-            ? 'No sales in the previous period'
-            : 'No change · both periods zero')
-        : '${comparison['percent']}% vs previous period';
+            ? context.tr('No sales in the previous period')
+            : context.tr('No change · both periods zero'))
+        : context
+            .tr('{percent}% vs previous period')
+            .replaceAll('{percent}', comparison['percent'].toString());
     return ReportMetricTile(
         label: label,
         value: value,
         prominent: prominent,
         caption: prominent
-            ? '$change\nAfter refunds · includes tax and extra charges'
+            ? "$change\n${context.tr('After refunds · includes tax and extra charges')}"
             : null,
         onTap: onTap);
   }
@@ -676,7 +678,13 @@ class _AmountLine extends StatelessWidget {
         child: Wrap(
           alignment: WrapAlignment.spaceBetween,
           spacing: 12,
-          children: [Text(label), Text(_money(value))],
+          runSpacing: 4,
+          children: [
+            Text(label),
+            Text(_money(value),
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()]))
+          ],
         ),
       );
 }

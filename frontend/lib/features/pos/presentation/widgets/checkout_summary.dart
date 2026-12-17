@@ -1,3 +1,6 @@
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/theme/coffee_studio_theme.dart';
+import '../../../orders/presentation/widgets/order_status_helpers.dart';
 import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 
@@ -95,13 +98,9 @@ class CheckoutTotalCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xff245851), Color(0xff123633)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: CoffeeStudioTheme.saleGradient,
         border: Border.all(color: const Color(0x337ddfc2)),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.panel),
       ),
       child: CheckoutAmountRow(
         label: context.tr(label),
@@ -197,6 +196,16 @@ class TenderShortcuts extends StatelessWidget {
 
 class CheckoutChoice {
   const CheckoutChoice(this.value, this.label, this.icon);
+  factory CheckoutChoice.payment(String method) => CheckoutChoice(
+      method,
+      paymentMethodLabel(method),
+      switch (method) {
+        'cash' => Icons.payments_outlined,
+        'card' => Icons.credit_card_rounded,
+        'qr' => Icons.qr_code_rounded,
+        'split' => Icons.call_split_rounded,
+        _ => Icons.payment_rounded,
+      });
   final String value, label;
   final IconData icon;
 }
@@ -221,11 +230,12 @@ class CheckoutChoiceSelector extends StatelessWidget {
       builder: (context, constraints) {
         final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
         if (choices.isEmpty) return const SizedBox.shrink();
-        final columns = largeText || choices.length == 1
-            ? 1
-            : constraints.maxWidth >= 600
-                ? choices.length
-                : 2;
+        final columns =
+            largeText || constraints.maxWidth < 260 || choices.length == 1
+                ? 1
+                : constraints.maxWidth >= 600
+                    ? choices.length
+                    : 2;
         final width = (constraints.maxWidth - (columns - 1) * 8) / columns;
         return Wrap(
           spacing: 8,
@@ -242,13 +252,15 @@ class CheckoutChoiceSelector extends StatelessWidget {
                       textStyle: theme.textTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
-                      minimumSize: const Size.fromHeight(56),
+                      minimumSize:
+                          const Size.fromHeight(AppSizes.posActionHeight),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 12,
                       ),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15)),
+                          borderRadius:
+                              BorderRadius.circular(AppRadius.control)),
                       backgroundColor: selected == choice.value
                           ? checkoutSavingsColor(context).withValues(alpha: .12)
                           : theme.colorScheme.surfaceContainerLow,
@@ -256,6 +268,7 @@ class CheckoutChoiceSelector extends StatelessWidget {
                           ? checkoutSavingsColor(context)
                           : theme.colorScheme.onSurface,
                       side: BorderSide(
+                        width: selected == choice.value ? 2 : 1,
                         color: selected == choice.value
                             ? checkoutSavingsColor(context)
                             : theme.colorScheme.outlineVariant,

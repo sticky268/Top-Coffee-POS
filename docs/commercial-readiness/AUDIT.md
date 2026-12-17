@@ -30,7 +30,7 @@ The earlier encrypted recovery drill restored 54 tables, 192 rows and two assets
 | 5. Accept the signed device | Engineering and shop operator | Verify permanent package ID, certificate, production HTTPS endpoint, install and upgrade over retained test data. Test lost-device revocation, locked screen, offline conflict recovery and restart on target hardware. Record English and Khmer receipt legibility, widths, totals, feed, cut, reconnect, reprint, queue recovery and drawer behavior. The printer was unavailable. |
 | 6. Authorize one shop | Business owner | Agree pricing, trial conversion and renewal, support contact, incident coverage, privacy and retention, accounting exports and recovery targets. Confirm staff training and opening balances. Record acceptance using the [pre-pilot checklist](../pre-pilot-checklist.md). |
 
-The handoff requests original-looking reprints. The older checklist calls for COPY. Confirm which behavior the owner accepts and record how staff distinguish reprints in the print history before hardware sign-off. No printer behavior was changed by this audit.
+The owner confirmed that reprints must have the original paper heading. The queue identifies reprints for staff. Verify the [reprint procedure](../persistent-printer-queue.md) on physical paper, including unpaid warnings and no extra drawer pulse.
 
 ## Pilot exit criteria
 

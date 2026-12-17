@@ -65,7 +65,7 @@ Start with a daily closed-business backup, keep seven daily and four weekly copi
 
 ## One-business pilot
 
-Use a separate rehearsal business first: two businesses with different owners, each owner's cashier/manager, and two branches in one business. Verify own lists/reports and blocked foreign IDs; sales, cash/split payments, held-order pay, stock deductions, refunds, discount approval, shift close, offline restart/replay and actual paper print/COPY/retry. Confirm a cashier can't grant themselves a manager role. Check Khmer and phone/tablet layouts on the intended devices. Verify real QR/card payments separately; marking them paid in the POS does not verify a bank transaction.
+Use a separate rehearsal business first: two businesses with different owners, each owner's cashier/manager, and two branches in one business. Verify own lists/reports and blocked foreign IDs; sales, cash/split payments, held-order pay, stock deductions, refunds, discount approval, shift close, offline restart/replay and actual paper print/reprint/retry. Confirm a cashier can't grant themselves a manager role. Check Khmer and phone/tablet layouts on the intended devices. Verify real QR/card payments separately; marking them paid in the POS does not verify a bank transaction.
 
 Then onboard one real business with clean opening inventory/cash and its own staff. Agree a daily close review and a contact for failures. Review unassigned cash, drawer differences, unresolved outbox operations, failed/uncertain prints, refunds/discount audits, backup age and restore evidence every day. Pause expansion on duplicate sales, cross-business access, incorrect stock/cash totals or failed recovery. Reconcile before reopening.
 

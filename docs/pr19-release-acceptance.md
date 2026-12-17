@@ -26,7 +26,7 @@ status forward to a changed candidate.
 | 2. Order layout | Compact cart regressions, phone/tablet/dark/large-text screenshots | Review final previews; device check with 1/5/10 distinct items, Khmer names and modifiers |
 | 3. Sales workflows | Checkout, held orders, cancellation/refund and manager approval tests | Device operator repeats scenario sheet below against disposable data |
 | 4. Business records | Transaction/report/inventory backend suites; independent report readers; emulator ledger checks | Same-order reconciliation with actual configured branch recipes and payment methods |
-| 5. Hardware | Native printer transport and iOS build checks | Actual paper, Khmer, COPY and drawer tests on owner's hardware |
+| 5. Hardware | Native printer transport and iOS build checks | Actual paper, Khmer, reprint and drawer tests on owner's hardware |
 | 6. Recovery | Emulator API-outage, process restart, replay/conflict and print-queue checks | Signed device build repeats restart/outage without duplicate sale/payment/deduction |
 | 7. Release/hosting | Existing production/signing/backup/monitoring kit linked below | Owner supplies host/domain, permanent app identity and signing; verify HTTPS, restore and alerts there |
 | 8. One-counter pilot | Shift scenario and reconciliation sheet below | Owner/staff operate one counter and sign off full-shift reconciliation |
@@ -41,7 +41,7 @@ operator, device, branch, opening stock and opening cash; use synthetic customer
    method. Record order reference and charged amount.
 2. Create dine-in, save, reopen, change quantity, save and review/pay. Confirm
    saved edits and authoritative checkout price. Repeat Complete Sale and
-   Complete & Print separately. COPY must not create a sale or drawer pulse.
+   Complete & Print separately. Reprinting must not create a sale or drawer pulse.
 3. Cancel an unpaid order; refund a paid test order with the configured manager
    approval. Test cashier denial, wrong PIN and lockout. Confirm business scope.
 4. Compare receipts, transactions, sales totals and item/category reports for
@@ -57,7 +57,7 @@ operator, device, branch, opening stock and opening cash; use synthetic customer
 
 ## Hardware acceptance
 
-Start with COPY of an existing disposable paid receipt. Check Khmer names,
+Start with a reprint of an existing disposable paid receipt. Check Khmer names,
 Niradei regular/bold, width, totals, cut and readable QR if configured. Verify no
 extra sale. Test cash-sale drawer pulse and authorized manual opening separately;
 manual opening intentionally requires no reason and creates no new manual log.

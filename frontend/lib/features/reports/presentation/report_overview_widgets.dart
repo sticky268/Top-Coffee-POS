@@ -1,3 +1,5 @@
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/coffee_studio_theme.dart';
 import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -39,9 +41,13 @@ class ReportHeader extends StatelessWidget {
   final ValueChanged<String>? onPeriodChanged;
   final String? selectedPeriod;
 
-  String date(Object? value) {
+  String date(BuildContext context, Object? value) {
     final parsed = DateTime.tryParse('$value');
-    return parsed == null ? '$value' : DateFormat('dd MMM yyyy').format(parsed);
+    return parsed == null
+        ? '$value'
+        : Localizations.localeOf(context).languageCode == 'km'
+            ? MaterialLocalizations.of(context).formatShortDate(parsed)
+            : DateFormat('dd MMM yyyy').format(parsed);
   }
 
   @override
@@ -55,8 +61,8 @@ class ReportHeader extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
               meta['date_from'] == meta['date_to']
-                  ? date(meta['date_from'])
-                  : '${date(meta['date_from'])} – ${date(meta['date_to'])}',
+                  ? date(context, meta['date_from'])
+                  : '${date(context, meta['date_from'])} – ${date(context, meta['date_to'])}',
               style: Theme.of(context).textTheme.titleMedium),
           Align(
               alignment: Alignment.centerLeft,
@@ -68,16 +74,18 @@ class ReportHeader extends StatelessWidget {
             Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
-                    'Cashier: ${meta['cashier_name'] ?? 'All'} · Category: ${meta['category_name'] ?? 'All'}')),
-          ReportSection(title: context.tr('Report scope & comparison'), children: [
-            Text(
-                'Previous period: ${date(meta['previous_from'])} – ${date(meta['previous_to'])}'),
-            Text(
-                'Cashier: ${meta['cashier_name'] ?? 'All'} · Category: ${meta['category_name'] ?? 'All'}'),
-            for (final branch in (meta['branches'] as List? ?? const []))
-              Text('${branch['name']} · ${branch['timezone']}'),
-            ...notes,
-          ]),
+                    "${context.tr('Cashier')}: ${meta['cashier_name'] ?? context.tr('All')} · ${context.tr('Category')}: ${meta['category_name'] ?? context.tr('All')}")),
+          ReportSection(
+              title: context.tr('Report scope & comparison'),
+              children: [
+                Text(
+                    '${context.tr('Previous period')}: ${date(context, meta['previous_from'])} – ${date(context, meta['previous_to'])}'),
+                Text(
+                    "${context.tr('Cashier')}: ${meta['cashier_name'] ?? context.tr('All')} · ${context.tr('Category')}: ${meta['category_name'] ?? context.tr('All')}"),
+                for (final branch in (meta['branches'] as List? ?? const []))
+                  Text('${branch['name']} · ${branch['timezone']}'),
+                ...notes,
+              ]),
         ],
       );
 }
@@ -115,20 +123,14 @@ class ReportMetricTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final accent = AppColors.semantic(context, AppColors.ready);
     final ink =
         prominent ? Colors.white : Theme.of(context).colorScheme.onSurface;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        gradient: prominent
-            ? LinearGradient(
-                colors: dark
-                    ? const [Color(0xFF204B46), Color(0xFF153832)]
-                    : const [Color(0xFF24675E), Color(0xFF194B43)])
-            : null,
+        borderRadius: BorderRadius.circular(AppRadius.featured),
+        gradient: prominent ? CoffeeStudioTheme.saleGradient : null,
         color: prominent ? null : Theme.of(context).colorScheme.surface,
         border: prominent
             ? null
@@ -140,7 +142,7 @@ class ReportMetricTile extends StatelessWidget {
       ),
       child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(AppRadius.featured),
           clipBehavior: Clip.antiAlias,
           child: ListTile(
             contentPadding: EdgeInsets.all(prominent ? 24 : 18),
@@ -159,7 +161,10 @@ class ReportMetricTile extends StatelessWidget {
                       child: Icon(icon,
                           size: 22, color: prominent ? Colors.white : accent)),
                   Text(label,
-                      style: TextStyle(color: ink.withValues(alpha: .85))),
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleSmall
+                          ?.copyWith(color: ink)),
                 ]),
             subtitle: Padding(
                 padding: const EdgeInsets.only(top: 14),
@@ -171,7 +176,11 @@ class ReportMetricTile extends StatelessWidget {
                                 ? Theme.of(context).textTheme.headlineLarge
                                 : Theme.of(context).textTheme.headlineSmall)
                             ?.copyWith(
-                                color: ink, fontWeight: FontWeight.w800)),
+                                color: ink,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures()
+                                ],
+                                fontWeight: FontWeight.w800)),
                     if (caption != null) ...[
                       const SizedBox(height: 8),
                       Text(caption!,
@@ -228,7 +237,7 @@ class ReportPeriodChips extends StatelessWidget {
             'this_month': 'This month'
           }.entries)
             ChoiceChip(
-                label: Text(period.value),
+                label: Text(context.tr(period.value)),
                 selected: selected == period.key,
                 onSelected: (_) => onSelected(period.key)),
         ]),

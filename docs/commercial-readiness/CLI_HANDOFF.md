@@ -6,7 +6,9 @@ Use Coffee Studio only. Keep light, dark and system appearance, the existing log
 
 Phase 3 through 3.10 has local Flutter evidence. Shared status badges now cover order history, order details and checkout success. Payment summaries distinguish split records before deduplicating display labels. Individual payment amounts remain in their existing rows. Status contrast, large text, high contrast and floating feedback have regression coverage. Physical hardware and rollout remain separate gates in TRACKER.md and AUDIT.md.
 
-Continue the user's authorized full commercial-readiness mission, beginning with the inline discount redesign below. Read docs/commercial-readiness/TRACKER.md and inspect live git status before editing.
+The Phase 4–7 implementation pass has 920 passing Flutter tests. Phase 8 has Samsung debug and simulated printer evidence. Phase 9 has an isolated backend run and a private Windows rehearsal archive. Read the latest TRACKER.md entries, AUDIT.md and live git status before editing. Continue with target hardware and hosting checks when available. Do not restart the historical discount task.
+
+The original untracked deploy/Top-Coffee-Windows11-Check.zip is stale. Keep it out of Git. The verified replacement lives in deploy/home-win11/build/Top-Coffee-Windows11-Check-a0d2a4143648.zip. Its SHA-256 is `2B029254FB2440FBBAB34B1D088B5B69C7E00D60D5C82BCC93D29B4A9F84D4C7`. Use deploy/home-win11/New-CheckPackage.ps1 to package a future committed revision. Keep this private package off public servers.
 
 ## Workspace and history
 - Work here: C:/workspace/top-coffee-work. Flutter frontend/, Laravel backend-skeleton/.

@@ -104,7 +104,7 @@ Record exact source/build, device/OS, operator, date, result and sanitized evide
   order/payment/stock effect; retain conflicts for review.
 - Upgrade: retain pending queues and credentials under the permanent identity;
   test storage/key failures without silently losing or resubmitting money.
-- Physical printer/drawer: only after iOS support exists; English/Khmer COPY,
+- Physical printer/drawer: only after iOS support exists; English/Khmer reprint,
   totals/cut, disconnect/reconnect and uncertain output without another payment.
 
 Use isolated staging data, never new production sales for acceptance. The current

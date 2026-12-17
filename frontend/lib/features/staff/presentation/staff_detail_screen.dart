@@ -1,3 +1,4 @@
+import '../../../core/widgets/activation_badge.dart';
 import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
@@ -42,7 +43,9 @@ class _StaffDetailScreenState extends ConsumerState<StaffDetailScreen> {
         title: Text(context.tr('Staff Profile')),
         actions: [
           pos_ui.IconButton(
-            tooltip: canModify ? context.tr('Edit staff') : context.tr('Subscription is read-only'),
+            tooltip: canModify
+                ? context.tr('Edit staff')
+                : context.tr('Subscription is read-only'),
             icon: const Icon(Icons.edit_outlined),
             onPressed: canModify
                 ? () async {
@@ -131,7 +134,7 @@ class _StaffProfile extends StatelessWidget {
         const SizedBox(height: 8),
         Center(
           child: Text(
-            _roleLabel(staff.primaryRole),
+            _roleLabel(context, staff.primaryRole),
             style: Theme.of(context).textTheme.bodyLarge,
           ),
         ),
@@ -144,10 +147,14 @@ class _StaffProfile extends StatelessWidget {
                 _InfoRow(label: context.tr('Email'), value: staff.email),
                 if (staff.phone != null && staff.phone!.isNotEmpty)
                   _InfoRow(label: context.tr('Phone'), value: staff.phone!),
-                _InfoRow(
-                  label: context.tr('Status'),
-                  value: staff.isActive ? 'Active' : 'Inactive',
-                ),
+                Wrap(
+                    spacing: 12,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(context.tr('Status')),
+                      ActivationBadge(active: staff.isActive)
+                    ]),
                 if (primaryBranch != null)
                   _InfoRow(
                     label: context.tr('Primary Branch'),
@@ -185,18 +192,18 @@ class _StaffProfile extends StatelessWidget {
     );
   }
 
-  String _roleLabel(String role) {
+  String _roleLabel(BuildContext context, String role) {
     switch (role) {
       case 'kitchen_staff':
-        return 'Kitchen Staff';
+        return context.tr('Kitchen Staff');
       case 'admin':
-        return 'Admin';
+        return context.tr('Admin');
       case 'manager':
-        return 'Manager';
+        return context.tr('Manager');
       case 'cashier':
-        return 'Cashier';
+        return context.tr('Cashier');
       default:
-        return role.isEmpty ? 'No role' : role;
+        return role.isEmpty ? context.tr('No role') : role;
     }
   }
 }

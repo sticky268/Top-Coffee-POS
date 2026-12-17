@@ -275,23 +275,9 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
                                       choices: [
                                         for (final method
                                             in widget.allowedMethods)
-                                          CheckoutChoice(
-                                            method,
-                                            method == 'qr'
-                                                ? 'QR'
-                                                : '${method[0].toUpperCase()}${method.substring(1)}',
-                                            method == 'cash'
-                                                ? Icons.payments_outlined
-                                                : method == 'card'
-                                                    ? Icons.credit_card
-                                                    : Icons.qr_code_2,
-                                          ),
+                                          CheckoutChoice.payment(method),
                                         if (widget.allowedMethods.length > 1)
-                                          const CheckoutChoice(
-                                            'split',
-                                            'Split',
-                                            Icons.call_split_outlined,
-                                          ),
+                                          CheckoutChoice.payment('split'),
                                       ],
                                       selected: _method,
                                       enabled: true,
@@ -301,6 +287,7 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
                                   if (_method == 'split') ...[
                                     const SizedBox(height: 16),
                                     DropdownButtonFormField<String>(
+                                      isExpanded: true,
                                       borderRadius: const BorderRadius.all(
                                           Radius.circular(AppRadius.control)),
                                       key: ValueKey('first-$_firstMethod'),
@@ -314,7 +301,9 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
                                             in widget.allowedMethods)
                                           DropdownMenuItem(
                                             value: method,
-                                            child: Text(method.toUpperCase()),
+                                            child: Text(context.tr(
+                                                CheckoutChoice.payment(method)
+                                                    .label)),
                                           ),
                                       ],
                                       onChanged: (value) => setState(() {
@@ -349,6 +338,7 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
                                       onChanged: (_) => setState(() {}),
                                     ),
                                     DropdownButtonFormField<String>(
+                                      isExpanded: true,
                                       borderRadius: const BorderRadius.all(
                                           Radius.circular(AppRadius.control)),
                                       key: ValueKey('second-$_secondMethod'),
@@ -364,7 +354,9 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
                                         ))
                                           DropdownMenuItem(
                                             value: method,
-                                            child: Text(method.toUpperCase()),
+                                            child: Text(context.tr(
+                                                CheckoutChoice.payment(method)
+                                                    .label)),
                                           ),
                                       ],
                                       onChanged: (value) => setState(

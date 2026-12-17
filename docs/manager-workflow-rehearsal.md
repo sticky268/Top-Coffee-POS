@@ -56,5 +56,5 @@ rehearsal database or a trading database to prepare this acceptance.
 
 Record exact source and completed workflow evidence in draft PR #11. Physical
 tablet OS lock, retained queue upgrades, real credential enrollment and printer
-COPY remain owner-only checks. The previously garbled physical receipt still
+reprint remain owner-only checks. The previously garbled physical receipt still
 needs paper acceptance.

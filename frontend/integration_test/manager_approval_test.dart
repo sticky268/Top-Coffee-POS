@@ -63,20 +63,25 @@ Future<void> _login(
   fail('Synthetic manager login/branch initialization did not complete.');
 }
 
-Future<void> _enroll(WidgetTester tester, ProviderContainer container,
-    {bool wrongPasswordFirst = false}) async {
+Future<void> _openManagerPin(
+    WidgetTester tester, ProviderContainer container) async {
   container.read(appRouterProvider).go('/settings');
   await waitFor(tester, find.byType(SettingsScreen));
-  // Settings uses a lazy list: the PIN form may be below appearance cards.
-  // Scroll to build it before waiting for its submit button.
-  await tester.scrollUntilVisible(find.text('Save manager PIN'), 300,
+  final tile = find.widgetWithText(ListTile, 'Manager PIN');
+  await tester.scrollUntilVisible(tile, 250,
       scrollable: find
           .descendant(
               of: find.byType(SettingsScreen),
               matching: find.byType(Scrollable))
-          .last,
-      maxScrolls: 20);
+          .first);
+  await _tap(tester, tile);
+  await tester.pumpAndSettle();
   await waitFor(tester, find.text('Save manager PIN'));
+}
+
+Future<void> _enroll(WidgetTester tester, ProviderContainer container,
+    {bool wrongPasswordFirst = false}) async {
+  await _openManagerPin(tester, container);
   Future<void> submit(String password) async {
     await _fill(tester, 'Current account password', password);
     await _fill(tester, 'New manager PIN', _pin);
@@ -109,6 +114,8 @@ Future<void> _enroll(WidgetTester tester, ProviderContainer container,
       await container.read(apiClientProvider).dio.get('/auth/manager-pin');
   expect(status.data['data']['configured'], isTrue);
   expect(status.data['data']['locked'], isFalse);
+  Navigator.of(tester.element(find.text('Save manager PIN'))).pop();
+  await tester.pumpAndSettle();
 }
 
 Future<void> _approve(WidgetTester tester, String pin) async {
@@ -531,15 +538,7 @@ void main() {
     expect(await status(lockedHeld), 'held');
     final locked = await api.get('/auth/manager-pin');
     expect(locked.data['data']['locked'], isTrue);
-    container.read(appRouterProvider).go('/settings');
-    await waitFor(tester, find.byType(SettingsScreen));
-    await tester.scrollUntilVisible(find.text('Save manager PIN'), 300,
-        scrollable: find
-            .descendant(
-                of: find.byType(SettingsScreen),
-                matching: find.byType(Scrollable))
-            .last,
-        maxScrolls: 20);
+    await _openManagerPin(tester, container);
     await _fill(tester, 'Current account password', _password);
     await _fill(tester, 'New manager PIN', _pin);
     await _fill(tester, 'Confirm manager PIN', _pin);

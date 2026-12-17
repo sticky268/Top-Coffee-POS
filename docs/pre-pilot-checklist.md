@@ -80,7 +80,7 @@ No merge, deployment or live-server operation is authorized by this checklist.
 - [ ] PASS / [ ] FAIL — Configure actual off-site immutability/lifecycle, independent monitor and Telegram
   recipient; acknowledge real alert delivery and timed restore report.
 - [ ] PASS / [ ] FAIL — Accept real tablet OS lock, upgrade, offline recovery and lost-device drill.
-- [ ] PASS / [ ] FAIL — Accept physical English/Khmer printer COPY, paper width/totals/cut/feed/reconnect;
+- [ ] PASS / [ ] FAIL — Accept physical English/Khmer printer reprint, paper width/totals/cut/feed/reconnect;
   simulation does not prove the previously garbled physical receipt is fixed.
 - [ ] PASS / [ ] FAIL — Authorize restricted pilot branch, training, rollback and escalation; then separately
   approve merge/deployment. Approval is not provided by this document.

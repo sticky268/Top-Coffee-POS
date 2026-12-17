@@ -815,30 +815,11 @@ class _CheckoutForm extends StatelessWidget {
                       const SizedBox(height: 16),
                       CheckoutChoiceSelector(
                         choices: [
-                          if (allowedPaymentMethods.contains('cash'))
-                            const CheckoutChoice(
-                              'cash',
-                              'Cash',
-                              Icons.payments_outlined,
-                            ),
-                          if (allowedPaymentMethods.contains('card'))
-                            const CheckoutChoice(
-                              'card',
-                              'Card',
-                              Icons.credit_card_outlined,
-                            ),
-                          if (allowedPaymentMethods.contains('qr'))
-                            const CheckoutChoice(
-                              'qr',
-                              'QR',
-                              Icons.qr_code_2_outlined,
-                            ),
+                          for (final method in const ['cash', 'card', 'qr'])
+                            if (allowedPaymentMethods.contains(method))
+                              CheckoutChoice.payment(method),
                           if (allowedPaymentMethods.toSet().length > 1)
-                            const CheckoutChoice(
-                              'split',
-                              'Split',
-                              Icons.call_split_outlined,
-                            ),
+                            CheckoutChoice.payment('split'),
                         ],
                         selected: paymentMethod,
                         enabled: !isSubmitting,

@@ -88,7 +88,7 @@ prove complete erasure. Rehearse the approved process on synthetic data first.
 - Trusted ciphertext/version hash, separate key access, off-site retrieval,
   timed restore and reconciled totals. Prove failure/staleness alerts arrive.
 - Permanent signed package/certificate metadata and current physical acceptance:
-  OS lock, backup/screenshots, retained offline queue and printer COPY from an
+  OS lock, backup/screenshots, retained offline queue and printer reprint from an
   existing paid receipt. No new real sale is required.
 - Named incident owner/contact, approved retention/privacy/cash procedure,
   pilot fallback and explicit merge/deployment approval.

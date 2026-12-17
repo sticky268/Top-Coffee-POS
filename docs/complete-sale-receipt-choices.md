@@ -4,7 +4,7 @@ The checkout screen offers **Complete & Print** as its primary action and **Comp
 
 Complete & Print starts one receipt request when the paid confirmation screen mounts, only after server confirmation. Pending offline orders do not print automatically, including after background sync. Cash drawer behavior is independent of the receipt choice: confirmed positive cash payments use the existing automatic drawer attempt. Receipt retries never submit payment or pulse the drawer.
 
-Printing errors leave the payment successful and show **Retry Print** plus **Check Print Queue**. Existing durable queue rules prevent resending acknowledged/uncertain originals; for an uncertain job, inspect paper and use the queue's COPY flow. A printer acknowledgment does not prove physical paper output.
+Printing errors leave the payment successful and show **Retry Print** plus **Check Print Queue**. Existing durable queue rules prevent resending acknowledged/uncertain originals; for an uncertain job, inspect paper and use the queue's Reprint flow. A printer acknowledgment does not prove physical paper output.
 
 ## Validation
 

@@ -38,6 +38,12 @@ void main() {
         expect(find.text('Open your shift'), findsOneWidget);
         expect(find.text('New takeaway order'), findsOneWidget);
         expect(find.text("Today's Sales"), findsNothing);
+        await tester.scrollUntilVisible(find.text('Saved orders'), 200,
+            scrollable: find.byType(Scrollable).first);
+        await tester.pumpAndSettle();
+        expect(find.text('All saved orders are confirmed by the server.'),
+            findsOneWidget);
+        expect(find.byIcon(Icons.cloud_done_outlined), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

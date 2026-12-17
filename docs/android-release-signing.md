@@ -83,7 +83,7 @@ release screenshot protection and OS lock; obfuscation is not a substitute.
 - [ ] PASS / [ ] FAIL — APK signature, manifest and exact SHA independently checked.
 - [ ] PASS / [ ] FAIL — Upgrade tested without clearing encrypted offline queues.
 - [ ] PASS / [ ] FAIL — Real tablet auto-lock, screenshot/backup and lost-device drill accepted.
-- [ ] PASS / [ ] FAIL — English/Khmer receipt COPY, money, width/feed/cut and reconnect tested on actual printer.
+- [ ] PASS / [ ] FAIL — English/Khmer receipt reprint, money, width/feed/cut and reconnect tested on actual printer.
 - [ ] PASS / [ ] FAIL — Backend readiness gates pass, distribution/rollback and named operator approved.
 
 Signing or a simulated printer test alone is not physical acceptance. See the

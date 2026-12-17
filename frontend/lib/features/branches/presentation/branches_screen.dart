@@ -1,3 +1,4 @@
+import '../../../core/widgets/activation_badge.dart';
 import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
@@ -209,7 +210,8 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
             Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text(context.tr(state.message), textAlign: TextAlign.center),
+                child: Text(context.tr(state.message),
+                    textAlign: TextAlign.center),
               ),
             ),
           ],
@@ -306,9 +308,10 @@ class _BranchCard extends StatelessWidget {
           runSpacing: 8,
           children: [
             Text(
-              '${branch.usersCount} ${branch.usersCount == 1 ? 'user' : 'users'}',
+              context.countLabel(
+                  branch.usersCount, '{count} user', '{count} users'),
             ),
-            Text(branch.isActive ? context.tr('Active') : context.tr('Inactive')),
+            ActivationBadge(active: branch.isActive),
           ],
         ),
       ),

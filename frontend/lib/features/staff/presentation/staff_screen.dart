@@ -1,3 +1,4 @@
+import '../../../core/widgets/activation_badge.dart';
 import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
@@ -133,7 +134,9 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                   }
                 : null,
             icon: const Icon(Icons.person_add_outlined),
-            tooltip: canModify ? context.tr('Add staff') : context.tr('Subscription is read-only'),
+            tooltip: canModify
+                ? context.tr('Add staff')
+                : context.tr('Subscription is read-only'),
           ),
         ],
       ),
@@ -288,7 +291,8 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
             Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text(context.tr(state.message), textAlign: TextAlign.center),
+                child: Text(context.tr(state.message),
+                    textAlign: TextAlign.center),
               ),
             ),
           ],
@@ -385,28 +389,28 @@ class _StaffCard extends StatelessWidget {
           runSpacing: 8,
           children: [
             Text(
-              _roleLabel(staff.primaryRole),
+              _roleLabel(context, staff.primaryRole),
               style: Theme.of(context).textTheme.labelLarge,
             ),
-            Text(staff.isActive ? context.tr('Active') : context.tr('Inactive')),
+            ActivationBadge(active: staff.isActive),
           ],
         ),
       ),
     );
   }
 
-  String _roleLabel(String role) {
+  String _roleLabel(BuildContext context, String role) {
     switch (role) {
       case 'kitchen_staff':
-        return 'Kitchen Staff';
+        return context.tr('Kitchen Staff');
       case 'admin':
-        return 'Admin';
+        return context.tr('Admin');
       case 'manager':
-        return 'Manager';
+        return context.tr('Manager');
       case 'cashier':
-        return 'Cashier';
+        return context.tr('Cashier');
       default:
-        return role.isEmpty ? 'No role' : role;
+        return role.isEmpty ? context.tr('No role') : role;
     }
   }
 }

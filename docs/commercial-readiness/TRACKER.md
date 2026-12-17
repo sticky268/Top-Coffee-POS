@@ -1,5 +1,22 @@
 # Commercial readiness tracker
 
+## Coffee Studio follow-up | 16 December 2026
+
+Phase 3 checkpoint [a0d2a41](https://github.com/sticky268/Top-Coffee-POS/commit/a0d2a4143648905f86909b00137a8b7fd52f77fc) was verified against the remote branch. The entries below describe the subsequent implementation pass.
+
+| Phase | Evidence | Remaining acceptance |
+| --- | --- | --- |
+| 4 | Responsive metric cards, shift and saved-order actions with distinct states. 421 focused tests and 918 total passed. | Review with target staff on shop equipment. |
+| 5 | Common method choices, selected state, totals and localized split selectors for both ordering paths. 422 focused and 919 total passed. | Rehearse with the shop's enabled payment methods. |
+| 6 | Activation badges on branch and staff records, tabular report values and localized comparison captions. 422 focused and 919 total passed. | Check representative populated reports with operators. |
+| 7 | Khmer order filters, dates, period choices, counts and staff roles. Filter code and name preservation tested on a 320-pixel viewport at 200%. Analysis clean, 116 theme tests, 423 focused tests and 920 full-suite tests passed. Counts overlap. | Fluent Khmer review and screen reader checks. |
+| 8 | Isolated Samsung debug app and disposable Laravel SQLite. One $3.50 cash sale, $5.00 tendered, $1.50 change and $23.50 close with zero difference. Native SQLite print recovery passed. Loopback TCP received 312126 bytes, 4300 raster rows, 180 bands and one final cut command. | No paper was printed. Test actual paper, drawer, tablet, desktop, signed upgrade and offline restart. |
+| 9 | Backend in-memory SQLite suite ran 532 tests with 3171 assertions. 520 passed and 12 opt-in tests skipped. Windows check script parsed, Linux shell syntax passed. Rebuilt the stale private rehearsal package from committed source and verified 301 files. | The other Windows 11 PC, Linux deployment tests, MySQL 8 checks, trusted HTTPS, service recovery, off-site restore, production signing and supervised pilot remain open. |
+
+The manager rehearsal now opens the Manager PIN tile in Settings. The Samsung test passed cancelled approval, incorrect PIN rejection, successful approval and duplicate replay. The API handled sale setup and closing. SQLite recorded one $3.50 refund, stock restored from 19.75 to 20 and zero closing differences on both synthetic shifts. The drawer attempt was unconfirmed. Flutter reported a teardown warning for a prior test ID. The final package list excluded both that ID and the temporary QA app. Restored the USB preview route and stopped the disposable server.
+
+The working PC has no installed WSL environment. Do not treat the Windows package as a deployable server. The current QA pass did not deploy or use business data.
+
 ## Phase 3 | 16 December 2026
 
 Separate reprint review removed generated COPY headings from direct and queued output. Existing job history, duplicate checks and unpaid bill warnings remain intact. Legacy prefixes are recognized for output cleanup and fingerprint compatibility only. Analysis clean, 218 focused tests and 918 total tests passed. Verify real paper on each printer before sign-off.

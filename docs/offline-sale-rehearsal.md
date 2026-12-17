@@ -106,5 +106,5 @@ review/resolve a price/stock/closed-shift conflict, and confirm a single sale in
 shift/stock reports. Never create a replacement sale or collect another payment
 for an uncertain intent. Record reconciliation and manager sign-off before
 clearing acknowledged entries, uninstalling, resetting or wiping a device.
-Physical receipt/COPY, English/Khmer rendering, paper/cut and drawer acceptance
+Physical receipt/reprint, English/Khmer rendering, paper/cut and drawer acceptance
 remain manual. See [pre-pilot checklist](pre-pilot-checklist.md).

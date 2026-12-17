@@ -13,7 +13,7 @@ authorized by this review. Kitchen-display removal remains intentional.
 |---|---|---|
 | The backend accepted any `APP_URL` whose parsed scheme was HTTPS, including localhost or embedded credentials. | Require a usable HTTPS host, reject credentials/query/fragment, loopback, unspecified addresses and the emulator host. The check reports booleans and never echoes embedded credentials. | `ProductionReadinessTest` exercises malformed, local, IPv4/IPv6 and valid deployment URLs; `ProductionCheckTest` verifies command wiring and redaction. |
 | Readiness equated the MySQL driver with transactional tables. MyISAM can bypass rollback and row-lock assumptions even on a MySQL connection. | Inspect base-table engines in the configured MySQL/MariaDB schema and fail if any is not InnoDB. Never convert a table or repair data. | `ProductionDatabaseEngineTest` verifies the existing disposable InnoDB schema, creates an isolated MyISAM probe, verifies failure and read-only queries, then removes only that test probe. |
-| The release document led with acceptance of an older candidate and the USB build's README still described a drawer test. | Label old acceptance as historical, add a current evidence boundary, and make test-build instructions start with an existing paid receipt's COPY. | Documentation and artifact-source review; final build checks verify the isolated package identity and visible label. |
+| The release document led with acceptance of an older candidate and the USB build's README still described a drawer test. | Label old acceptance as historical, add a current evidence boundary, and make test-build instructions start with an existing paid receipt's reprint. | Documentation and artifact-source review; final build checks verify the isolated package identity and visible label. |
 
 The Flutter entry point already forces production URL validation in release mode,
 even without a `FLAVOR=prod` define. Android release tasks already reject missing
@@ -42,14 +42,14 @@ must be rehearsed in its own intended environment.
 
 | Area | Status and required evidence | Access needed |
 |---|---|---|
-| Receipt acceptance | Latest native transport is automated-tested; actual paper/Khmer output is pending. Start with **Reprint COPY of an existing paid order**, inspect width, content and cut, and confirm no new sale or drawer pulse. | Owner's Android device and XP-N160II |
+| Receipt acceptance | Latest native transport is automated-tested; actual paper/Khmer output is pending. Start with **reprint of an existing paid order**, inspect width, content and cut, and confirm no new sale or drawer pulse. | Owner's Android device and XP-N160II |
 | Cashier-device acceptance | Verify the final build's actual offline force-stop/reopen, scoped recovery, keyboard/scanner and sharing behavior. Run one focused check at a time with rehearsal data. | Owner's PC/device; scanner if used |
 | Hosting and connectivity | Choose the host/operator and permanent HTTPS API URL; verify the cashier device reaches it independently of USB and the development PC. Run the read-only production check there. | Chosen target environment |
 | Signing and installation | Choose the permanent package/signing identity, retain private recovery material, verify the signed release package, and preserve/reconcile existing device queues before updates. CI USB/debug packages are rehearsal artifacts. | Owner's private signing/device setup |
 | Migration and recovery | Restore a fresh target-environment backup into a separate matching database, rehearse the complete candidate migration set, compare records/totals and retain measured restore evidence. Existing CI rehearsals do not certify a future host or the running owner database. | Approved isolated staging environment |
 | Monitoring and ownership | Choose the actual destination/responsible operator and verify alert delivery, backup failures and queue-exception recovery. No account or recipient was invented or contacted. | Operator's monitoring setup |
 
-The next owner-side check is the physical receipt COPY only. Other rows remain
+The next owner-side check is the physical receipt reprint only. Other rows remain
 tracked for later, separate acceptance; the owner does not need to run commands
 while away. Consult [production release and recovery](production-readiness.md)
 for the approved-release sequence. PR #11 stays draft and unmerged until explicit

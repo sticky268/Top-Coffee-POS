@@ -180,7 +180,8 @@ class _OrdersContentState extends ConsumerState<_OrdersContent> {
                       onSubmitted: (_) => widget.onSearch(),
                       decoration: InputDecoration(
                         hintText: context.tr('Search receipt number'),
-                        helperText: context.tr('Use the number printed on the receipt.'),
+                        helperText: context
+                            .tr('Use the number printed on the receipt.'),
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon: widget.searchController.text.isNotEmpty
                             ? pos_ui.IconButton(
@@ -225,25 +226,26 @@ class _OrdersContentState extends ConsumerState<_OrdersContent> {
                                   false)
                                 _FilterChip(
                                   label:
-                                      'Order #${filters.orderNumber!.trim()}',
+                                      "${context.tr('Order')} #${filters.orderNumber!.trim()}",
                                 ),
                               if (filters.status != null)
                                 _FilterChip(
-                                    label: orderStatusLabel(filters.status!)),
+                                    label: context
+                                        .tr(orderStatusLabel(filters.status!))),
                               if (filters.paymentMethod != null)
                                 _FilterChip(
-                                  label: paymentMethodLabel(
-                                      filters.paymentMethod!),
+                                  label: context.tr(paymentMethodLabel(
+                                      filters.paymentMethod!)),
                                 ),
                               if (filters.dateFrom != null)
                                 _FilterChip(
                                   label:
-                                      'From ${DateFormat('MMM d, yyyy').format(filters.dateFrom!)}',
+                                      "${context.tr('From')} ${_orderDate(context, filters.dateFrom!)}",
                                 ),
                               if (filters.dateTo != null)
                                 _FilterChip(
                                   label:
-                                      'To ${DateFormat('MMM d, yyyy').format(filters.dateTo!)}',
+                                      "${context.tr('To')} ${_orderDate(context, filters.dateTo!)}",
                                 ),
                             ],
                           ),
@@ -301,6 +303,11 @@ class _OrdersContentState extends ConsumerState<_OrdersContent> {
     );
   }
 }
+
+String _orderDate(BuildContext context, DateTime value) =>
+    Localizations.localeOf(context).languageCode == 'km'
+        ? MaterialLocalizations.of(context).formatShortDate(value)
+        : DateFormat('MMM d, yyyy').format(value);
 
 class _FilterChip extends StatelessWidget {
   const _FilterChip({required this.label});
@@ -417,6 +424,7 @@ class _OrdersFilterSheetState extends State<_OrdersFilterSheet> {
               ),
               const SizedBox(height: 24),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _status,
                 decoration: InputDecoration(
                   labelText: context.tr('Status'),
@@ -437,7 +445,7 @@ class _OrdersFilterSheetState extends State<_OrdersFilterSheet> {
                   ].map(
                     (status) => DropdownMenuItem<String>(
                       value: status,
-                      child: Text(orderStatusLabel(status)),
+                      child: Text(context.tr(orderStatusLabel(status))),
                     ),
                   ),
                 ],
@@ -447,6 +455,7 @@ class _OrdersFilterSheetState extends State<_OrdersFilterSheet> {
               ),
               const SizedBox(height: 14),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _paymentMethod,
                 decoration: InputDecoration(
                   labelText: context.tr('Payment method'),
@@ -460,7 +469,7 @@ class _OrdersFilterSheetState extends State<_OrdersFilterSheet> {
                   ...['cash', 'card', 'qr', 'split'].map(
                     (method) => DropdownMenuItem<String>(
                       value: method,
-                      child: Text(paymentMethodLabel(method)),
+                      child: Text(context.tr(paymentMethodLabel(method))),
                     ),
                   ),
                 ],
@@ -485,7 +494,7 @@ class _OrdersFilterSheetState extends State<_OrdersFilterSheet> {
                       label: Text(
                         _dateFrom == null
                             ? context.tr('From date')
-                            : DateFormat('MMM d, yyyy').format(_dateFrom!),
+                            : _orderDate(context, _dateFrom!),
                       ),
                     ),
                   ),
@@ -497,7 +506,7 @@ class _OrdersFilterSheetState extends State<_OrdersFilterSheet> {
                       label: Text(
                         _dateTo == null
                             ? context.tr('To date')
-                            : DateFormat('MMM d, yyyy').format(_dateTo!),
+                            : _orderDate(context, _dateTo!),
                       ),
                     ),
                   ),
@@ -554,7 +563,9 @@ class _FilteredEmptyOrders extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              hasFilters ? context.tr('No matching orders') : context.tr('No orders yet'),
+              hasFilters
+                  ? context.tr('No matching orders')
+                  : context.tr('No orders yet'),
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: 4),

@@ -111,8 +111,9 @@ class StudioDashboardMetrics extends StatelessWidget {
     return LayoutBuilder(builder: (context, box) {
       final large = MediaQuery.textScalerOf(context).scale(14) > 20;
       final availableColumns =
-          (box.maxWidth / (large ? 320 : 220)).floor().clamp(1, 4);
+          (box.maxWidth / (large ? 340 : 168)).floor().clamp(1, 4);
       final columns = availableColumns == 3 ? 2 : availableColumns;
+      final compact = large || box.maxWidth / columns < 260;
       return Wrap(spacing: 12, runSpacing: 12, children: [
         for (final v in values)
           SizedBox(
@@ -121,23 +122,29 @@ class StudioDashboardMetrics extends StatelessWidget {
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   decoration:
                       AppSurfaces.decoration(Theme.of(context).colorScheme),
-                  child: Row(children: [
-                    _Badge(icon: v.$3, color: v.$4),
-                    const SizedBox(width: 12),
-                    Expanded(
-                        child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                          Text(context.tr(v.$1),
-                              style: Theme.of(context).textTheme.bodySmall),
-                          const SizedBox(height: 6),
-                          Text(v.$2,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleLarge
-                                  ?.copyWith(fontWeight: FontWeight.w800)),
-                        ])),
-                  ]))),
+                  child: MergeSemantics(
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                        Row(children: [
+                          _Badge(icon: v.$3, color: v.$4, compact: compact),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                              child: Text(context.tr(v.$1),
+                                  style:
+                                      Theme.of(context).textTheme.labelLarge)),
+                        ]),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(v.$2,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    fontFeatures: const [
+                                  FontFeature.tabularFigures()
+                                ])),
+                      ])))),
       ]);
     });
   }
@@ -307,19 +314,20 @@ class _ActionCard extends StatelessWidget {
 }
 
 class _Badge extends StatelessWidget {
-  const _Badge({required this.icon, required this.color});
+  const _Badge({required this.icon, required this.color, this.compact = false});
+  final bool compact;
   final IconData icon;
   final Color color;
   @override
   Widget build(BuildContext context) => Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: EdgeInsets.all(compact ? AppSpacing.xs : AppSpacing.md),
       decoration: BoxDecoration(
           color: color.withValues(alpha: .13), shape: BoxShape.circle),
       child: Icon(icon,
           color: Theme.of(context).brightness == Brightness.dark
               ? Color.lerp(color, Colors.white, .45)
               : color,
-          size: 24));
+          size: compact ? 18 : 24));
 }
 
 /// Decorative coffee sprig, drawn independently of labels and touch targets.

@@ -105,7 +105,7 @@ The shop approved USD accounting with Khmer riel display/shortcuts at US$1 = 4,0
 - [ ] Build the production flavor against the verified HTTPS API and inspect the signed APK's package identity, version, certificate and network policy. Never distribute a CI USB/debug artifact as production.
 - [ ] Plan installation/update without uninstalling an app that contains unresolved orders, operations, print jobs or drawer evidence. A unique CI test application has separate storage; it cannot transfer another app's pending queue automatically.
 - [ ] Before cutover, reconcile saved requests under their original cashier/branch and retain a recovery path for any still-unconfirmed payment. Do not clear app data or invent replacement sales to hide a pending state.
-- [ ] Resume physical acceptance only when requested: Complete Sale, Complete & Print, cash and split-cash drawer behavior, card/QR-only exclusions, receipt retries/COPY, keyboard/scanner, accessibility and offline recovery. Use controlled rehearsal transactions.
+- [ ] Resume physical acceptance only when requested: Complete Sale, Complete & Print, cash and split-cash drawer behavior, card/QR-only exclusions, receipt retries/reprint, keyboard/scanner, accessibility and offline recovery. Use controlled rehearsal transactions.
 
 ### New drawer-audit migration rehearsal
 
