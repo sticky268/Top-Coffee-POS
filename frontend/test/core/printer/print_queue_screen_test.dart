@@ -9,7 +9,7 @@ import '../../support/memory_local_store.dart';
 
 void main() {
   testWidgets(
-    'uncertain print offers a confirmed COPY action, not a blind retry',
+    'uncertain print offers a confirmed reprint action, not a blind retry',
     (tester) async {
       const scope = (userId: 16, branchId: 21);
       final queue = PrintQueue(
@@ -44,14 +44,15 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Check paper — confirmation unknown'), findsOneWidget);
-      expect(find.text('0 failed · 1 need paper check · 0 waiting'), findsOneWidget);
+      expect(find.text('0 failed · 1 need paper check · 0 waiting'),
+          findsOneWidget);
       expect(find.text('Retry'), findsNothing);
-      final copy = find.widgetWithText(OutlinedButton, 'Reprint COPY');
+      final copy = find.widgetWithText(OutlinedButton, 'Reprint');
       await tester.ensureVisible(copy);
       await tester.pumpAndSettle();
       await tester.tap(copy);
       await tester.pumpAndSettle();
-      expect(find.text('Print a COPY?'), findsOneWidget);
+      expect(find.text('Print again?'), findsOneWidget);
       expect(
         find.textContaining('previous attempt may already have printed'),
         findsOneWidget,
@@ -75,7 +76,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('Select a branch'), findsOneWidget);
-    expect(find.text('Reprint COPY'), findsNothing);
+    expect(find.text('Reprint'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

@@ -136,7 +136,7 @@ class IosNetworkPrinter {
     } catch (error) {
       await _disconnect();
       throw StateError('Printer submission failed: $error. '
-          'Check the paper before making a COPY.');
+          'Check the paper before reprinting.');
     }
   }
 }

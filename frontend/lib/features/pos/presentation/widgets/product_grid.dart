@@ -1,6 +1,7 @@
 import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/app_tokens.dart';
 
 import '../../application/cart_controller.dart';
 import '../../application/pos_catalog_controller.dart';
@@ -60,19 +61,21 @@ class ProductGrid extends ConsumerWidget {
     Widget buildGrid(double width) {
       final scale = MediaQuery.textScalerOf(context).scale(15) / 15;
       // Use the catalog pane's width; the tablet cart takes its own space.
-      final columns = ((width - 16) / (scale > 1.4 ? 256 : 166)).floor().clamp(
-            1,
-            crossAxisCount,
-          );
-      final tileWidth = (width - 32 - 16 * (columns - 1)) / columns;
+      final columns =
+          ((width - AppSpacing.lg) / (scale > 1.4 ? 256 : 166)).floor().clamp(
+                1,
+                crossAxisCount,
+              );
+      final tileWidth =
+          (width - AppSpacing.xxl - AppSpacing.lg * (columns - 1)) / columns;
       // Large type needs room for names rather than a taller photo.
       final tileHeight = scale > 1.4
           ? 132 + scale * 68
           : (tileWidth / 1.05).clamp(180.0, 280.0);
       final gridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: columns,
-        mainAxisSpacing: 16,
-        crossAxisSpacing: 16,
+        mainAxisSpacing: AppSpacing.lg,
+        crossAxisSpacing: AppSpacing.lg,
         mainAxisExtent: tileHeight,
       );
       final children = SliverChildBuilderDelegate((context, index) {
@@ -120,12 +123,12 @@ class ProductGrid extends ConsumerWidget {
       }, childCount: products.length);
       if (sliver) {
         return SliverPadding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           sliver: SliverGrid(gridDelegate: gridDelegate, delegate: children),
         );
       }
       return GridView.custom(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         gridDelegate: gridDelegate,
         childrenDelegate: children,
       );
@@ -150,7 +153,7 @@ class _EmptyProducts extends StatelessWidget {
     final theme = Theme.of(context);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppSpacing.xxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -159,8 +162,9 @@ class _EmptyProducts extends StatelessWidget {
               size: 40,
               color: theme.colorScheme.outline,
             ),
-            const SizedBox(height: 16),
-            Text(context.tr('No products available'), style: theme.textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.lg),
+            Text(context.tr('No products available'),
+                style: theme.textTheme.titleMedium),
           ],
         ),
       ),

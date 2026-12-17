@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/widgets/app_buttons.dart' as pos_ui;
+import '../../../../core/theme/app_surfaces.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../application/cart_controller.dart';
 import '../../domain/pos_models.dart';
 
@@ -37,7 +39,7 @@ class CartLineTile extends ConsumerWidget {
         ),
         if (item.configurationLabel.isNotEmpty)
           Text(item.configurationLabel, style: theme.textTheme.bodySmall),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           '${currency.format(item.unitPrice)} each',
           style: theme.textTheme.bodySmall,
@@ -48,7 +50,7 @@ class CartLineTile extends ConsumerWidget {
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerLow,
         border: Border.all(color: theme.colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.small),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -88,12 +90,10 @@ class CartLineTile extends ConsumerWidget {
       ],
     );
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 4),
+      margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(14),
-      ),
+      decoration:
+          AppSurfaces.decoration(theme.colorScheme, radius: AppRadius.control),
       child: LayoutBuilder(
         builder: (context, box) {
           if (box.maxWidth < 310 ||

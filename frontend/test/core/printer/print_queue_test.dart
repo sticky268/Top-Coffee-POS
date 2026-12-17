@@ -17,6 +17,7 @@ class FakePrinter extends PrinterService {
     drawerPulses++;
     if (loseConfirmation) throw StateError('Drawer confirmation lost');
   }
+
   @override
   Future<void> connect(String ip) async {
     connections++;
@@ -43,20 +44,19 @@ void main() {
   PrintQueue makeQueue() =>
       PrintQueue(store, printer, () => current, (_) async => '192.168.1.10');
   Future<PrintJob> enqueue({Map<String, dynamic>? payload}) => queue.enqueue(
-    selected: selected,
-    documentId: 'receipt:124',
-    reference: 'PP-01-000121',
-    branchCode: 'PP-01',
-    payload:
-        payload ??
-        {
-          'total': '5.00',
-          'documentTitle': '',
-          'items': [
-            {'name': 'កាហ្វេ', 'quantity': 1},
-          ],
-        },
-  );
+        selected: selected,
+        documentId: 'receipt:124',
+        reference: 'PP-01-000121',
+        branchCode: 'PP-01',
+        payload: payload ??
+            {
+              'total': '5.00',
+              'documentTitle': '',
+              'items': [
+                {'name': 'កាហ្វេ', 'quantity': 1},
+              ],
+            },
+      );
   setUp(() {
     current = selected;
     store = MemoryLocalStore();
@@ -65,9 +65,31 @@ void main() {
   });
   tearDown(() => queue.dispose());
 
-  test('drawer evidence is journaled but commands are never automatically replayed', () async {
+  test('legacy reprints retain unpaid warnings and leave stored content intact',
+      () async {
+    final original = await enqueue(payload: {
+      'documentTitle': 'COPY · BILL · UNPAID',
+      'items': [
+        {'name': 'COPY Coffee'}
+      ]
+    });
+    await queue.send(original.id, selected);
+    final copy = await queue.copy(original.id, selected);
+    await queue.send(copy.id, selected);
+    expect(printer.sent.last['documentTitle'], 'BILL · UNPAID');
+    expect(printer.sent.last['items'], original.payload['items']);
+    expect(original.payload['documentTitle'], 'COPY · BILL · UNPAID');
+    expect(copy.isCopy, isTrue);
+  });
+
+  test(
+      'drawer evidence is journaled but commands are never automatically replayed',
+      () async {
     printer.loseConfirmation = true;
-    await expectLater(queue.openCashDrawer(selected, () async => 'ip', () {}, reason: 'Make change'), throwsStateError);
+    await expectLater(
+        queue.openCashDrawer(selected, () async => 'ip', () {},
+            reason: 'Make change'),
+        throwsStateError);
     expect(printer.drawerPulses, 1);
     expect(await queue.list(selected), isEmpty);
     final evidence = (await queue.drawerJournal.list(selected)).single;
@@ -78,17 +100,26 @@ void main() {
   });
 
   test('branch switch during drawer connection prevents the pulse', () async {
-    printer.connecting = () async { current = (userId: 16, branchId: 22); };
-    await expectLater(queue.openCashDrawer(selected, () async => 'ip', () {}, reason: 'Make change'), throwsStateError);
+    printer.connecting = () async {
+      current = (userId: 16, branchId: 22);
+    };
+    await expectLater(
+        queue.openCashDrawer(selected, () async => 'ip', () {},
+            reason: 'Make change'),
+        throwsStateError);
     expect(printer.drawerPulses, 0);
   });
 
   test('drawer permission is checked again after connection', () async {
     var allowed = true;
-    printer.connecting = () async { allowed = false; };
-    await expectLater(queue.openCashDrawer(selected, () async => 'ip', () {
-      if (!allowed) throw StateError('Not permitted');
-    }, reason: 'Make change'), throwsStateError);
+    printer.connecting = () async {
+      allowed = false;
+    };
+    await expectLater(
+        queue.openCashDrawer(selected, () async => 'ip', () {
+          if (!allowed) throw StateError('Not permitted');
+        }, reason: 'Make change'),
+        throwsStateError);
     expect(printer.drawerPulses, 0);
   });
 
@@ -96,7 +127,8 @@ void main() {
     final job = await enqueue();
     await Future.wait([
       queue.send(job.id, selected),
-      queue.openCashDrawer(selected, () async => 'ip', () {}, reason: 'Make change'),
+      queue.openCashDrawer(selected, () async => 'ip', () {},
+          reason: 'Make change'),
     ]);
     expect(printer.sent, hasLength(1));
     expect(printer.drawerPulses, 1);
@@ -141,7 +173,7 @@ void main() {
     expect(printer.sent, hasLength(1));
   });
   test(
-    'lost printer confirmation is not retried; explicit reprint says COPY',
+    'lost printer confirmation is not retried; explicit reprint keeps the original title',
     () async {
       printer.loseConfirmation = true;
       final job = await enqueue();
@@ -155,11 +187,11 @@ void main() {
       final copy = await queue.copy(job.id, selected);
       expect((await queue.copy(job.id, selected)).id, copy.id);
       expect(copy.isCopy, isTrue);
-      expect(copy.payload['documentTitle'], 'COPY');
+      expect(copy.payload['documentTitle'], '');
       printer.loseConfirmation = false;
       await queue.send(copy.id, selected);
       expect(printer.sent, hasLength(2));
-      expect(printer.sent.last['documentTitle'], 'COPY');
+      expect(printer.sent.last['documentTitle'], '');
     },
   );
   test(
@@ -216,7 +248,7 @@ void main() {
     expect(printer.sent.single['items'], hasLength(1));
   });
   test(
-    'a revised receipt after a sent original is visibly marked COPY',
+    'a revised receipt after a sent original retains the original title',
     () async {
       final job = await enqueue();
       await queue.send(job.id, selected);
@@ -229,7 +261,7 @@ void main() {
         },
       );
       expect(revised.isCopy, isTrue);
-      expect(revised.payload['documentTitle'], 'COPY');
+      expect(revised.payload['documentTitle'], '');
       await queue.send(revised.id, selected);
       expect(printer.sent.last['netPaid'], '0.00');
     },
@@ -254,12 +286,12 @@ void main() {
       expect(retry.status, PrintStatus.uncertain);
       expect(printer.sent, hasLength(1));
       final copy = await queue.copy(old.id, selected);
-      expect(copy.payload['documentTitle'], 'COPY');
+      expect(copy.payload['documentTitle'], '');
     },
   );
 
   test(
-    'legacy receipt can be explicitly reprinted as COPY without an original job',
+    'legacy receipt can be explicitly reprinted without an original job',
     () async {
       final copies = await Future.wait([
         queue.enqueue(
@@ -280,7 +312,7 @@ void main() {
       expect(copies.first.id, copies.last.id);
       expect(copies.first.isCopy, isTrue);
       await queue.send(copies.first.id, selected);
-      expect(printer.sent.single['documentTitle'], 'COPY');
+      expect(printer.sent.single['documentTitle'], '');
     },
   );
 

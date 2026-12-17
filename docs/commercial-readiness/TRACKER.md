@@ -1,5 +1,15 @@
 # Commercial readiness tracker
 
+## Phase 3 | 16 December 2026
+
+Separate reprint review removed generated COPY headings from direct and queued output. Existing job history, duplicate checks and unpaid bill warnings remain intact. Legacy prefixes are recognized for output cleanup and fingerprint compatibility only. Analysis clean, 218 focused tests and 918 total tests passed. Verify real paper on each printer before sign-off.
+
+Coffee Studio remains the only interface. The local premium palette, typography, tokens, controls, forms, surfaces and shared badge were preserved. Reviewed the existing cashier startup await and Samsung evidence before checkpointing.
+
+- 3.8C integrated badges into history, detail and successful checkout. The 153 focused tests and all 900 tests passed.
+- 3.8D–E introduced floating, dismissible feedback with existing queue actions and tests for split records, legacy summaries, unknown states, large text and 4.5:1 minimum status text contrast. All 170 focused and 917 total tests passed.
+- 3.9–3.10 added high-contrast borders, localized order dates and references, and checked Khmer order tiles at 320 and 1024 logical pixels in both appearances. Inspected 360-pixel Flutter renders with bundled fonts for English light and double-size Khmer dark. Analysis was clean and 917 tests passed. These checks cover widget rendering, not physical hardware.
+
 Status as of 15 December 2026 — [Local commercial audit](AUDIT.md) complete. Hold live pilot and paid rollout pending the documented release checks. Earlier entries below are historical.
 
 ## Verified baseline
@@ -165,6 +175,14 @@ On the Samsung preview, signed in to disposable branch CI-01, opened a shift wit
 ### Samsung preview | Manager review
 
 Added a disposable manager to CI Branch and reviewed closed shift #1 in Daily Operations on the Samsung. The app displayed Reviewed. A read-only SQLite check confirmed the reviewer and one shift.reviewed audit entry. Expected and counted cash both remained $23.50 with a $0.00 difference.
+
+### 16 December 2026 | Samsung workflow regression
+
+Ran the manager restock scenario against a separate local SQLite fixture. The phone UI rejected a wrong PIN and allowed cancellation without refunding. Correct approval and a replay produced one $3.50 refund and one approval audit entry. Stock returned from 19.75 to 20. The test used the API for shift opening, sale setup, replay and closing. Expected and counted cash were both $20.00.
+
+Targeted backend checks passed 78 tests with 634 assertions. Ten opt-in MySQL checks were skipped. The hosted Windows installation and physical peripherals remain unverified.
+
+The cashier test initially stopped before payment on an obsolete checkout label. Updated four integration tests to check the checkout screen and current Takeaway option. The cashier test now awaits app startup. On a fresh fixture the Samsung cashier rerun passed from sign-in to shift close. SQLite confirmed exactly one $3.50 cash sale, $5.00 tendered, $1.50 change, $20.00 opening cash and $23.50 expected and counted with zero difference. The earlier interrupted shift remains isolated in the first disposable fixture.
 
 ## Coffee Studio consolidation checkpoint
 

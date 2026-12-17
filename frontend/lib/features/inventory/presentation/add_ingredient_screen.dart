@@ -1,6 +1,7 @@
 import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:top_coffee_pos/core/theme/app_tokens.dart';
 
 import '../../../core/widgets/page_content.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -203,6 +204,8 @@ class _AddIngredientScreenState extends ConsumerState<AddIngredientScreen> {
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<InventoryUnit>(
+                  borderRadius: const BorderRadius.all(
+                      Radius.circular(AppRadius.control)),
                   initialValue: _selectedUnit,
                   decoration: InputDecoration(
                     labelText: context.tr('Unit'),
@@ -258,7 +261,8 @@ class _AddIngredientScreenState extends ConsumerState<AddIngredientScreen> {
                   contentPadding: EdgeInsets.zero,
                   title: Text(context.tr('Active')),
                   subtitle: Text(
-                    context.tr('Allow this ingredient to be used for inventory tracking.'),
+                    context.tr(
+                        'Allow this ingredient to be used for inventory tracking.'),
                   ),
                   value: _isActive,
                   onChanged: _isSaving || !canModify

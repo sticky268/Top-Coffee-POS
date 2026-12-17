@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/l10n/messages.dart';
-import '../../../../core/theme/coffee_studio_theme.dart';
+import '../../../../core/theme/app_tokens.dart';
 
 import '../../domain/pos_models.dart';
 
@@ -21,7 +21,7 @@ class CategorySelector extends StatelessWidget {
     final theme = Theme.of(context);
     final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
     Widget chip(String name, int? id) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
           child: ChoiceChip(
             avatar: Icon(
                 name.toLowerCase().contains('coffee')
@@ -44,25 +44,26 @@ class CategorySelector extends StatelessWidget {
                   selectedCategoryId == id ? FontWeight.w700 : FontWeight.w500,
             ),
             selectedColor: theme.colorScheme.primaryContainer,
-            backgroundColor: CoffeeStudioTheme.accentSurface(context, id ?? 4),
+            backgroundColor: theme.colorScheme.surface,
             side: BorderSide(
                 color: selectedCategoryId == id
                     ? theme.colorScheme.primary
                     : theme.colorScheme.outlineVariant),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.small)),
           ),
         );
     return SizedBox(
       height: 64 + (textScale - 1).clamp(0, 3) * 24,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         children: [
           chip(context.tr('All'), null),
           for (final category in categories) ...[
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             chip(category.name, category.id),
           ],
         ],

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/branch/current_branch_provider.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/subscription/subscription_action_guard.dart';
 import '../../../auth/application/auth_controller.dart';
 import '../../../auth/application/auth_state.dart';
@@ -112,16 +113,21 @@ class _InlineDiscountControlsState
                 (box.maxWidth / MediaQuery.textScalerOf(context).scale(140))
                     .floor()
                     .clamp(1, 4);
-            return Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final offer in offers)
-                SizedBox(
-                    width: (box.maxWidth - 8 * (columns - 1)) / columns,
-                    child: DiscountOfferCard(
-                        offer: offer,
-                        selected: widget.selectedOffer?['id'] == offer['id'],
-                        // Both order models calculate the live savings from the offer.
-                        onTap: () => _change(0, offer))),
-            ]);
+            return Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  for (final offer in offers)
+                    SizedBox(
+                        width: (box.maxWidth - AppSpacing.sm * (columns - 1)) /
+                            columns,
+                        child: DiscountOfferCard(
+                            offer: offer,
+                            selected:
+                                widget.selectedOffer?['id'] == offer['id'],
+                            // Both order models calculate the live savings from the offer.
+                            onTap: () => _change(0, offer))),
+                ]);
           });
         });
   }
@@ -147,10 +153,10 @@ class _InlineDiscountControlsState
                         : '';
                   }),
               child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                   child: Row(children: [
                     const Icon(Icons.local_offer_outlined, size: 20),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                         child: Text(
                             active
@@ -164,7 +170,7 @@ class _InlineDiscountControlsState
           Text(context.tr('Select a branch to see saved discounts.'))
         else
           _offers(branch),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         LayoutBuilder(builder: (context, box) {
           final field = TextField(
               controller: _amount,
@@ -181,11 +187,15 @@ class _InlineDiscountControlsState
           if (box.maxWidth < MediaQuery.textScalerOf(context).scale(260)) {
             return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [field, const SizedBox(height: 8), apply]);
+                children: [
+                  field,
+                  const SizedBox(height: AppSpacing.sm),
+                  apply
+                ]);
           }
           return Row(children: [
             Expanded(child: field),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             apply
           ]);
         }),
@@ -199,7 +209,7 @@ class _InlineDiscountControlsState
           TextButton(
               onPressed: () => _change(0, null),
               child: Text(context.tr('Remove discount'))),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
       ]
     ]);
   }

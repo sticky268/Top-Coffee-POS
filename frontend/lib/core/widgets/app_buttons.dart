@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' as material;
-import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
+import '../theme/app_tokens.dart';
 
 /// Brand controls retain Material focus, keyboard activation, semantics and
 /// animated ink ripples. Loading affects only presentation and tap availability.
@@ -39,22 +40,70 @@ class _BrandButton extends material.StatelessWidget {
     final scheme = material.Theme.of(context).colorScheme;
     final outlinedDanger = kind == _ButtonKind.dangerOutlined;
     final danger = kind == _ButtonKind.danger || outlinedDanger;
-    final height = kind == _ButtonKind.action ? 56.0 : 48.0;
+    final height = kind == _ButtonKind.action
+        ? AppSizes.posActionHeight
+        : AppSizes.touchTarget;
+    final filled = kind == _ButtonKind.primary || kind == _ButtonKind.action;
+    final outlined = kind == _ButtonKind.outlined;
+
+    final defaultBackground =
+        material.WidgetStateProperty.resolveWith<material.Color?>(
+      (states) {
+        if (states.contains(material.WidgetState.disabled)) {
+          return filled
+              ? scheme.onSurface.withValues(alpha: 0.12)
+              : material.Colors.transparent;
+        }
+
+        if (filled) return scheme.primary;
+        if (outlined) return scheme.surface;
+
+        return material.Colors.transparent;
+      },
+    );
+
+    final defaultForeground =
+        material.WidgetStateProperty.resolveWith<material.Color?>(
+      (states) {
+        if (states.contains(material.WidgetState.disabled)) {
+          return scheme.onSurface.withValues(alpha: 0.38);
+        }
+
+        if (filled) return scheme.onPrimary;
+        if (outlined) return scheme.onSurface;
+
+        return scheme.primary;
+      },
+    );
+
+    final defaultSide = outlined
+        ? material.WidgetStateProperty.resolveWith<material.BorderSide?>(
+            (states) => material.BorderSide(
+              color: states.contains(material.WidgetState.disabled)
+                  ? scheme.outlineVariant
+                  : scheme.outline,
+            ),
+          )
+        : null;
+
     // Layout tokens win over legacy compact styles so all controls stay usable.
     final effectiveStyle = (style ?? const material.ButtonStyle()).copyWith(
-      minimumSize: material.WidgetStatePropertyAll(material.Size(48, height)),
+      minimumSize: material.WidgetStatePropertyAll(
+          material.Size(AppSizes.touchTarget, height)),
       padding: const material.WidgetStatePropertyAll(
-        material.EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        material.EdgeInsets.symmetric(
+            horizontal: AppSpacing.xl, vertical: AppSpacing.md),
       ),
       shape: const material.WidgetStatePropertyAll(
         material.RoundedRectangleBorder(
-          borderRadius: material.BorderRadius.all(material.Radius.circular(14)),
+          borderRadius: material.BorderRadius.all(
+              material.Radius.circular(AppRadius.control)),
         ),
       ),
       textStyle: material.WidgetStatePropertyAll(
         material.TextStyle(
-          fontFamily: 'Inter',
-          fontFamilyFallback: AppTheme.fontFallback,
+          fontFamily: AppTypography.fontFamily,
+          fontFamilyFallback: AppTypography.fontFallback,
           fontWeight: material.FontWeight.w600,
           fontSize: kind == _ButtonKind.action ? 16 : 14,
         ),
@@ -64,10 +113,10 @@ class _BrandButton extends material.StatelessWidget {
               (states) => states.contains(material.WidgetState.disabled)
                   ? scheme.onSurface.withValues(alpha: 0.12)
                   : outlinedDanger
-                  ? scheme.surface
-                  : scheme.error,
+                      ? scheme.surface
+                      : scheme.error,
             )
-          : style?.backgroundColor,
+          : style?.backgroundColor ?? defaultBackground,
       side: outlinedDanger
           ? material.WidgetStateProperty.resolveWith(
               (states) => material.BorderSide(
@@ -76,16 +125,16 @@ class _BrandButton extends material.StatelessWidget {
                     : scheme.error.withValues(alpha: 0.45),
               ),
             )
-          : style?.side,
+          : style?.side ?? defaultSide,
       foregroundColor: danger
           ? material.WidgetStateProperty.resolveWith(
               (states) => states.contains(material.WidgetState.disabled)
                   ? scheme.onSurface.withValues(alpha: 0.38)
                   : outlinedDanger
-                  ? scheme.error
-                  : scheme.onError,
+                      ? scheme.error
+                      : scheme.onError,
             )
-          : style?.foregroundColor,
+          : style?.foregroundColor ?? defaultForeground,
       visualDensity: material.VisualDensity.standard,
       tapTargetSize: material.MaterialTapTargetSize.padded,
       animationDuration: const Duration(milliseconds: 180),
@@ -96,7 +145,7 @@ class _BrandButton extends material.StatelessWidget {
             label: loadingLabel,
             liveRegion: true,
             child: material.SizedBox.square(
-              dimension: 18,
+              dimension: AppSizes.loadingIndicator,
               child: material.CircularProgressIndicator(
                 strokeWidth: 2,
                 color: scheme.onSurfaceVariant,
@@ -305,16 +354,18 @@ class IconButton extends material.StatelessWidget {
               disabledBackgroundColor: scheme.surfaceContainerLow,
               side: material.BorderSide(color: scheme.outlineVariant),
               shape: material.RoundedRectangleBorder(
-                  borderRadius: material.BorderRadius.circular(12)),
+                  borderRadius:
+                      material.BorderRadius.circular(AppRadius.small)),
             )
           : null,
       onPressed: isLoading ? null : onPressed,
       tooltip: tooltip,
       visualDensity: material.VisualDensity.standard,
-      constraints: const material.BoxConstraints(minWidth: 48, minHeight: 48),
+      constraints: const material.BoxConstraints(
+          minWidth: AppSizes.touchTarget, minHeight: AppSizes.touchTarget),
       icon: isLoading
           ? const material.SizedBox.square(
-              dimension: 18,
+              dimension: AppSizes.loadingIndicator,
               child: material.CircularProgressIndicator(strokeWidth: 2),
             )
           : icon,
@@ -335,7 +386,7 @@ class ActionSurface extends material.StatelessWidget {
     required this.onTap,
     required this.child,
     this.borderRadius = const material.BorderRadius.all(
-      material.Radius.circular(14),
+      material.Radius.circular(AppRadius.control),
     ),
   });
 
@@ -345,11 +396,12 @@ class ActionSurface extends material.StatelessWidget {
 
   @override
   material.Widget build(material.BuildContext context) => material.InkWell(
-    onTap: onTap,
-    borderRadius: borderRadius,
-    child: material.ConstrainedBox(
-      constraints: const material.BoxConstraints(minHeight: 48),
-      child: child,
-    ),
-  );
+        onTap: onTap,
+        borderRadius: borderRadius,
+        child: material.ConstrainedBox(
+          constraints:
+              const material.BoxConstraints(minHeight: AppSizes.touchTarget),
+          child: child,
+        ),
+      );
 }

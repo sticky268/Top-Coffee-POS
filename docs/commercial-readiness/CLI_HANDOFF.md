@@ -1,5 +1,11 @@
 # Top Coffee POS terminal handoff
 
+## Current checkpoint | 16 December 2026
+
+Use Coffee Studio only. Keep light, dark and system appearance, the existing login, English and Khmer, both order paths and inline discounts. The older discount instructions below are historical. Never stage the Windows check ZIP or change live data.
+
+Phase 3 through 3.10 has local Flutter evidence. Shared status badges now cover order history, order details and checkout success. Payment summaries distinguish split records before deduplicating display labels. Individual payment amounts remain in their existing rows. Status contrast, large text, high contrast and floating feedback have regression coverage. Physical hardware and rollout remain separate gates in TRACKER.md and AUDIT.md.
+
 Continue the user's authorized full commercial-readiness mission, beginning with the inline discount redesign below. Read docs/commercial-readiness/TRACKER.md and inspect live git status before editing.
 
 ## Workspace and history

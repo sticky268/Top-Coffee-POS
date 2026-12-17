@@ -1,6 +1,8 @@
 import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import '../theme/coffee_studio_theme.dart';
+import '../theme/app_surfaces.dart';
+import '../theme/app_tokens.dart';
 
 class StudioAction {
   const StudioAction(this.title, this.subtitle, this.icon, this.onTap);
@@ -21,16 +23,19 @@ class StudioActionBoard extends StatelessWidget {
         final columns = (box.maxWidth / (large ? 280 : 230))
             .floor()
             .clamp(1, actions.isEmpty ? 1 : actions.length.clamp(1, 3));
-        final width = (box.maxWidth - 16 * (columns - 1)) / columns;
-        return Wrap(spacing: 16, runSpacing: 16, children: [
-          for (var index = 0; index < actions.length; index++)
-            SizedBox(
-                width: width,
-                child: _StudioActionTile(
-                    action: actions[index],
-                    index: index,
-                    featured: featureFirst && index == 0)),
-        ]);
+        final width = (box.maxWidth - AppSpacing.lg * (columns - 1)) / columns;
+        return Wrap(
+            spacing: AppSpacing.lg,
+            runSpacing: AppSpacing.lg,
+            children: [
+              for (var index = 0; index < actions.length; index++)
+                SizedBox(
+                    width: width,
+                    child: _StudioActionTile(
+                        action: actions[index],
+                        index: index,
+                        featured: featureFirst && index == 0)),
+            ]);
       });
 }
 
@@ -53,10 +58,8 @@ class _StudioActionTile extends StatelessWidget {
       _ => index,
     };
     return Material(
-      color: featured
-          ? theme.colorScheme.primary
-          : CoffeeStudioTheme.accentSurface(context, tone),
-      borderRadius: BorderRadius.circular(20),
+      color: featured ? theme.colorScheme.primary : theme.colorScheme.surface,
+      borderRadius: BorderRadius.circular(AppRadius.featured),
       clipBehavior: Clip.antiAlias,
       child: Ink(
         decoration: BoxDecoration(
@@ -64,13 +67,12 @@ class _StudioActionTile extends StatelessWidget {
           border: Border.all(
               color: featured
                   ? Colors.transparent
-                  : CoffeeStudioTheme.accentInk(context, tone)
-                      .withValues(alpha: .18)),
-          borderRadius: BorderRadius.circular(20),
+                  : theme.colorScheme.outlineVariant),
+          borderRadius: BorderRadius.circular(AppRadius.featured),
         ),
         child: InkWell(
           onTap: action.onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.panel),
           child: Padding(
               padding: const EdgeInsets.all(22),
               child: Column(
@@ -84,7 +86,7 @@ class _StudioActionTile extends StatelessWidget {
                               ? Colors.white.withValues(alpha: .14)
                               : CoffeeStudioTheme.accentInk(context, tone)
                                   .withValues(alpha: .12),
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(AppRadius.panel),
                         ),
                         child: Icon(action.icon,
                             size: 32,
@@ -130,9 +132,7 @@ class StudioFormPanel extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Material(
         color: colors.surface,
-        shape: RoundedRectangleBorder(
-            side: BorderSide(color: colors.outlineVariant),
-            borderRadius: BorderRadius.circular(16)),
+        shape: AppSurfaces.shape(colors, radius: AppRadius.panel),
         child: Padding(padding: const EdgeInsets.all(20), child: child));
   }
 }

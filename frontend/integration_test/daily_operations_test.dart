@@ -20,7 +20,7 @@ void main() {
   testWidgets(
     'cashier signs in, opens a shift, sells a drink and reconciles cash',
     (tester) async {
-      app.main();
+      await app.main();
       await waitFor(tester, find.widgetWithText(TextFormField, 'Email'));
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Email'),

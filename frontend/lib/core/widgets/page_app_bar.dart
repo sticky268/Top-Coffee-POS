@@ -58,10 +58,10 @@ class PageAppBar extends ConsumerWidget implements PreferredSizeWidget {
     final toolbarTheme = base.copyWith(
       colorScheme: base.colorScheme.copyWith(
         primary: Colors.white,
-        onPrimary: const Color(0xFF3E2723),
+        onPrimary: const Color(0xFF382B25),
         onSurface: Colors.white,
-        onSurfaceVariant: const Color(0xFFF5EEE6),
-        surface: const Color(0xFF3E2723),
+        onSurfaceVariant: const Color(0xFFF1F4EE),
+        surface: const Color(0xFF382B25),
         outlineVariant: const Color(0xFF9B8175),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -97,7 +97,7 @@ class PageAppBar extends ConsumerWidget implements PreferredSizeWidget {
                       backgroundColor: const Color(0xFFC8A165),
                       child: Text(name.substring(0, 1).toUpperCase(),
                           style: const TextStyle(
-                              color: Color(0xFF3E2723), fontSize: 13))),
+                              color: Color(0xFF382B25), fontSize: 13))),
                   const SizedBox(width: 8),
                   ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 140),

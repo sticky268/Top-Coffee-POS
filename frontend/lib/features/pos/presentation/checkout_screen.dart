@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/widgets/app_feedback.dart';
 import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
@@ -896,7 +897,8 @@ class _CheckoutForm extends StatelessWidget {
                                                       splitPayments[index]
                                                           .method,
                                                   decoration: InputDecoration(
-                                                    labelText: context.tr('Method'),
+                                                    labelText:
+                                                        context.tr('Method'),
                                                     filled: true,
                                                     fillColor: theme.colorScheme
                                                         .surfaceContainerLowest,
@@ -946,7 +948,8 @@ class _CheckoutForm extends StatelessWidget {
                                               if (splitPayments.length > 2) ...[
                                                 const SizedBox(width: 8),
                                                 pos_ui.IconButton(
-                                                  tooltip: context.tr('Remove payment'),
+                                                  tooltip: context
+                                                      .tr('Remove payment'),
                                                   onPressed: isSubmitting
                                                       ? null
                                                       : () {
@@ -1338,7 +1341,8 @@ class _AddCustomerDialogState extends State<_AddCustomerDialog> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.tr('Could not create customer.'))),
+        appFeedback(context,
+            content: Text(context.tr('Could not create customer.'))),
       );
     }
   }

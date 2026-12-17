@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
+
+import 'app_surfaces.dart';
 import 'app_theme.dart';
 
 /// Permanent Top Coffee POS theme built on shared component styles.
@@ -31,24 +33,28 @@ abstract final class CoffeeStudioTheme {
   static const saleGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF17483F), Color(0xFF087568)],
+    colors: [Color(0xFF214E3B), Color(0xFF356B4B)],
   );
 
   static ThemeData get light => _build(false);
   static ThemeData get dark => _build(true);
 
   static ThemeData _build(bool dark) {
-    final foundation = dark ? AppTheme.dark : AppTheme.light;
-    final scheme = foundation.colorScheme.copyWith(
-      primary: dark ? const Color(0xFF9ADCCE) : const Color(0xFF096B5D),
-      onPrimary: dark ? const Color(0xFF102E29) : Colors.white,
+    final base = dark ? AppTheme.dark : AppTheme.light;
+    final scheme = base.colorScheme.copyWith(
+      primary: dark ? const Color(0xFFA9D5B8) : const Color(0xFF214E3B),
+      onPrimary: dark ? const Color(0xFF152D20) : Colors.white,
       primaryContainer:
-          dark ? const Color(0xFF214A43) : const Color(0xFFE0F1EB),
+          dark ? const Color(0xFF304D3B) : const Color(0xFFE1EDE3),
       onPrimaryContainer:
-          dark ? const Color(0xFFC8EBDE) : const Color(0xFF145A52),
+          dark ? const Color(0xFFD6EBDD) : const Color(0xFF214E3B),
       secondaryContainer:
           dark ? const Color(0xFF503A2B) : const Color(0xFFF4E5CD),
       tertiary: dark ? const Color(0xFFD0B6D2) : const Color(0xFF775C7A),
+    );
+    final foundation = AppTheme.build(
+      dark ? Brightness.dark : Brightness.light,
+      colorScheme: scheme,
     );
     final header = foundation.appBarTheme.copyWith(
       backgroundColor: AppColors.espresso,
@@ -62,22 +68,8 @@ abstract final class CoffeeStudioTheme {
       colorScheme: scheme,
       appBarTheme: header,
       scaffoldBackgroundColor:
-          dark ? const Color(0xFF181C1A) : const Color(0xFFF6F1E8),
-      cardTheme: foundation.cardTheme.copyWith(
-        elevation: 1,
-        shadowColor: Colors.black.withValues(alpha: .10),
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: scheme.outlineVariant),
-        ),
-      ),
-      inputDecorationTheme: foundation.inputDecorationTheme.copyWith(
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: scheme.primary, width: 1.5),
-        ),
-      ),
+          dark ? const Color(0xFF151C18) : const Color(0xFFF7F5EF),
+      cardTheme: AppSurfaces.cardTheme(scheme),
       filledButtonTheme: FilledButtonThemeData(
         style: foundation.filledButtonTheme.style?.copyWith(
           backgroundColor: WidgetStateProperty.resolveWith((states) =>
@@ -118,10 +110,10 @@ abstract final class CoffeeStudioTheme {
         colorScheme: content.colorScheme.copyWith(
           surface: AppColors.espresso,
           onSurface: AppColors.white,
-          onSurfaceVariant: const Color(0xFFE1D8CD),
+          onSurfaceVariant: const Color(0xFFDEDFD5),
           primary: AppColors.caramel,
           onPrimary: AppColors.espresso,
-          primaryContainer: const Color(0xFF196455),
+          primaryContainer: const Color(0xFF356B4B),
           onPrimaryContainer: AppColors.white,
           outlineVariant: const Color(0xFF61483E),
         ),

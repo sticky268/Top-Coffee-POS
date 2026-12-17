@@ -1,5 +1,6 @@
 import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
+import 'package:top_coffee_pos/core/theme/app_tokens.dart';
 
 class ProductSearchField extends StatefulWidget {
   const ProductSearchField(
@@ -22,7 +23,7 @@ class _ProductSearchFieldState extends State<ProductSearchField> {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         child: TextField(
           controller: _controller,
           focusNode: _focus,
@@ -48,9 +49,7 @@ class _ProductSearchFieldState extends State<ProductSearchField> {
             hintText: widget.onSubmitted == null
                 ? context.tr('Name or SKU')
                 : context.tr('Scan SKU, then press Enter'),
-            prefixIcon: const Icon(Icons.search_rounded),
-            filled: true,
-            fillColor: Theme.of(context).colorScheme.surface,
+            prefixIcon: const Icon(Icons.search_rounded, size: AppSizes.icon),
             suffixIcon: _controller.text.isEmpty
                 ? null
                 : IconButton(
@@ -61,10 +60,9 @@ class _ProductSearchFieldState extends State<ProductSearchField> {
                       setState(() {});
                       _focus.requestFocus();
                     },
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const Icon(Icons.close_rounded, size: AppSizes.icon),
                   ),
-            constraints: const BoxConstraints(minHeight: 48),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+            constraints: const BoxConstraints(minHeight: AppSizes.touchTarget),
           ),
         ),
       );

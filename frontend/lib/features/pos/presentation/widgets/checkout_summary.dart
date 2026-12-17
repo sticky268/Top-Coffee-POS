@@ -10,20 +10,23 @@ class CheckoutAmountRow extends StatelessWidget {
     this.emphasized = false,
     this.valueColor,
     this.labelColor,
+    this.labelWidget,
   });
   final String label, value;
+  final Widget? labelWidget;
   final bool emphasized;
   final Color? valueColor, labelColor;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final labelText = Text(
-      label,
-      style: theme.textTheme.bodyMedium?.copyWith(
-        color: labelColor ?? theme.colorScheme.onSurfaceVariant,
-      ),
-    );
+    final labelText = labelWidget ??
+        Text(
+          label,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: labelColor ?? theme.colorScheme.onSurfaceVariant,
+          ),
+        );
     final valueText = Text(
       value,
       maxLines: 1,

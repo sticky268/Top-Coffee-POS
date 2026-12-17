@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/coffee_studio_theme.dart';
+import '../theme/app_surfaces.dart';
+import '../theme/app_tokens.dart';
 
 /// Keeps long lists and forms readable on a tablet without adding a second
 /// scroll view or changing their refresh, pagination or keyboard behavior.
@@ -22,15 +24,12 @@ class PageContent extends StatelessWidget {
               width: double.infinity,
               child: form
                   ? Padding(
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(AppSpacing.xl),
                       child: Material(
                           color: Theme.of(context).colorScheme.surface,
-                          shape: RoundedRectangleBorder(
-                              side: BorderSide(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .outlineVariant),
-                              borderRadius: BorderRadius.circular(16)),
+                          shape: AppSurfaces.shape(
+                              Theme.of(context).colorScheme,
+                              radius: AppRadius.panel),
                           child: child))
                   : child),
         ),

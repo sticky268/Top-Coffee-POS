@@ -43,7 +43,7 @@ class DashboardNavigation extends StatelessWidget {
               colorScheme:
                   CoffeeStudioTheme.navigation(theme).colorScheme.copyWith(
                         primaryContainer: const Color(0xFFE3BF77),
-                        onPrimaryContainer: const Color(0xFF35291E),
+                        onPrimaryContainer: const Color(0xFF382B25),
                       ))
           : CoffeeStudioTheme.navigation(theme),
       child: _NavigationPresentation(

@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/widgets/app_buttons.dart' as pos_ui;
 import '../../domain/order_models.dart';
+import '../../../../core/l10n/messages.dart';
+import 'order_badges.dart';
 import 'order_status_helpers.dart';
 
 class OrderListTile extends StatelessWidget {
@@ -15,40 +17,18 @@ class OrderListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final statusColor = orderStatusColor(order.status, scheme);
-    final paymentMethods = order.payments
-        .map((payment) => payment.method)
-        .where((method) => method.trim().isNotEmpty)
-        .toSet()
-        .toList();
-    if (paymentMethods.isEmpty && order.payment != null) {
-      paymentMethods.add(order.payment!.method);
-    }
-    final paymentLabel = paymentMethods.map(paymentMethodLabel).join(' + ');
-    final dateLabel = order.createdAt != null
-        ? DateFormat('MMM d, h:mm a').format(order.createdAt!)
-        : 'Time unavailable';
-    final statusIcon = switch (order.status) {
-      'completed' => Icons.check_circle_outline_rounded,
-      'cancelled' => Icons.cancel_outlined,
-      'held' => Icons.pause_circle_outline_rounded,
-      _ => Icons.schedule_rounded,
-    };
-    final badge = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: statusColor.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(statusIcon, size: 16, color: statusColor),
-        const SizedBox(width: 6),
-        Flexible(
-            child: Text(orderStatusLabel(order.status),
-                style: theme.textTheme.labelMedium?.copyWith(
-                    color: statusColor, fontWeight: FontWeight.w700))),
-      ]),
-    );
+    final hasPayment = order.payments.isNotEmpty || order.payment != null;
+    final indicators = PaymentIndicators(
+        methods: order.payments.map((p) => p.method),
+        fallback: order.payment?.method);
+    final time = order.createdAt;
+    final locale = MaterialLocalizations.of(context);
+    final dateLabel = time == null
+        ? context.tr('Time unavailable')
+        : Localizations.localeOf(context).languageCode == 'km'
+            ? '${locale.formatMediumDate(time)} · ${locale.formatTimeOfDay(TimeOfDay.fromDateTime(time))}'
+            : DateFormat('MMM d, h:mm a').format(time);
+    final badge = orderBadge(context, order.status);
     final amount = Text(NumberFormat.currency(symbol: '\$').format(order.total),
         maxLines: 1,
         softWrap: false,
@@ -72,11 +52,12 @@ class OrderListTile extends StatelessWidget {
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Order ${order.displayOrderReference}',
+                            Text(
+                                "${context.tr('Order')} ${order.displayOrderReference}",
                                 style: theme.textTheme.titleMedium),
                             const SizedBox(height: 4),
                             Text(
-                                '$dateLabel · ${orderTypeLabel(order.orderType)}',
+                                '$dateLabel · ${context.tr(orderTypeLabel(order.orderType))}',
                                 style: theme.textTheme.bodySmall),
                             if (order.cashier != null) ...[
                               const SizedBox(height: 4),
@@ -92,10 +73,10 @@ class OrderListTile extends StatelessWidget {
                       flex: 2,
                       child:
                           Align(alignment: Alignment.centerLeft, child: badge)),
-                  if (paymentLabel.isNotEmpty)
+                  if (hasPayment)
                     Expanded(
                       flex: 2,
-                      child: _PaymentMethodLabel(label: paymentLabel),
+                      child: indicators,
                     ),
                   amount,
                   const SizedBox(width: 16),
@@ -128,11 +109,13 @@ class OrderListTile extends StatelessWidget {
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                    Text('Order ${order.displayOrderReference}',
+                    Text(
+                        "${context.tr('Order')} ${order.displayOrderReference}",
                         style: theme.textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
-                    Text('$dateLabel · ${orderTypeLabel(order.orderType)}',
+                    Text(
+                        '$dateLabel · ${context.tr(orderTypeLabel(order.orderType))}',
                         style: theme.textTheme.bodySmall
                             ?.copyWith(color: scheme.onSurfaceVariant)),
                   ])),
@@ -148,15 +131,16 @@ class OrderListTile extends StatelessWidget {
             ],
             const SizedBox(height: 14),
             LayoutBuilder(builder: (context, constraints) {
-              if (MediaQuery.textScalerOf(context).scale(14) > 20) {
+              if (constraints.maxWidth < 430 ||
+                  MediaQuery.textScalerOf(context).scale(14) > 20) {
                 return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      badge,
-                      if (paymentLabel.isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        _PaymentMethodLabel(label: paymentLabel),
-                      ],
+                      Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [badge, if (hasPayment) indicators]),
                       const SizedBox(height: 10),
                       SizedBox(
                           width: double.infinity,
@@ -167,10 +151,10 @@ class OrderListTile extends StatelessWidget {
                     ]);
               }
               return Row(children: [
-                badge,
-                if (paymentLabel.isNotEmpty) ...[
+                Flexible(child: badge),
+                if (hasPayment) ...[
                   const SizedBox(width: 10),
-                  Flexible(child: _PaymentMethodLabel(label: paymentLabel)),
+                  Flexible(child: indicators),
                 ],
                 const SizedBox(width: 12),
                 Expanded(
@@ -182,33 +166,6 @@ class OrderListTile extends StatelessWidget {
             }),
           ]),
         ),
-      ),
-    );
-  }
-}
-
-class _PaymentMethodLabel extends StatelessWidget {
-  const _PaymentMethodLabel({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(
-        color: scheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: scheme.onSecondaryContainer,
-              fontWeight: FontWeight.w700,
-            ),
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:top_coffee_pos/core/theme/app_tokens.dart';
 
 import '../../../core/widgets/page_content.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -250,6 +251,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
             ),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
+              borderRadius:
+                  const BorderRadius.all(Radius.circular(AppRadius.control)),
               key: ValueKey('logoPosition$logoPosition'),
               initialValue: logoPosition,
               decoration: InputDecoration(
@@ -274,6 +277,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
+              borderRadius:
+                  const BorderRadius.all(Radius.circular(AppRadius.control)),
               key: ValueKey('logoSize$logoSize'),
               initialValue: logoSize,
               decoration: InputDecoration(
@@ -300,7 +305,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
             pos_ui.OutlinedButton.icon(
               onPressed: showLogo ? _pickLogo : null,
               icon: const Icon(Icons.upload_outlined),
-              label: Text(context.tr(logoBytes == null ? 'Upload Logo' : 'Change Logo')),
+              label: Text(context
+                  .tr(logoBytes == null ? 'Upload Logo' : 'Change Logo')),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
@@ -330,6 +336,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
           icon: Icons.text_fields_outlined,
           children: [
             DropdownButtonFormField<String>(
+              borderRadius:
+                  const BorderRadius.all(Radius.circular(AppRadius.control)),
               key: ValueKey('fontStyle$fontStyle'),
               initialValue: fontStyle,
               decoration: InputDecoration(
@@ -357,6 +365,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
+              borderRadius:
+                  const BorderRadius.all(Radius.circular(AppRadius.control)),
               key: ValueKey('businessFontSize$businessFontSize'),
               initialValue: businessFontSize,
               decoration: InputDecoration(
@@ -379,6 +389,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
+              borderRadius:
+                  const BorderRadius.all(Radius.circular(AppRadius.control)),
               key: ValueKey('bodyFontSize$bodyFontSize'),
               initialValue: bodyFontSize,
               decoration: InputDecoration(
@@ -401,6 +413,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
+              borderRadius:
+                  const BorderRadius.all(Radius.circular(AppRadius.control)),
               key: ValueKey('footerFontSize$footerFontSize'),
               initialValue: footerFontSize,
               decoration: InputDecoration(
@@ -575,7 +589,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
                   if (ipAddress.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(context.tr('Enter the printer IP address first.')),
+                        content: Text(
+                            context.tr('Enter the printer IP address first.')),
                       ),
                     );
                     return;
@@ -629,7 +644,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
                   if (ipAddress.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(context.tr('Enter the printer IP address first.')),
+                        content: Text(
+                            context.tr('Enter the printer IP address first.')),
                       ),
                     );
                     return;
@@ -647,7 +663,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
 
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(context.tr('Khmer test print sent successfully.')),
+                        content: Text(
+                            context.tr('Khmer test print sent successfully.')),
                       ),
                     );
                   } catch (e) {
@@ -682,7 +699,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
                   if (ipAddress.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(context.tr('Enter the printer IP address first.')),
+                        content: Text(
+                            context.tr('Enter the printer IP address first.')),
                       ),
                     );
                     return;
@@ -706,7 +724,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
 
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(context.tr('Bitmap receipt test sent successfully.')),
+                        content: Text(context
+                            .tr('Bitmap receipt test sent successfully.')),
                       ),
                     );
                   } catch (e) {
@@ -755,7 +774,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
 
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(context.tr('Bitmap stress test sent successfully.')),
+                        content: Text(context
+                            .tr('Bitmap stress test sent successfully.')),
                       ),
                     );
                   } catch (e) {
@@ -835,6 +855,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
             const SizedBox(height: 16),
             if (Platform.isIOS) ...[
               DropdownButtonFormField<String>(
+                borderRadius:
+                    const BorderRadius.all(Radius.circular(AppRadius.control)),
                 key: ValueKey(_previewPayment),
                 initialValue: _previewPayment,
                 decoration: InputDecoration(
@@ -930,8 +952,8 @@ class _ReceiptSettingsScreenState extends ConsumerState<ReceiptSettingsScreen> {
     if (printerEnabled &&
         InternetAddress.tryParse(printerIpController.text.trim()) == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content:
-            Text(context.tr('Enter a valid printer IP address, such as 192.168.1.111.')),
+        content: Text(context
+            .tr('Enter a valid printer IP address, such as 192.168.1.111.')),
       ));
       return false;
     }

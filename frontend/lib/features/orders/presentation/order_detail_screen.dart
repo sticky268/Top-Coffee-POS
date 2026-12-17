@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/widgets/app_feedback.dart';
 import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import '../../../core/branch/current_branch_provider.dart';
@@ -21,6 +22,7 @@ import '../application/orders_list_controller.dart';
 import '../application/order_detail_controller.dart';
 import '../application/order_detail_state.dart';
 import '../domain/order_models.dart';
+import 'widgets/order_badges.dart';
 import 'widgets/order_status_helpers.dart';
 
 class OrderDetailScreen extends ConsumerWidget {
@@ -126,11 +128,13 @@ class OrderDetailScreen extends ConsumerWidget {
                 } catch (error) {
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
+                    appFeedback(
+                      context,
                       content: Text(
                         error is ApiException
                             ? error.message
-                            : context.tr('Could not cancel order. Refresh its status before trying again.'),
+                            : context.tr(
+                                'Could not cancel order. Refresh its status before trying again.'),
                       ),
                     ),
                   );
@@ -246,13 +250,17 @@ class _OrderDetailBody extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                _InfoRow(
-                  label: context.tr('Status'),
-                  value: orderStatusLabel(order.status),
-                ),
+                Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(context.tr('Status')),
+                      orderBadge(context, order.status)
+                    ]),
                 _InfoRow(
                     label: context.tr('Type'),
-                    value: orderTypeLabel(order.orderType)),
+                    value: context.tr(orderTypeLabel(order.orderType))),
                 if (order.table != null)
                   _InfoRow(
                       label: context.tr('Table'), value: order.table!.name),
@@ -338,15 +346,26 @@ class _OrderDetailBody extends StatelessWidget {
                   Text(context.tr('Payment'),
                       style: theme.textTheme.titleMedium),
                   const SizedBox(height: 8),
+                  if (order.payments.length > 1 ||
+                      (order.payment?.method == 'split' &&
+                          order.payments.length == 1 &&
+                          order.payments.first.method != 'split')) ...[
+                    Align(
+                        alignment: Alignment.centerLeft,
+                        child: methodBadge(context, 'split')),
+                    const SizedBox(height: 8),
+                  ],
                   for (final payment in (order.payments.isNotEmpty
                       ? order.payments
                       : [order.payment!])) ...[
-                    _InfoRow(
-                      label: context.tr('Method'),
-                      value: paymentMethodLabel(payment.method),
-                    ),
-                    _InfoRow(
-                        label: context.tr('Status'), value: payment.status),
+                    Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          methodBadge(context, payment.method),
+                          paymentStatusBadge(context, payment.status),
+                        ]),
                     _InfoRow(
                       label: context.tr('Amount'),
                       value: currency.format(payment.amount),
@@ -387,7 +406,8 @@ class _OrderDetailBody extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        context.tr('Adjustments are restricted and recorded in the audit log.'),
+                        context.tr(
+                            'Adjustments are restricted and recorded in the audit log.'),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),

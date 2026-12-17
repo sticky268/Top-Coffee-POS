@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/widgets/app_buttons.dart' as pos_ui;
 import '../../../../core/widgets/cash_drawer_status.dart';
 import '../../../../core/widgets/receipt_action_buttons.dart';
+import '../../../orders/presentation/widgets/order_badges.dart';
 import '../../domain/pos_models.dart';
 import 'checkout_summary.dart';
 
@@ -26,26 +27,14 @@ class CheckoutSuccessView extends ConsumerStatefulWidget {
 }
 
 class _CheckoutSuccessViewState extends ConsumerState<CheckoutSuccessView> {
-  String _paymentLabel(String method) {
-    switch (method) {
-      case 'cash':
-        return 'Cash';
-      case 'card':
-        return 'Card';
-      case 'qr':
-        return 'QR';
-      case 'split':
-        return 'Split payment';
-      default:
-        return method;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final currency = NumberFormat.currency(symbol: '\$');
     final payments = widget.confirmation.payments;
+    final singleMethod = payments.isEmpty
+        ? widget.confirmation.paymentMethod
+        : payments.first.method;
 
     return SafeArea(
       child: Center(
@@ -114,10 +103,17 @@ class _CheckoutSuccessViewState extends ConsumerState<CheckoutSuccessView> {
                         ),
                       ),
                       const SizedBox(height: 14),
+                      if (payments.length > 1 ||
+                          (widget.confirmation.paymentMethod == 'split' &&
+                              singleMethod != 'split'))
+                        Align(
+                            alignment: Alignment.centerLeft,
+                            child: methodBadge(context, 'split')),
                       if (payments.length > 1) ...[
                         for (final payment in payments) ...[
                           CheckoutAmountRow(
-                            label: _paymentLabel(payment.method),
+                            label: methodText(context, payment.method),
+                            labelWidget: methodBadge(context, payment.method),
                             value: currency.format(payment.amount),
                           ),
                           if (payment.method == 'cash' &&
@@ -144,9 +140,8 @@ class _CheckoutSuccessViewState extends ConsumerState<CheckoutSuccessView> {
                         ],
                       ] else ...[
                         CheckoutAmountRow(
-                          label: _paymentLabel(
-                            widget.confirmation.paymentMethod,
-                          ),
+                          label: methodText(context, singleMethod),
+                          labelWidget: methodBadge(context, singleMethod),
                           value: currency.format(widget.confirmation.total),
                         ),
                         if (widget.confirmation.tendered != null) ...[

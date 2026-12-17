@@ -1,6 +1,7 @@
 import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:top_coffee_pos/core/widgets/page_app_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:top_coffee_pos/core/theme/app_tokens.dart';
 
 import '../../../core/widgets/page_content.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -192,6 +193,8 @@ class _InventoryMovementHistoryScreenState
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                 child: DropdownButtonFormField<String?>(
+                  borderRadius: const BorderRadius.all(
+                      Radius.circular(AppRadius.control)),
                   initialValue: _selectedType,
                   decoration: InputDecoration(
                     labelText: context.tr('Movement Type'),
@@ -291,7 +294,8 @@ class _InventoryMovementHistoryScreenState
       return Center(
           child: Text(widget.initialMovementId == null
               ? context.tr('No stock movements found.')
-              : context.tr('The selected stock count was not found in this ingredient history.')));
+              : context.tr(
+                  'The selected stock count was not found in this ingredient history.')));
     }
 
     return RefreshIndicator(

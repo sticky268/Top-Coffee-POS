@@ -1,3 +1,4 @@
+import 'package:top_coffee_pos/core/widgets/app_feedback.dart';
 import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import '../../../core/widgets/page_app_bar.dart';
@@ -502,7 +503,7 @@ void _scanProduct(BuildContext context, WidgetRef ref, String code) async {
       .toList();
   if (matches.length != 1) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
+      appFeedback(context,
           content: Text(context.tr('SKU not found. Search by product name.'))),
     );
     return;

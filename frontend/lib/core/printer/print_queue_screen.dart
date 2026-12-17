@@ -20,7 +20,7 @@ class _PrintQueueScreenState extends ConsumerState<PrintQueueScreen> {
       await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(title),
+          title: Text(context.tr(title)),
           content: Text(context.tr(message)),
           actions: [
             TextButton(
@@ -71,7 +71,7 @@ class _PrintQueueScreenState extends ConsumerState<PrintQueueScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${job.isCopy ? 'COPY · ' : ''}${job.documentId.startsWith('bill:') ? 'Unpaid bill' : 'Receipt'} ${job.reference}',
+              '${job.isCopy ? "${context.tr('Reprint')} · " : ''}${job.documentId.startsWith('bill:') ? context.tr('Unpaid bill') : context.tr('Receipt')} ${job.reference}',
               style: Theme.of(context).textTheme.titleMedium,
             ),
             Text(_label(job)),
@@ -96,7 +96,9 @@ class _PrintQueueScreenState extends ConsumerState<PrintQueueScreen> {
                   FilledButton.icon(
                     icon: const Icon(Icons.print_outlined),
                     label: Text(
-                      job.status == PrintStatus.waiting ? context.tr('Send') : context.tr('Retry'),
+                      job.status == PrintStatus.waiting
+                          ? context.tr('Send')
+                          : context.tr('Retry'),
                     ),
                     onPressed: disabled
                         ? null
@@ -108,13 +110,13 @@ class _PrintQueueScreenState extends ConsumerState<PrintQueueScreen> {
                     job.status == PrintStatus.uncertain) ...[
                   OutlinedButton.icon(
                     icon: const Icon(Icons.copy_outlined),
-                    label: Text(context.tr('Reprint COPY')),
+                    label: Text(context.tr('Reprint')),
                     onPressed: disabled
                         ? null
                         : () => _action(() async {
                               if (!await _confirm(
-                                'Print a COPY?',
-                                'Check the paper first. The previous attempt may already have printed. This sends the saved document with a COPY label.',
+                                'Print again?',
+                                'Check the paper first. The previous attempt may already have printed.',
                               )) {
                                 return;
                               }
@@ -181,7 +183,8 @@ class _PrintQueueScreenState extends ConsumerState<PrintQueueScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  context.tr('Select a branch and sign in with receipt access to view its print jobs.'),
+                  context.tr(
+                      'Select a branch and sign in with receipt access to view its print jobs.'),
                 ),
               ),
             )
@@ -198,7 +201,7 @@ class _PrintQueueScreenState extends ConsumerState<PrintQueueScreen> {
                 children: [
                   Text(
                     context.tr(
-                        'Jobs are saved on this device for your account and selected branch. Sent means accepted by the printer; check the paper before making a COPY.'),
+                        'Jobs are saved on this device for your account and selected branch. Sent means accepted by the printer; check the paper before reprinting.'),
                   ),
                   const SizedBox(height: 12),
                   Text(

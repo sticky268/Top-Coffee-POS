@@ -1,4 +1,13 @@
 const messages = <String, String>{
+  'Time unavailable': 'មិនមានព័ត៌មានម៉ោង',
+  'Held': 'បានផ្អាក',
+  'New': 'ថ្មី',
+  'Preparing': 'កំពុងរៀបចំ',
+  'Ready': 'រួចរាល់',
+  'Completed': 'បានបញ្ចប់',
+  'Cancelled': 'បានបោះបង់',
+  'Pending': 'កំពុងរង់ចាំ',
+  'Failed': 'បរាជ័យ',
   '{count} saved order needs review': 'ការបញ្ជាទិញដែលបានរក្សាទុក {count} ត្រូវពិនិត្យ',
   '{count} saved orders need review': 'ការបញ្ជាទិញដែលបានរក្សាទុក {count} ត្រូវពិនិត្យ',
   '{count} saved order awaits confirmation': 'ការបញ្ជាទិញដែលបានរក្សាទុក {count} កំពុងរង់ចាំការបញ្ជាក់',
@@ -54,8 +63,10 @@ const messages = <String, String>{
   'Give this unpaid bill to the customer before collecting payment.': 'សូមប្រគល់វិក្កយបត្រនេះជូនអតិថិជនមុនទទួលប្រាក់។',
   'Payment completed': 'បានទូទាត់រួច',
   'Last Receipt': 'បង្កាន់ដៃចុងក្រោយ',
-  'Print a COPY?': 'បោះពុម្ពច្បាប់ចម្លងឬ?',
-  'Check existing paper first. This prints a labelled COPY and does not create another sale or payment.': 'សូមពិនិត្យក្រដាសដែលបានបោះពុម្ពជាមុន។ ការបោះពុម្ពនេះមានសម្គាល់ថាច្បាប់ចម្លង ហើយមិនបង្កើតការលក់ឬការទូទាត់ថ្មីទេ។',
+  'Print again?': 'បោះពុម្ពម្ដងទៀតឬ?',
+  'Unpaid bill': 'វិក្កយបត្រមិនទាន់ទូទាត់',
+  'Check the paper first. The previous attempt may already have printed.': 'សូមពិនិត្យក្រដាសជាមុន។ ការបោះពុម្ពមុនអាចបានជោគជ័យហើយ។',
+  'Check existing paper first. Reprinting does not create another sale or payment.': 'សូមពិនិត្យក្រដាសដែលបានបោះពុម្ពជាមុន។ ការបោះពុម្ពម្ដងទៀតមិនបង្កើតការលក់ឬការទូទាត់ថ្មីទេ។',
   'System': 'ប្រព័ន្ធ',
   'Show password': 'បង្ហាញពាក្យសម្ងាត់',
   'Hide password': 'លាក់ពាក្យសម្ងាត់',
@@ -535,7 +546,7 @@ const messages = <String, String>{
   'Order summary': 'សង្ខេបការបញ្ជាទិញ',
   'Customer bill': 'វិក្កយបត្រអតិថិជន',
   'Draft / Unpaid': 'ព្រាង / មិនទាន់បង់ប្រាក់',
-  'Reprint COPY': 'បោះពុម្ពច្បាប់ចម្លង',
+  'Reprint': 'បោះពុម្ពម្ដងទៀត',
   'Print Bill': 'បោះពុម្ពវិក្កយបត្រ',
   'E-Bill': 'វិក្កយបត្រអេឡិចត្រូនិក',
   'Printing...': 'កំពុងបោះពុម្ព...',
@@ -1186,7 +1197,7 @@ const messages = <String, String>{
       'ប្រវត្តិនេះកត់ត្រាបញ្ជាថតលុយ និងការផ្ញើទិន្នន័យសវនកម្ម។ សូមពិនិត្យដោយផ្ទាល់ថាថតលុយបានបើក។ ការផ្ញើទិន្នន័យម្ដងទៀតមិនបើកថតលុយទេ។',
   'No drawer requests for your account and this branch.':
       'គ្មានសំណើបើកថតលុយសម្រាប់គណនីអ្នកនៅសាខានេះ។',
-  'Jobs are saved on this device for your account and selected branch. Sent means accepted by the printer; check the paper before making a COPY.':
+  'Jobs are saved on this device for your account and selected branch. Sent means accepted by the printer; check the paper before reprinting.':
       'ការងារបោះពុម្ពត្រូវបានរក្សាទុកលើឧបករណ៍នេះសម្រាប់គណនី និងសាខាដែលបានជ្រើស។ បានផ្ញើមានន័យថាម៉ាស៊ីនបានទទួល។ សូមពិនិត្យក្រដាសមុនបោះពុម្ពច្បាប់ចម្លង។',
   'No print jobs for this branch yet.':
       'មិនទាន់មានការងារបោះពុម្ពសម្រាប់សាខានេះទេ។',

@@ -1,6 +1,7 @@
 import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:top_coffee_pos/core/theme/app_tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/branch/current_branch_provider.dart';
 import '../../../core/widgets/page_app_bar.dart';
@@ -131,6 +132,8 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
       Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: DropdownButtonFormField<int>(
+          borderRadius:
+              const BorderRadius.all(Radius.circular(AppRadius.control)),
           initialValue: choices.any((c) => c['id'] == object[key])
               ? object[key] as int?
               : null,
@@ -274,7 +277,9 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
                         if (!discount)
                           FilledButton(
                             onPressed: saving ? null : save,
-                            child: Text(saving ? context.tr('Saving…') : context.tr('Save')),
+                            child: Text(saving
+                                ? context.tr('Saving…')
+                                : context.tr('Save')),
                           ),
                       ],
                     )),
@@ -298,6 +303,8 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
 
   List<Widget> discountFields() => [
         DropdownButtonFormField<String>(
+          borderRadius:
+              const BorderRadius.all(Radius.circular(AppRadius.control)),
           initialValue: draft['type'] as String,
           decoration: InputDecoration(labelText: context.tr('Discount type')),
           items: [
@@ -339,7 +346,8 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
         select('Category', draft, 'category_id', records('categories')),
         text('Combo base price', draft, 'base_price', money: true),
         Text(
-          context.tr('Add a slot for each included item. Multiple choices let the customer choose one. Slot quantity multiplies ingredient usage; extra price applies once per combo.'),
+          context.tr(
+              'Add a slot for each included item. Multiple choices let the customer choose one. Slot quantity multiplies ingredient usage; extra price applies once per combo.'),
         ),
         const SizedBox(height: 12),
         for (final slot in draft['combo_slots'] as List)
@@ -366,6 +374,8 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
                           ),
                           if (choice['product_id'] != null)
                             DropdownButtonFormField<int>(
+                              borderRadius: const BorderRadius.all(
+                                  Radius.circular(AppRadius.control)),
                               key: ValueKey(
                                 '${identityHashCode(choice)}:${choice['product_id']}',
                               ),
@@ -515,7 +525,8 @@ class _MenuEditorState extends ConsumerState<MenuEditorScreen> {
         Text(context.tr('Assign to items'),
             style: Theme.of(context).textTheme.titleMedium),
         Text(
-          context.tr('Assignments apply across branches where these items are sold. A group with no assignments stays available for future use.'),
+          context.tr(
+              'Assignments apply across branches where these items are sold. A group with no assignments stays available for future use.'),
         ),
         for (final product in records('products'))
           CheckboxListTile(

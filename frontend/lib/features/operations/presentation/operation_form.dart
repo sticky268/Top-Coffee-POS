@@ -1,5 +1,6 @@
 import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
+import 'package:top_coffee_pos/core/theme/app_tokens.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/network/api_exceptions.dart';
@@ -169,6 +170,8 @@ class _OperationFormState extends State<_OperationForm> {
                         padding: const EdgeInsets.only(bottom: 14),
                         child: f.options != null
                             ? DropdownButtonFormField<String>(
+                                borderRadius: const BorderRadius.all(
+                                    Radius.circular(AppRadius.control)),
                                 initialValue: _selected[f.keyName],
                                 isExpanded: true,
                                 decoration: InputDecoration(

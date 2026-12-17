@@ -49,43 +49,43 @@ class PrintJob {
       status == PrintStatus.uncertain;
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'user_id': userId,
-    'branch_id': branchId,
-    'document_id': documentId,
-    'fingerprint': fingerprint,
-    'reference': reference,
-    'branch_code': branchCode,
-    'branch_name': branchName,
-    'source_id': sourceId,
-    'printer_ip': printerIp,
-    'error': error,
-    'payload': payload,
-    'created_at': createdAt.toUtc().toIso8601String(),
-    'status': status.name,
-    'attempts': attempts,
-    'is_copy': isCopy,
-    'paper_confirmed': paperConfirmed,
-  };
+        'id': id,
+        'user_id': userId,
+        'branch_id': branchId,
+        'document_id': documentId,
+        'fingerprint': fingerprint,
+        'reference': reference,
+        'branch_code': branchCode,
+        'branch_name': branchName,
+        'source_id': sourceId,
+        'printer_ip': printerIp,
+        'error': error,
+        'payload': payload,
+        'created_at': createdAt.toUtc().toIso8601String(),
+        'status': status.name,
+        'attempts': attempts,
+        'is_copy': isCopy,
+        'paper_confirmed': paperConfirmed,
+      };
   factory PrintJob.fromJson(Map<String, dynamic> json) => PrintJob(
-    id: json['id'] as String,
-    userId: json['user_id'] as int,
-    branchId: json['branch_id'] as int,
-    documentId: json['document_id'] as String,
-    fingerprint: json['fingerprint'] as String,
-    reference: json['reference'] as String,
-    payload: Map<String, dynamic>.from(json['payload'] as Map),
-    createdAt: DateTime.parse(json['created_at'] as String),
-    status: PrintStatus.values.byName(json['status'] as String),
-    attempts: json['attempts'] as int,
-    isCopy: json['is_copy'] as bool,
-    branchCode: json['branch_code'] as String?,
-    branchName: json['branch_name'] as String?,
-    sourceId: json['source_id'] as String?,
-    printerIp: json['printer_ip'] as String?,
-    error: json['error'] as String?,
-    paperConfirmed: json['paper_confirmed'] == true,
-  );
+        id: json['id'] as String,
+        userId: json['user_id'] as int,
+        branchId: json['branch_id'] as int,
+        documentId: json['document_id'] as String,
+        fingerprint: json['fingerprint'] as String,
+        reference: json['reference'] as String,
+        payload: Map<String, dynamic>.from(json['payload'] as Map),
+        createdAt: DateTime.parse(json['created_at'] as String),
+        status: PrintStatus.values.byName(json['status'] as String),
+        attempts: json['attempts'] as int,
+        isCopy: json['is_copy'] as bool,
+        branchCode: json['branch_code'] as String?,
+        branchName: json['branch_name'] as String?,
+        sourceId: json['source_id'] as String?,
+        printerIp: json['printer_ip'] as String?,
+        error: json['error'] as String?,
+        paperConfirmed: json['paper_confirmed'] == true,
+      );
   PrintJob change(Map<String, dynamic> values) =>
       PrintJob.fromJson({...toJson(), ...values});
 }
@@ -101,9 +101,9 @@ class PrintQueue {
     this.destination, {
     String Function()? newId,
     CashDrawerJournal? drawerJournal,
-  }) : _newId = newId ?? const Uuid().v4,
-       _drawerJournal = drawerJournal ?? CashDrawerJournal(store),
-       _ownsDrawerJournal = drawerJournal == null;
+  })  : _newId = newId ?? const Uuid().v4,
+        _drawerJournal = drawerJournal ?? CashDrawerJournal(store),
+        _ownsDrawerJournal = drawerJournal == null;
   final LocalStore store;
   final PrinterService printer;
   final PrintScope? Function() scope;
@@ -132,7 +132,7 @@ class PrintQueue {
           job.change({
             'status': PrintStatus.uncertain.name,
             'error':
-                'Printing was interrupted. Check the paper before making a COPY.',
+                'Printing was interrupted. Check the paper before reprinting.',
           }),
         );
       }
@@ -199,149 +199,175 @@ class PrintQueue {
     String? branchCode,
     String? branchName,
     bool asCopy = false,
-  }) => _serialized(() async {
-    _guard(selected);
-    // Native byte buffers are persisted as base64 and restored only on send.
-    final saved = Map<String, dynamic>.from(payload);
-    if (saved['logoBytes'] != null) {
-      final encoded = base64Encode(List<int>.from(saved['logoBytes'] as List));
-      final assetId = const Uuid().v5(Namespace.url.value, encoded);
-      final key = _assetKey(selected, assetId);
-      if (await store.read(key) == null) await store.write(key, encoded);
-      saved['logoBytes'] = '@asset:$assetId';
-    }
-    final snapshot = Map<String, dynamic>.from(
-      jsonDecode(jsonEncode(saved)) as Map,
-    );
-    if (asCopy) snapshot['documentTitle'] = _copyTitle(snapshot);
-    final fingerprint = const Uuid().v5(
-      Namespace.url.value,
-      jsonEncode([documentId, snapshot]),
-    );
-    final history = await _list(selected);
-    for (final job in history) {
-      if (job.fingerprint == fingerprint &&
-          job.status != PrintStatus.cancelled &&
-          !(asCopy && job.status == PrintStatus.sent)) {
-        return job; // Repeated taps cannot create duplicate original jobs.
-      }
-    }
-    final priorAttempt = history.any(
-      (j) =>
-          j.documentId == documentId &&
-          (j.status == PrintStatus.sent ||
-              j.status == PrintStatus.uncertain ||
-              (j.status == PrintStatus.cancelled && j.attempts > 0)),
-    );
-    if (asCopy || priorAttempt) {
-      snapshot['documentTitle'] = _copyTitle(snapshot);
-    }
-    final job = PrintJob(
-      id: _newId(),
-      userId: selected.userId,
-      branchId: selected.branchId,
-      documentId: documentId,
-      fingerprint: fingerprint,
-      reference: reference,
-      payload: snapshot,
-      branchCode: branchCode,
-      branchName: branchName,
-      createdAt: DateTime.now().toUtc(),
-      isCopy: asCopy || priorAttempt,
-    );
-    _guard(selected);
-    await _save(job); // Persist before any printer connection or transmission.
-    return job;
-  });
+  }) =>
+      _serialized(() async {
+        _guard(selected);
+        // Native byte buffers are persisted as base64 and restored only on send.
+        final saved = Map<String, dynamic>.from(payload);
+        if (saved['logoBytes'] != null) {
+          final encoded =
+              base64Encode(List<int>.from(saved['logoBytes'] as List));
+          final assetId = const Uuid().v5(Namespace.url.value, encoded);
+          final key = _assetKey(selected, assetId);
+          if (await store.read(key) == null) await store.write(key, encoded);
+          saved['logoBytes'] = '@asset:$assetId';
+        }
+        final snapshot = Map<String, dynamic>.from(
+          jsonDecode(jsonEncode(saved)) as Map,
+        );
+        // Preserve the fingerprint of reprints already stored on older devices.
+        // The historical prefix is only for hashing, never for paper output.
+        final identity = asCopy
+            ? {...snapshot, 'documentTitle': _legacyHashTitle(snapshot)}
+            : snapshot;
+        final fingerprint = const Uuid().v5(
+          Namespace.url.value,
+          jsonEncode([documentId, identity]),
+        );
+        final history = await _list(selected);
+        for (final job in history) {
+          if (job.fingerprint == fingerprint &&
+              job.status != PrintStatus.cancelled &&
+              !(asCopy && job.status == PrintStatus.sent)) {
+            return job; // Repeated taps cannot create duplicate original jobs.
+          }
+        }
+        final priorAttempt = history.any(
+          (j) =>
+              j.documentId == documentId &&
+              (j.status == PrintStatus.sent ||
+                  j.status == PrintStatus.uncertain ||
+                  (j.status == PrintStatus.cancelled && j.attempts > 0)),
+        );
+        if (asCopy || priorAttempt) {
+          _restoreTitle(snapshot);
+        }
+        final job = PrintJob(
+          id: _newId(),
+          userId: selected.userId,
+          branchId: selected.branchId,
+          documentId: documentId,
+          fingerprint: fingerprint,
+          reference: reference,
+          payload: snapshot,
+          branchCode: branchCode,
+          branchName: branchName,
+          createdAt: DateTime.now().toUtc(),
+          isCopy: asCopy || priorAttempt,
+        );
+        _guard(selected);
+        await _save(
+            job); // Persist before any printer connection or transmission.
+        return job;
+      });
 
-  String _copyTitle(Map<String, dynamic> payload) {
+  Map<String, dynamic> _reprintPayload(Map<String, dynamic> saved) {
+    final payload = Map<String, dynamic>.from(saved);
+    _restoreTitle(payload);
+    return payload;
+  }
+
+  void _restoreTitle(Map<String, dynamic> payload) {
+    final title = payload['documentTitle'];
+    if (title == 'COPY') {
+      payload['documentTitle'] = '';
+    } else if (title is String && title.startsWith('COPY · ')) {
+      payload['documentTitle'] = title.substring('COPY · '.length);
+    }
+  }
+
+  String _legacyHashTitle(Map<String, dynamic> payload) {
     final title = (payload['documentTitle'] as String? ?? '').trim();
     return title.contains('COPY')
         ? title
         : title.isEmpty
-        ? 'COPY'
-        : 'COPY · $title';
+            ? 'COPY'
+            : 'COPY · $title';
   }
 
   Future<PrintJob> send(
     String id,
     PrintScope selected,
-  ) => _serialized(() async {
-    var job = await _read(id, selected);
-    if (job.status != PrintStatus.waiting && job.status != PrintStatus.failed) {
-      return job;
-    }
-    if (!job.isCopy &&
-        (await _list(selected)).any(
-          (other) =>
-              other.id != job.id &&
-              other.documentId == job.documentId &&
-              (other.status == PrintStatus.sent ||
-                  other.status == PrintStatus.uncertain),
-        )) {
-      job = job.change({
-        'status': PrintStatus.uncertain.name,
-        'error':
-            'Another version of this document had a send attempt. Check paper and use Reprint COPY.',
-      });
-      await _save(job);
-      return job;
-    }
-    var invoked = false;
-    try {
-      final ip = (await destination(job)).trim();
-      if (ip.isEmpty) {
-        throw StateError(
-          'Configure and enable this branch’s printer, then retry.',
-        );
-      }
-      _guard(selected);
-      job = job.change({
-        'status': PrintStatus.sending.name,
-        'printer_ip': ip,
-        'attempts': job.attempts + 1,
-        'error': null,
-      });
-      await _save(job);
-      await printer.connect(ip);
-      _guard(selected);
-      final payload = Map<String, dynamic>.from(job.payload);
-      if (payload['logoBytes'] != null) {
-        var encoded = payload['logoBytes'] as String;
-        if (encoded.startsWith('@asset:')) {
-          final saved = await store.read(
-            _assetKey(selected, encoded.substring(7)),
-          );
-          if (saved == null) {
-            throw StateError('Saved receipt logo is unavailable.');
-          }
-          encoded = saved;
+  ) =>
+      _serialized(() async {
+        var job = await _read(id, selected);
+        if (job.status != PrintStatus.waiting &&
+            job.status != PrintStatus.failed) {
+          return job;
         }
-        payload['logoBytes'] = Uint8List.fromList(base64Decode(encoded));
-      }
-      _guard(selected);
-      invoked = true;
-      await printer.sendPayload(payload);
-      job = job.change({'status': PrintStatus.sent.name, 'error': null});
-    } catch (error) {
-      job = job.change({
-        'status': (invoked ? PrintStatus.uncertain : PrintStatus.failed).name,
-        'error': invoked
-            ? 'Printer confirmation was lost. Check the paper before making a COPY.'
-            : error.toString(),
+        if (!job.isCopy &&
+            (await _list(selected)).any(
+              (other) =>
+                  other.id != job.id &&
+                  other.documentId == job.documentId &&
+                  (other.status == PrintStatus.sent ||
+                      other.status == PrintStatus.uncertain),
+            )) {
+          job = job.change({
+            'status': PrintStatus.uncertain.name,
+            'error':
+                'Another version of this document had a send attempt. Check paper and use Reprint.',
+          });
+          await _save(job);
+          return job;
+        }
+        var invoked = false;
+        try {
+          final ip = (await destination(job)).trim();
+          if (ip.isEmpty) {
+            throw StateError(
+              'Configure and enable this branch’s printer, then retry.',
+            );
+          }
+          _guard(selected);
+          job = job.change({
+            'status': PrintStatus.sending.name,
+            'printer_ip': ip,
+            'attempts': job.attempts + 1,
+            'error': null,
+          });
+          await _save(job);
+          await printer.connect(ip);
+          _guard(selected);
+          final payload = Map<String, dynamic>.from(job.payload);
+          if (job.isCopy) _restoreTitle(payload);
+          if (payload['logoBytes'] != null) {
+            var encoded = payload['logoBytes'] as String;
+            if (encoded.startsWith('@asset:')) {
+              final saved = await store.read(
+                _assetKey(selected, encoded.substring(7)),
+              );
+              if (saved == null) {
+                throw StateError('Saved receipt logo is unavailable.');
+              }
+              encoded = saved;
+            }
+            payload['logoBytes'] = Uint8List.fromList(base64Decode(encoded));
+          }
+          _guard(selected);
+          invoked = true;
+          await printer.sendPayload(payload);
+          job = job.change({'status': PrintStatus.sent.name, 'error': null});
+        } catch (error) {
+          job = job.change({
+            'status':
+                (invoked ? PrintStatus.uncertain : PrintStatus.failed).name,
+            'error': invoked
+                ? 'Printer confirmation was lost. Check the paper before reprinting.'
+                : error.toString(),
+          });
+        } finally {
+          try {
+            await printer.disconnect();
+          } catch (_) {
+            /* Preserve the send result. */
+          }
+        }
+        // If this write fails after a send, the durable 'sending' job becomes
+        // uncertain on restart. It is never silently sent a second time.
+        await _save(job);
+        return job;
       });
-    } finally {
-      try {
-        await printer.disconnect();
-      } catch (_) {
-        /* Preserve the send result. */
-      }
-    }
-    // If this write fails after a send, the durable 'sending' job becomes
-    // uncertain on restart. It is never silently sent a second time.
-    await _save(job);
-    return job;
-  });
 
   /// An immediate command. Activity recording can be disabled for manual access;
   /// neither failed commands nor uncertain attempts are automatically replayed.
@@ -353,59 +379,67 @@ class PrintQueue {
     int? completedSaleId,
     String? reason,
     bool recordActivity = true,
-  }) => _serialized(() async {
-    _guard(selected);
-    authorize();
-    final automaticKey = completedSaleId == null ? null
-        : 'cash-drawer:${selected.userId}:${selected.branchId}:order:$completedSaleId';
-    if (automaticKey != null && await store.read(automaticKey) != null) return;
-    _guard(selected);
-    authorize();
-    // Recorded access requires durable storage before hardware access. This journal is telemetry,
-    // not a drawer-command queue, so a crash can never resume a pulse.
-    final event = recordActivity || completedSaleId != null
-        ? await _drawerJournal.begin(
-            selected, orderId: completedSaleId, reason: reason,
-          )
-        : null;
-    Object? failure;
-    try {
-      if (automaticKey != null) {
-        // Preserve existing device-local at-most-once sale markers across updates.
-        await store.write(automaticKey, event!.requestedAt.toIso8601String());
-      }
-      final ip = (await destination()).trim();
-      if (ip.isEmpty) {
-        throw StateError('Configure this branch’s printer in Receipt Settings.');
-      }
-      _guard(selected);
-      authorize();
-      await printer.connect(ip);
-      _guard(selected);
-      authorize();
-      await printer.openCashDrawer();
-    } catch (error) {
-      failure = error;
-    } finally {
-      try {
-        await printer.disconnect();
-      } catch (_) {
-        // Disconnect cannot hide the send result or trigger another pulse.
-      }
-    }
-    try {
-      if (event != null) {
-        await _drawerJournal.save(event.finish(
-          failure == null ? 'command_sent' : 'unconfirmed',
-        ));
-      }
-    } catch (_) {
-      failure ??= StateError(
-        'The drawer request was saved, but its final command status could not be saved. Check the drawer before retrying.',
-      );
-    }
-    if (failure != null) throw failure;
-  });
+  }) =>
+      _serialized(() async {
+        _guard(selected);
+        authorize();
+        final automaticKey = completedSaleId == null
+            ? null
+            : 'cash-drawer:${selected.userId}:${selected.branchId}:order:$completedSaleId';
+        if (automaticKey != null && await store.read(automaticKey) != null) {
+          return;
+        }
+        _guard(selected);
+        authorize();
+        // Recorded access requires durable storage before hardware access. This journal is telemetry,
+        // not a drawer-command queue, so a crash can never resume a pulse.
+        final event = recordActivity || completedSaleId != null
+            ? await _drawerJournal.begin(
+                selected,
+                orderId: completedSaleId,
+                reason: reason,
+              )
+            : null;
+        Object? failure;
+        try {
+          if (automaticKey != null) {
+            // Preserve existing device-local at-most-once sale markers across updates.
+            await store.write(
+                automaticKey, event!.requestedAt.toIso8601String());
+          }
+          final ip = (await destination()).trim();
+          if (ip.isEmpty) {
+            throw StateError(
+                'Configure this branch’s printer in Receipt Settings.');
+          }
+          _guard(selected);
+          authorize();
+          await printer.connect(ip);
+          _guard(selected);
+          authorize();
+          await printer.openCashDrawer();
+        } catch (error) {
+          failure = error;
+        } finally {
+          try {
+            await printer.disconnect();
+          } catch (_) {
+            // Disconnect cannot hide the send result or trigger another pulse.
+          }
+        }
+        try {
+          if (event != null) {
+            await _drawerJournal.save(event.finish(
+              failure == null ? 'command_sent' : 'unconfirmed',
+            ));
+          }
+        } catch (_) {
+          failure ??= StateError(
+            'The drawer request was saved, but its final command status could not be saved. Check the drawer before retrying.',
+          );
+        }
+        if (failure != null) throw failure;
+      });
 
   Future<void> resumeWaiting(PrintScope selected) async {
     for (final job in await list(selected)) {
@@ -435,10 +469,7 @@ class PrintQueue {
           documentId: original.documentId,
           fingerprint: original.fingerprint,
           reference: original.reference,
-          payload: {
-            ...original.payload,
-            'documentTitle': _copyTitle(original.payload),
-          },
+          payload: _reprintPayload(original.payload),
           branchCode: original.branchCode,
           branchName: original.branchName,
           createdAt: DateTime.now().toUtc(),
@@ -464,12 +495,13 @@ class PrintQueue {
         );
       });
   Future<void> cancel(String id, PrintScope selected) => _serialized(() async {
-    final job = await _read(id, selected);
-    if (job.status == PrintStatus.sending || job.status == PrintStatus.sent) {
-      throw StateError('A sent job cannot be cancelled.');
-    }
-    await _save(job.change({'status': PrintStatus.cancelled.name}));
-  });
+        final job = await _read(id, selected);
+        if (job.status == PrintStatus.sending ||
+            job.status == PrintStatus.sent) {
+          throw StateError('A sent job cannot be cancelled.');
+        }
+        await _save(job.change({'status': PrintStatus.cancelled.name}));
+      });
   void dispose() {
     unawaited(_changes.close());
     if (_ownsDrawerJournal) _drawerJournal.dispose();

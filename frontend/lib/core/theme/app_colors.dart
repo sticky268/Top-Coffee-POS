@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 /// Change the brand and semantic palette here. Paper colors are intentionally
 /// separate because receipt previews must represent printed ink and paper.
 abstract final class AppColors {
-  static const espresso = Color(0xFF3E2723);
+  static const espresso = Color(0xFF382B25);
   static const caramel = Color(0xFFC8A165);
-  static const cream = Color(0xFFFAF7F2);
+  static const cream = Color(0xFFF7F5EF);
   static const white = Color(0xFFFFFFFF);
-  static const ink = Color(0xFF28201D);
-  static const muted = Color(0xFF70615A);
-  static const border = Color(0xFFE1D8CD);
-  static const softSurface = Color(0xFFF1EAE1);
+  static const ink = Color(0xFF202B24);
+  static const muted = Color(0xFF647168);
+  static const border = Color(0xFFDEDFD5);
+  static const softSurface = Color(0xFFF0EEE6);
   static const coffeeContainer = Color(0xFFEEE0D2);
   static const success = Color(0xFF356B4B);
   static const error = Color(0xFFA64040);
@@ -18,12 +18,12 @@ abstract final class AppColors {
   static const info = Color(0xFF42677A);
   static const ready = Color(0xFF397368);
   static const plum = Color(0xFF775C7A);
-  static const night = Color(0xFF191513);
-  static const darkSurface = Color(0xFF241E1B);
-  static const darkRaised = Color(0xFF302722);
-  static const darkBorder = Color(0xFF5A4B42);
-  static const darkText = Color(0xFFF5EEE6);
-  static const darkMuted = Color(0xFFC2B4A8);
+  static const night = Color(0xFF151C18);
+  static const darkSurface = Color(0xFF202923);
+  static const darkRaised = Color(0xFF29352D);
+  static const darkBorder = Color(0xFF414E45);
+  static const darkText = Color(0xFFF1F4EE);
+  static const darkMuted = Color(0xFFB7C4BA);
   static const darkCoffeeContainer = Color(0xFF503A2B);
   static const darkError = Color(0xFFEEA5A1);
   static const darkSuccess = Color(0xFFA0C9AB);
@@ -54,7 +54,7 @@ abstract final class AppColors {
   }
 
   static Color tint(BuildContext context, Color color) => Color.alphaBlend(
-    semantic(context, color).withValues(alpha: 0.12),
-    Theme.of(context).colorScheme.surface,
-  );
+        semantic(context, color).withValues(alpha: 0.12),
+        Theme.of(context).colorScheme.surface,
+      );
 }

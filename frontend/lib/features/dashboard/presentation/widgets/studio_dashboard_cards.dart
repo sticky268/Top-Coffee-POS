@@ -2,6 +2,8 @@ import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/widgets/app_buttons.dart' as pos_ui;
+import '../../../../core/theme/app_surfaces.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../domain/dashboard_models.dart';
 import 'quick_actions_grid.dart';
 
@@ -11,7 +13,7 @@ class StudioWelcomeBanner extends StatelessWidget {
   final String greeting;
   @override
   Widget build(BuildContext context) => ClipRRect(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.featured),
         child: LayoutBuilder(builder: (context, box) {
           final narrow = box.maxWidth < 600;
           final banner = Stack(children: [
@@ -116,12 +118,9 @@ class StudioDashboardMetrics extends StatelessWidget {
           SizedBox(
               width: (box.maxWidth - 12 * (columns - 1)) / columns,
               child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                      color: Color.alphaBlend(v.$4.withValues(alpha: .13),
-                          Theme.of(context).colorScheme.surface),
-                      border: Border.all(color: v.$4.withValues(alpha: .18)),
-                      borderRadius: BorderRadius.circular(16)),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  decoration:
+                      AppSurfaces.decoration(Theme.of(context).colorScheme),
                   child: Row(children: [
                     _Badge(icon: v.$3, color: v.$4),
                     const SizedBox(width: 12),
@@ -229,27 +228,26 @@ class _ActionCard extends StatelessWidget {
       _ => 'Start a new sale',
     };
     return Material(
-        color: featured
-            ? const Color(0xFF146653)
-            : compact
-                ? theme.colorScheme.surface
-                : Color.alphaBlend(
-                    color.withValues(alpha: .15), theme.colorScheme.surface),
+        color: featured ? const Color(0xFF214E3B) : theme.colorScheme.surface,
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: BorderSide(color: color.withValues(alpha: .2))),
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            side: BorderSide(
+                color: featured
+                    ? Colors.transparent
+                    : theme.colorScheme.outlineVariant)),
         clipBehavior: Clip.antiAlias,
         child: pos_ui.ActionSurface(
             key: ValueKey('home-action-${action.label}'),
             onTap: action.onTap,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(AppRadius.card),
             child: Stack(children: [
               if (featured)
                 const Positioned.fill(
                     child: ExcludeSemantics(
                         child: CustomPaint(painter: _CoffeeLeaves()))),
               Padding(
-                  padding: EdgeInsets.all(featured ? 24 : 16),
+                  padding:
+                      EdgeInsets.all(featured ? AppSpacing.xl : AppSpacing.lg),
                   child: ConstrainedBox(
                       constraints: BoxConstraints(
                           minHeight: featured
@@ -279,7 +277,7 @@ class _ActionCard extends StatelessWidget {
                                       radius: 16,
                                       backgroundColor: Colors.white,
                                       child: Icon(Icons.arrow_forward,
-                                          color: Color(0xFF146653), size: 20)),
+                                          color: Color(0xFF214E3B), size: 20)),
                                 ])
                           : Row(children: [
                               if (compact)
@@ -314,7 +312,7 @@ class _Badge extends StatelessWidget {
   final Color color;
   @override
   Widget build(BuildContext context) => Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
           color: color.withValues(alpha: .13), shape: BoxShape.circle),
       child: Icon(icon,

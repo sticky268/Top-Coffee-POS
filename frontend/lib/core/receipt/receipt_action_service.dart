@@ -80,12 +80,7 @@ class ReceiptActionService {
     await _withPrinter(
       branchKey: receipt.branchCode,
       branchNameFallback: receipt.branchName,
-      action: (_) async {
-        if (!asCopy) return _printerService.printReceipt(receipt);
-        final payload = await _printerService.prepareReceipt(receipt);
-        payload['documentTitle'] = 'COPY';
-        await _printerService.sendPayload(payload);
-      },
+      action: (_) => _printerService.printReceipt(receipt),
     );
     return receipt;
   }
@@ -131,12 +126,7 @@ class ReceiptActionService {
     await _withPrinter(
       branchKey: bill.branchCode,
       branchNameFallback: bill.branchName,
-      action: (_) async {
-        if (!asCopy) return _printerService.printBill(bill);
-        final payload = await _printerService.prepareBill(bill);
-        payload['documentTitle'] = 'COPY · BILL · UNPAID';
-        await _printerService.sendPayload(payload);
-      },
+      action: (_) => _printerService.printBill(bill),
     );
   }
 

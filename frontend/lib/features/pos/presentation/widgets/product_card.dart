@@ -1,4 +1,5 @@
-import '../../../../core/theme/coffee_studio_theme.dart';
+import '../../../../core/theme/app_surfaces.dart';
+import '../../../../core/theme/app_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -26,21 +27,15 @@ class ProductCard extends StatelessWidget {
     final priceLabel = product.hasVariants
         ? 'From ${currency.format(product.variants.map((v) => v.price).reduce((a, b) => a < b ? a : b))}'
         : currency.format(product.price);
-    final radius = BorderRadius.circular(18);
+    final radius = BorderRadius.circular(AppRadius.card);
 
     return Tooltip(
       message: '${product.name} · $priceLabel',
       child: Material(
-        color: CoffeeStudioTheme.accentSurface(context, product.id),
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(
-            color: quantityInCart > 0
-                ? theme.colorScheme.primary
-                : theme.colorScheme.outlineVariant,
-            width: quantityInCart > 0 ? 1.8 : 1,
-          ),
-        ),
+        color: AppSurfaces.background(theme.colorScheme,
+            selected: quantityInCart > 0),
+        shape:
+            AppSurfaces.shape(theme.colorScheme, selected: quantityInCart > 0),
         clipBehavior: Clip.antiAlias,
         child: pos_ui.ActionSurface(
           borderRadius: radius,
@@ -83,19 +78,13 @@ class ProductCard extends StatelessWidget {
                         ),
                         if (quantityInCart > 0)
                           Positioned(
-                            top: 8,
-                            right: 8,
+                            top: AppSpacing.sm,
+                            right: AppSpacing.sm,
                             child: DecoratedBox(
                               decoration: BoxDecoration(
                                 color: theme.colorScheme.primary,
-                                borderRadius: BorderRadius.circular(20),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.16),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.featured),
                               ),
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(

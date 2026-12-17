@@ -8,6 +8,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/widgets/app_buttons.dart' as pos_ui;
+import '../../../../core/theme/app_surfaces.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../application/cart_controller.dart';
 import '../../domain/pos_models.dart';
 import 'cart_line_tile.dart';
@@ -35,11 +37,8 @@ class _CartPanelState extends ConsumerState<CartPanel> {
     final currency = NumberFormat.currency(symbol: '\$');
 
     return Material(
-      color: theme.colorScheme.surfaceContainerLowest,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: theme.colorScheme.outlineVariant),
-      ),
+      color: AppSurfaces.background(theme.colorScheme),
+      shape: AppSurfaces.shape(theme.colorScheme, radius: AppRadius.panel),
       clipBehavior: Clip.antiAlias,
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -53,7 +52,8 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                   shrinkWrap: compact,
                   physics:
                       compact ? const NeverScrollableScrollPhysics() : null,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                   itemCount: cart.items.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 2),
                   itemBuilder: (context, index) =>
@@ -82,10 +82,11 @@ class _CartPanelState extends ConsumerState<CartPanel> {
               ]);
           final children = <Widget>[
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+              padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xs),
               child: Wrap(
-                spacing: 12,
-                runSpacing: 8,
+                spacing: AppSpacing.md,
+                runSpacing: AppSpacing.sm,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 alignment: WrapAlignment.spaceBetween,
                 children: [
@@ -95,7 +96,8 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                       DecoratedBox(
                         decoration: BoxDecoration(
                           color: theme.colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(13),
+                          borderRadius:
+                              BorderRadius.circular(AppRadius.control),
                         ),
                         child: SizedBox(
                           width: 44,
@@ -107,7 +109,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpacing.md),
                       Flexible(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,8 +119,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.2,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                             Text(
@@ -162,7 +163,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                   else
                     Flexible(child: SingleChildScrollView(child: discounts)),
                   CheckoutTotalCard(value: currency.format(cart.total)),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   pos_ui.PosActionButton(
                     onPressed: cart.isEmpty
                         ? null
@@ -273,7 +274,7 @@ class _EmptyCart extends StatelessWidget {
     final theme = Theme.of(context);
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -282,14 +283,14 @@ class _EmptyCart extends StatelessWidget {
               size: 36,
               color: theme.colorScheme.outline,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             Text(
               context.tr('Your cart is empty'),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               context.tr('Tap a product to start this order.'),
               textAlign: TextAlign.center,

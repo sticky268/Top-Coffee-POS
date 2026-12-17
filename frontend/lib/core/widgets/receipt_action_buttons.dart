@@ -1,3 +1,5 @@
+import 'package:top_coffee_pos/core/widgets/app_feedback.dart';
+import 'app_status_badge.dart';
 import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,11 +62,14 @@ class _ReceiptActionButtonsState extends ConsumerState<ReceiptActionButtons> {
           .printReceipt(widget.orderId, asCopy: asCopy);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        appFeedback(
+          context,
+          tone: AppStatusTone.info,
           content: Text(
             context.tr('Receipt saved in Print Queue. Check its status.'),
           ),
           action: SnackBarAction(
+            textColor: Theme.of(context).colorScheme.primary,
             label: context.tr('Queue'),
             onPressed: () => context.go('/print-queue'),
           ),
@@ -97,7 +102,8 @@ class _ReceiptActionButtonsState extends ConsumerState<ReceiptActionButtons> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        appFeedback(
+          context,
           content: Text(_messageFor(error, 'Could not create E-Receipt')),
         ),
       );
@@ -170,7 +176,7 @@ class _ReceiptActionButtonsState extends ConsumerState<ReceiptActionButtons> {
         pos_ui.OutlinedButton.icon(
           onPressed: busy ? null : () => _printReceipt(asCopy: true),
           icon: const Icon(Icons.copy_outlined),
-          label: Text(context.tr('Reprint COPY')),
+          label: Text(context.tr('Reprint')),
         ),
       ],
     );
@@ -208,9 +214,13 @@ class _BillActionButtonsState extends ConsumerState<BillActionButtons> {
           .printBill(widget.bill, draftId: _draftPrintId, asCopy: asCopy);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.tr('Bill saved in Print Queue. Check its status.')),
+        appFeedback(
+          context,
+          tone: AppStatusTone.info,
+          content:
+              Text(context.tr('Bill saved in Print Queue. Check its status.')),
           action: SnackBarAction(
+            textColor: Theme.of(context).colorScheme.primary,
             label: context.tr('Queue'),
             onPressed: () => context.go('/print-queue'),
           ),
@@ -219,7 +229,8 @@ class _BillActionButtonsState extends ConsumerState<BillActionButtons> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_messageFor(error, 'Could not print bill'))),
+        appFeedback(context,
+            content: Text(_messageFor(error, 'Could not print bill'))),
       );
     } finally {
       if (mounted) setState(() => _isPrinting = false);
@@ -239,7 +250,8 @@ class _BillActionButtonsState extends ConsumerState<BillActionButtons> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_messageFor(error, 'Could not create E-Bill'))),
+        appFeedback(context,
+            content: Text(_messageFor(error, 'Could not create E-Bill'))),
       );
     } finally {
       if (mounted) setState(() => _isSharing = false);
@@ -263,8 +275,10 @@ class _BillActionButtonsState extends ConsumerState<BillActionButtons> {
           const SizedBox(height: 8),
           Text(
             widget.bill.isDraft
-                ? context.tr('Preview for the customer before payment. This is marked Draft / Unpaid.')
-                : context.tr('Give this unpaid bill to the customer before collecting payment.'),
+                ? context.tr(
+                    'Preview for the customer before payment. This is marked Draft / Unpaid.')
+                : context.tr(
+                    'Give this unpaid bill to the customer before collecting payment.'),
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -294,7 +308,7 @@ class _BillActionButtonsState extends ConsumerState<BillActionButtons> {
         pos_ui.OutlinedButton.icon(
           onPressed: busy ? null : () => _printBill(asCopy: true),
           icon: const Icon(Icons.copy_outlined),
-          label: Text(context.tr('Reprint COPY')),
+          label: Text(context.tr('Reprint')),
         ),
       ],
     );
@@ -418,9 +432,10 @@ Future<bool> _confirmPrintCopy(BuildContext context) async =>
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(context.tr('Print a COPY?')),
+        title: Text(context.tr('Print again?')),
         content: Text(
-          context.tr('Check existing paper first. This prints a labelled COPY and does not create another sale or payment.'),
+          context.tr(
+              'Check existing paper first. Reprinting does not create another sale or payment.'),
         ),
         actions: [
           TextButton(

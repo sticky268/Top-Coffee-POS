@@ -12,14 +12,19 @@ import 'package:top_coffee_pos/core/widgets/receipt_action_buttons.dart';
 class _ReceiptService extends Mock implements ReceiptActionService {}
 
 void main() {
-  testWidgets('uncertain receipt keeps paid state and directs cashier to inspect paper', (tester) async {
+  testWidgets(
+      'uncertain receipt keeps paid state and directs cashier to inspect paper',
+      (tester) async {
     final service = _ReceiptService();
     when(() => service.printReceipt(42, asCopy: false)).thenThrow(
-      ReceiptPrintException(PrintStatus.uncertain, 'Printer confirmation was lost.'),
+      ReceiptPrintException(
+          PrintStatus.uncertain, 'Printer confirmation was lost.'),
     );
     await tester.pumpWidget(ProviderScope(
       overrides: [receiptActionServiceProvider.overrideWithValue(service)],
-      child: const MaterialApp(home: Scaffold(body: Column(children: [
+      child: const MaterialApp(
+          home: Scaffold(
+              body: Column(children: [
         Text('Payment Successful'),
         ReceiptActionButtons(orderId: 42, autoPrint: true),
       ]))),
@@ -31,19 +36,24 @@ void main() {
     verify(() => service.printReceipt(42, asCopy: false)).called(1);
   });
 
-
   for (final autoPrint in [false, true]) {
-    testWidgets('paid receipt autoPrint=$autoPrint never repeats on rebuild', (tester) async {
+    testWidgets('paid receipt autoPrint=$autoPrint never repeats on rebuild',
+        (tester) async {
       final service = _ReceiptService();
       final pending = Completer<OrderReceipt>();
       when(() => service.printReceipt(42, asCopy: false))
           .thenAnswer((_) => pending.future);
       Widget screen() => ProviderScope(
-        overrides: [receiptActionServiceProvider.overrideWithValue(service)],
-        child: MaterialApp(home: Scaffold(body: ReceiptActionButtons(
-          orderId: 42, autoPrint: autoPrint,
-        ))),
-      );
+            overrides: [
+              receiptActionServiceProvider.overrideWithValue(service)
+            ],
+            child: MaterialApp(
+                home: Scaffold(
+                    body: ReceiptActionButtons(
+              orderId: 42,
+              autoPrint: autoPrint,
+            ))),
+          );
       await tester.pumpWidget(screen());
       await tester.pump();
       if (!autoPrint) {
@@ -57,9 +67,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Payment is saved.'), findsOneWidget);
       expect(find.text('Retry Print'), findsOneWidget);
-      const receipt = OrderReceipt(orderId: 42, uuid: 'sale',
-        orderType: 'takeaway', status: 'completed', subtotal: 5,
-        discountTotal: 0, total: 5, items: []);
+      const receipt = OrderReceipt(
+          orderId: 42,
+          uuid: 'sale',
+          orderType: 'takeaway',
+          status: 'completed',
+          subtotal: 5,
+          discountTotal: 0,
+          total: 5,
+          items: []);
       when(() => service.printReceipt(42, asCopy: false))
           .thenAnswer((_) async => receipt);
       await tester.tap(find.text('Retry Print'));
@@ -109,12 +125,12 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('Reprint COPY'));
+      await tester.tap(find.text('Reprint'));
       // The background print button is busy while confirmation is open.
       // Pump the dialog transition without waiting for its spinner to stop.
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Print a COPY?'), findsOneWidget);
+      expect(find.text('Print again?'), findsOneWidget);
       await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
       await tester.pumpAndSettle();
       expect(find.text('Print Receipt'), findsOneWidget);

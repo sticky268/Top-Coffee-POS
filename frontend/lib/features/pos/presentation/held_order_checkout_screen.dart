@@ -1,5 +1,6 @@
 import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
+import 'package:top_coffee_pos/core/theme/app_tokens.dart';
 
 import '../../../core/network/api_exceptions.dart';
 import '../../../core/config/till_currency.dart';
@@ -267,8 +268,8 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
                                           .titleMedium),
                                   const SizedBox(height: 12),
                                   if (widget.allowedMethods.isEmpty)
-                                    Text(
-                                        context.tr('No payment methods are enabled for this business.')),
+                                    Text(context.tr(
+                                        'No payment methods are enabled for this business.')),
                                   if (widget.allowedMethods.isNotEmpty)
                                     CheckoutChoiceSelector(
                                       choices: [
@@ -300,10 +301,13 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
                                   if (_method == 'split') ...[
                                     const SizedBox(height: 16),
                                     DropdownButtonFormField<String>(
+                                      borderRadius: const BorderRadius.all(
+                                          Radius.circular(AppRadius.control)),
                                       key: ValueKey('first-$_firstMethod'),
                                       initialValue: _firstMethod,
                                       decoration: InputDecoration(
-                                        labelText: context.tr('First payment method'),
+                                        labelText:
+                                            context.tr('First payment method'),
                                       ),
                                       items: [
                                         for (final method
@@ -330,12 +334,14 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
                                         decimal: true,
                                       ),
                                       decoration: InputDecoration(
-                                        labelText: context.tr('First payment amount'),
+                                        labelText:
+                                            context.tr('First payment amount'),
                                         errorText: _firstAmount.text
                                                     .trim()
                                                     .isNotEmpty &&
                                                 _firstCents == null
-                                            ? context.tr('Use USD with up to two decimals.')
+                                            ? context.tr(
+                                                'Use USD with up to two decimals.')
                                             : null,
                                         errorMaxLines: 3,
                                         prefixText: '\$ ',
@@ -343,10 +349,13 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
                                       onChanged: (_) => setState(() {}),
                                     ),
                                     DropdownButtonFormField<String>(
+                                      borderRadius: const BorderRadius.all(
+                                          Radius.circular(AppRadius.control)),
                                       key: ValueKey('second-$_secondMethod'),
                                       initialValue: _secondMethod,
                                       decoration: InputDecoration(
-                                        labelText: context.tr('Remaining payment method'),
+                                        labelText: context
+                                            .tr('Remaining payment method'),
                                       ),
                                       items: [
                                         for (final method
@@ -373,17 +382,18 @@ class _HeldOrderCheckoutScreenState extends State<HeldOrderCheckoutScreen> {
                                           decimal: true,
                                         ),
                                         decoration: InputDecoration(
-                                          labelText:
-                                              context.tr('Cash received for cash portion'),
+                                          labelText: context.tr(
+                                              'Cash received for cash portion'),
                                           errorText: _splitTendered.text
                                                       .trim()
                                                       .isNotEmpty &&
                                                   _splitCashCents == null
-                                              ? context.tr('Use USD with up to two decimals.')
+                                              ? context.tr(
+                                                  'Use USD with up to two decimals.')
                                               : null,
                                           errorMaxLines: 3,
-                                          hintText:
-                                              context.tr('Leave blank for exact amount'),
+                                          hintText: context.tr(
+                                              'Leave blank for exact amount'),
                                         ),
                                         onChanged: (_) => setState(() {}),
                                       ),

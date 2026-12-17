@@ -1,5 +1,6 @@
 import 'package:top_coffee_pos/core/l10n/messages.dart';
 import 'package:flutter/material.dart';
+import 'package:top_coffee_pos/core/theme/app_tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
@@ -44,7 +45,8 @@ class ReportsScreen extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(context.tr(error.toString()), textAlign: TextAlign.center),
+                  Text(context.tr(error.toString()),
+                      textAlign: TextAlign.center),
                   const SizedBox(height: 12),
                   FilledButton(
                     onPressed: controller.refresh,
@@ -79,7 +81,8 @@ class _ReportContent extends ConsumerWidget {
           : context.tr('Daily breakdown'),
       children: [
         Text(
-          context.tr('Paid order totals, including tax, before later adjustments. Tap a period to open it.'),
+          context.tr(
+              'Paid order totals, including tax, before later adjustments. Tap a period to open it.'),
         ),
         for (final row in report.timeline)
           ListTile(
@@ -216,6 +219,8 @@ class _ReportContent extends ConsumerWidget {
                   SizedBox(
                     width: 150,
                     child: DropdownButtonFormField<int>(
+                      borderRadius: const BorderRadius.all(
+                          Radius.circular(AppRadius.control)),
                       initialValue: year,
                       isExpanded: true,
                       decoration: InputDecoration(
@@ -330,7 +335,8 @@ class _ReportContent extends ConsumerWidget {
             title: context.tr('Sales breakdown'),
             children: [
               Text(
-                context.tr('Gross − discounts + tax = order totals. Net sales includes tax and additional charges, less refunds.'),
+                context.tr(
+                    'Gross − discounts + tax = order totals. Net sales includes tax and additional charges, less refunds.'),
               ),
               for (final key in [
                 'gross_sales',
@@ -384,7 +390,8 @@ class _ReportContent extends ConsumerWidget {
               title: context.tr('Hourly sales'),
               children: [
                 Text(
-                  context.tr('Branch-local hour · paid order totals before later adjustments.'),
+                  context.tr(
+                      'Branch-local hour · paid order totals before later adjustments.'),
                 ),
                 ExpansionTile(
                   title: Text(context.tr('Show hourly breakdown')),
@@ -399,7 +406,8 @@ class _ReportContent extends ConsumerWidget {
             title: context.tr('Top-Selling Products'),
             children: [
               Text(
-                context.tr('Quantity ranking. Sales before order discounts; names follow saved sale records.'),
+                context.tr(
+                    'Quantity ranking. Sales before order discounts; names follow saved sale records.'),
               ),
               if (report.topProducts.isEmpty)
                 Text(context.tr('No product sales in this selection.')),
@@ -481,7 +489,8 @@ class _ReportContent extends ConsumerWidget {
             title: context.tr('Cash drawer reconciliation'),
             children: [
               Text(
-                context.tr('Whole shifts overlapping these dates, for all cashiers and categories in the selected branches. Opening + cash receipts − cash refunds + cash in − cash out = expected cash.'),
+                context.tr(
+                    'Whole shifts overlapping these dates, for all cashiers and categories in the selected branches. Opening + cash receipts − cash refunds + cash in − cash out = expected cash.'),
               ),
               if (report.shifts['total'] == 0)
                 Text(context.tr('No shifts overlap these dates.')),
@@ -529,7 +538,8 @@ class _ReportContent extends ConsumerWidget {
                 Text('${branch['name']} · ${branch['timezone']}'),
               if (branches.length > 1)
                 Text(
-                  context.tr('Combined presets use UTC calendar dates; each branch contributes its own local day.'),
+                  context.tr(
+                      'Combined presets use UTC calendar dates; each branch contributes its own local day.'),
                 ),
             ],
           ),
@@ -540,7 +550,8 @@ class _ReportContent extends ConsumerWidget {
             'Updated ${DateFormat('dd MMM yyyy HH:mm').format(DateTime.parse(report.meta['generated_at'] as String).toLocal())} · this device’s time',
           ),
           Text(
-            context.tr('Pending offline orders appear after successful sync. Pull down to refresh.'),
+            context.tr(
+                'Pending offline orders appear after successful sync. Pull down to refresh.'),
           ),
         ],
       ),
@@ -586,6 +597,8 @@ class _ReportFilter extends StatelessWidget {
   final ValueChanged<int?> onChanged;
   @override
   Widget build(BuildContext context) => DropdownButtonFormField<int>(
+        borderRadius:
+            const BorderRadius.all(Radius.circular(AppRadius.control)),
         key: ValueKey('$label-$value'),
         initialValue: value,
         isExpanded: true,
@@ -709,7 +722,8 @@ class _SalesExportsState extends State<_SalesExports> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(context.tr('Could not export this report. Please try again.')),
+            content: Text(
+                context.tr('Could not export this report. Please try again.')),
           ),
         );
       }

@@ -38,7 +38,7 @@ public final class CheckedPrinterWriter {
     }
 
     public synchronized void write(byte[] data) {
-        if (failed.get()) throw new IllegalStateException("Printer connection failed. Check paper before making a COPY.");
+        if (failed.get()) throw new IllegalStateException("Printer connection failed. Check paper before reprinting.");
         if (data.length == 0) return;
         AtomicBoolean active = new AtomicBoolean(true);
         var deadline = WATCHDOG.schedule(() -> {
@@ -51,18 +51,18 @@ public final class CheckedPrinterWriter {
                 if (failed.get()) throw new IllegalStateException("Printer write timed out.");
                 byte[] part = Arrays.copyOfRange(data, offset, Math.min(data.length, offset + 512));
                 if (send.applyAsInt(part) != part.length) {
-                    throw new IllegalStateException("Printer write was incomplete. Check paper before making a COPY.");
+                    throw new IllegalStateException("Printer write was incomplete. Check paper before reprinting.");
                 }
                 // Pace the actual bytes, rather than enqueueing entire raster bands.
                 if (data.length > 512 && pacingMs > 0) Thread.sleep(pacingMs);
             }
             if (!active.compareAndSet(true, false)) {
-                throw new IllegalStateException("Printer write timed out. Check paper before making a COPY.");
+                throw new IllegalStateException("Printer write timed out. Check paper before reprinting.");
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             abort();
-            throw new IllegalStateException("Printer write interrupted. Check paper before making a COPY.", e);
+            throw new IllegalStateException("Printer write interrupted. Check paper before reprinting.", e);
         } catch (RuntimeException e) {
             abort();
             throw e;

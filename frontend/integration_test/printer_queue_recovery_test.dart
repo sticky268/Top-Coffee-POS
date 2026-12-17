@@ -122,16 +122,18 @@ void main() {
           expect(
             (await queue.list(
               scope,
-            )).singleWhere((j) => j.id == interrupted.id).status,
+            ))
+                .singleWhere((j) => j.id == interrupted.id)
+                .status,
             PrintStatus.uncertain,
           );
           expect(printer.sent, hasLength(1));
           final copy = await queue.copy(interrupted.id, scope);
           await queue.send(copy.id, scope);
           expect(printer.sent, hasLength(2));
-          expect(printer.sent.last['documentTitle'], 'COPY');
+          expect(printer.sent.last['documentTitle'], '');
           debugPrint(
-            'PASS: Native SQLite print recovery, Khmer snapshot, no duplicate replay and COPY label. No real printer or API mutation.',
+            'PASS: Native SQLite print recovery, Khmer snapshot, no duplicate replay and original title. No real printer or API mutation.',
           );
         } finally {
           queue.dispose();
@@ -146,7 +148,8 @@ void main() {
   ) async {
     await tester.runAsync(() async {
       // Loopback is deliberate: this test cannot contact a shop printer.
-      final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 9100);
+      final server =
+          await ServerSocket.bind(InternetAddress.loopbackIPv4, 9100);
       final received = BytesBuilder(copy: false);
       final finished = Completer<void>();
       Socket? peer;
@@ -181,12 +184,14 @@ void main() {
           'tendered': '150.00',
           'changeDue': '10.00',
           'footer': 'END OF SYNTHETIC RECEIPT',
-          'items': List.generate(40, (index) => {
-            'name': 'Coffee ${index + 1} កាហ្វេ',
-            'quantity': 1,
-            'unitPrice': '3.50',
-            'lineTotal': '3.50',
-          }),
+          'items': List.generate(
+              40,
+              (index) => {
+                    'name': 'Coffee ${index + 1} កាហ្វេ',
+                    'quantity': 1,
+                    'unitPrice': '3.50',
+                    'lineTotal': '3.50',
+                  }),
         });
         await printer.disconnect();
         await finished.future.timeout(const Duration(seconds: 10));
@@ -201,11 +206,13 @@ void main() {
         while (cursor < bytes.length) {
           if (bytes[cursor] == 27 &&
               cursor + 3 <= bytes.length &&
-              bytes[cursor + 1] == 97 && bytes[cursor + 2] == 0) {
+              bytes[cursor + 1] == 97 &&
+              bytes[cursor + 2] == 0) {
             cursor += 3; // SDK alignment before/after each raster band.
           } else if (bytes[cursor] == 29 &&
               cursor + 8 <= bytes.length &&
-              bytes[cursor + 1] == 118 && bytes[cursor + 2] == 48) {
+              bytes[cursor + 1] == 118 &&
+              bytes[cursor + 2] == 48) {
             expect(bytes[cursor + 3], 0);
             final width = bytes[cursor + 4] + 256 * bytes[cursor + 5];
             final height = bytes[cursor + 6] + 256 * bytes[cursor + 7];
@@ -220,11 +227,13 @@ void main() {
             cursor = end;
           } else if (bytes[cursor] == 29 &&
               cursor + 4 <= bytes.length &&
-              bytes[cursor + 1] == 86 && bytes[cursor + 2] == 66 &&
+              bytes[cursor + 1] == 86 &&
+              bytes[cursor + 2] == 66 &&
               bytes[cursor + 3] == 1) {
             cursor += 4;
             cuts++;
-            expect(cursor, bytes.length, reason: 'Cut must be the final command');
+            expect(cursor, bytes.length,
+                reason: 'Cut must be the final command');
           } else {
             fail('Unexpected or corrupt ESC/POS command at byte $cursor');
           }
@@ -245,5 +254,4 @@ void main() {
       }
     });
   }, timeout: const Timeout(Duration(minutes: 2)));
-
 }
